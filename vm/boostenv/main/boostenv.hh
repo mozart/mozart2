@@ -169,9 +169,9 @@ void BoostEnvironment::killVM(VMIdentifier identifier, nativeint exitCode,
   });
 }
 
-inline
-void BoostEnvironment::removeTerminatedVM(VMIdentifier identifier, nativeint exitCode,
-                                          boost::asio::executor_work_guard<boost::asio::io_context::executor_type>* work) {
+void BoostEnvironment::removeTerminatedVM(VMIdentifier identifier,
+                                          nativeint exitCode,
+                                          IOWorkGuard* work) {
   {
     boost::lock_guard<boost::mutex> lock(_vmsMutex);
 

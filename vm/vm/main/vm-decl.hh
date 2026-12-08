@@ -83,17 +83,16 @@ class VirtualMachineEnvironment {
 public:
   VirtualMachineEnvironment(): _useDynamicPreemption(false) {}
 
+  virtual ~VirtualMachineEnvironment() {}
+
   VirtualMachineEnvironment(bool useDynamicPreemption):
     _useDynamicPreemption(useDynamicPreemption) {}
 
   VirtualMachineEnvironment(const VirtualMachineEnvironment&) = delete;
 
-  virtual ~VirtualMachineEnvironment() = default;   // <-- AJOUTE CETTE LIGNE
-
   bool useDynamicPreemption() {
     return _useDynamicPreemption;
   }
-  // ... reste inchangé
 
   virtual bool testDynamicPreemption() {
     return false;

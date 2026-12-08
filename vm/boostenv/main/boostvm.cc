@@ -49,13 +49,13 @@ BoostVM::BoostVM(BoostEnvironment& environment,
   uuidGenerator(),
   portClosed(false),
   _asyncIONodeCount(0),
-  preemptionTimer(new boost::asio::steady_timer(environment.io_context)),
+  preemptionTimer(new boost::asio::system_timer(environment.io_context)),
   alarmTimer(environment.io_context),
   _terminationRequested(false),
   _terminationStatus(0),
   _terminationReason("normal"),
   // Make sure the IO thread will wait for us
-  _work(new boost::asio::executor_work_guard<boost::asio::io_context::executor_type>(environment.io_context.get_executor())) {
+  _work(new IOWorkGuard(environment.io_context.get_executor())) {
 
   if (identifier != parent)
     addMonitor(parent);
@@ -107,15 +107,12 @@ void BoostVM::run() {
     // Make sure the VM knows the reference time before starting
     vm->setReferenceTime(env.getReferenceTime());
 
-    // Extraction sécurisée du pointeur pour les appels asynchrones
-    auto pTimer = preemptionTimer;
-
     // Setup the preemption timer
-    boost::asio::post(env.io_context.get_executor(), [this, pTimer]() {
-        pTimer->expires_after(std::chrono::milliseconds(1));
-        pTimer->async_wait([this](const boost::system::error_code& error) {
-            this->onPreemptionTimerExpire(error);
-        });
+    boost::asio::post(env.io_context, [&](){
+        preemptionTimer->expires_after(std::chrono::milliseconds(1));
+        preemptionTimer->async_wait(boost::bind(
+              &BoostVM::onPreemptionTimerExpire,
+              this, boost::asio::placeholders::error));
     });
 
     // Run the VM
@@ -123,8 +120,8 @@ void BoostVM::run() {
     auto nextInvoke = nextInvokePair.first;
 
     // Stop the preemption timer
-    boost::asio::post(env.io_context.get_executor(), [pTimer]() {
-        pTimer->expires_at(boost::asio::steady_timer::time_point::max());
+    boost::asio::post(env.io_context, [&](){
+        preemptionTimer->expires_at(stoppedTimerTime());
     });
 
     {
@@ -155,7 +152,8 @@ void BoostVM::run() {
       if (nextInvoke != recInvokeAgainNow) {
         // Setup the alarm time, if asked by the VM
         if (nextInvoke == recInvokeAgainLater) {
-          preemptionTimer->expires_after(std::chrono::milliseconds(nextInvokePair.second - BoostEnvironment::getReferenceTime()));
+          alarmTimer.expires_at(
+            BoostEnvironment::referenceTimeToTimePoint(nextInvokePair.second));
           alarmTimer.async_wait([this] (const boost::system::error_code& err) {
             if (!err) {
               boost::lock_guard<boost::mutex> lock(_conditionWorkToDoInVMMutex);
@@ -179,7 +177,7 @@ void BoostVM::onPreemptionTimerExpire(const boost::system::error_code& error) {
     // Timer was cancelled
   } else if (_terminationRequested) {
     // Termination was requested
-  } else if (preemptionTimer->expiry() == boost::asio::steady_timer::time_point::max()) {
+  } else if (preemptionTimer->expiry() == stoppedTimerTime()) {
     // Timer was cancelled, but we missed it (race condition in io_context)
   } else {
     // Preemption
@@ -189,9 +187,9 @@ void BoostVM::onPreemptionTimerExpire(const boost::system::error_code& error) {
     // Reschedule
     preemptionTimer->expires_at(
         preemptionTimer->expiry() + std::chrono::milliseconds(1));
-    preemptionTimer->async_wait([this](const boost::system::error_code& error) {
-        this->onPreemptionTimerExpire(error);
-    });
+    preemptionTimer->async_wait(boost::bind(
+          &BoostVM::onPreemptionTimerExpire,
+          this, boost::asio::placeholders::error));
   }
 }
 
@@ -335,7 +333,7 @@ void BoostVM::terminate() {
   // It may be deleted before the execution of the callback.
   // For the same reason, we access the io_context via the timer.
   boost::asio::post(env.io_context, [preemptionTimerCopy]{
-      preemptionTimerCopy->expires_at(boost::asio::steady_timer::time_point::max());
+      preemptionTimerCopy->expires_at(stoppedTimerTime());
       // We cannot delete the timer now because the onPreemptionTimerExpire handler
       // may already be in the queue. So add a delete lambda to the queue.
       // The lambda will execute after any leftover handlers on the timer and

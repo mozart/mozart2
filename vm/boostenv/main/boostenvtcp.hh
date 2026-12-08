@@ -49,7 +49,7 @@ void TCPConnection::startAsyncConnect(std::string host, std::string service,
                              protocol::resolver::results_type endpoints) {
     if (!error) {
       auto connectHandler = [=] (const boost::system::error_code& error,
-                           const protocol::endpoint& selected_endpoint) {
+                                 const protocol::endpoint& selected_endpoint) {
         if (!error) {
           env.postVMEvent(vm, [=] (BoostVM& boostVM) {
             boostVM.bindAndReleaseAsyncIOFeedbackNode(

@@ -35,12 +35,20 @@
 #include <boost/uuid/random_generator.hpp>
 
 #include <boost/asio.hpp>
-
+#include <boost/asio/system_timer.hpp>
 #include <boost/random/mersenne_twister.hpp>
-#include <boost/asio/steady_timer.hpp>
-#include <boost/asio/executor_work_guard.hpp>
 
 namespace mozart { namespace boostenv {
+
+// Expiry time of the preemption timer while it is stopped.
+inline
+boost::asio::system_timer::time_point stoppedTimerTime() {
+  return boost::asio::system_timer::time_point::min();
+}
+
+// Keeps the io_context running while a VM is alive.
+typedef boost::asio::executor_work_guard<boost::asio::io_context::executor_type>
+  IOWorkGuard;
 
 class BoostEnvironment;
 
@@ -171,8 +179,8 @@ private:
 
 // Preemption and alarms
 private:
-  boost::asio::steady_timer* preemptionTimer;
-  boost::asio::steady_timer alarmTimer;
+  boost::asio::system_timer* preemptionTimer;
+  boost::asio::system_timer alarmTimer;
 
 // IO-driven events that must work with the VM store
 private:
@@ -194,7 +202,7 @@ private:
 
 // Running thread management
 private:
-  boost::asio::executor_work_guard<boost::asio::io_context::executor_type>* const _work;
+  IOWorkGuard* const _work;
 };
 
 } }

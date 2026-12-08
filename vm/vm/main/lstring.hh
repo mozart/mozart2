@@ -38,16 +38,18 @@ namespace mut {
 // BaseLString -----------------------------------------------------------------
 
 template <class C>
+inline nativeint lstringNullTerminatedLength(const C* str) {
+  return std::char_traits<C>::length(str);
+}
+
+// std::char_traits<unsigned char> is not standard, libc++ deprecates it.
+inline nativeint lstringNullTerminatedLength(const unsigned char* str) {
+  return std::strlen(reinterpret_cast<const char*>(str));
+}
+
+template <class C>
 BaseLString<C>::BaseLString(const C* str)
-    : string(str), length(0) {
-      if (str != nullptr) {
-          size_t len = 0;
-          while (str[len] != 0) {
-              len++;
-          }
-          length = len;
-      }
-  }
+    : string(str), length(lstringNullTerminatedLength(str)) {}
 
 template <class C>
 BaseLString<C>::BaseLString(BaseLString&& other)

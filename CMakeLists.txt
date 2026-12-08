@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.16)
 
 # This needs to be before "project(..)".
 if(NOT DEFINED CMAKE_BUILD_TYPE)
@@ -9,11 +9,10 @@ message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 
 project(MOZART CXX)
 
-if(MSVC)
-    add_compile_options(/Zc:char8_t-)
-else()
-    add_compile_options(-fno-char8_t)
-endif()
+# Recent Boost releases require C++14.  GNU extensions are kept on (the
+# default), as MinGW needs them.
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 ENABLE_TESTING()
 add_custom_target(check COMMAND ${CMAKE_CTEST_COMMAND})
@@ -27,7 +26,7 @@ set(MOZART_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 set(MOZART_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}")
 
 set(DEFAULT_MOZART_GENERATOR_FLAGS
-      "--std=c++20"
+      "--std=c++0x"
       "-Wno-invalid-noreturn"
       "-Wno-return-type"
       "-Wno-braced-scalar-init" # Silence warning for macro ATOMIC_FLAG_INIT in atomic_base.h
@@ -45,7 +44,8 @@ if(MINGW)
 
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-format -Wno-format-extra-args")
   # Linking mingw libs statically
-set(CMAKE_CXX_STANDARD_LIBRARIES "-Wl,-Bstatic,--whole-archive -lwinpthread -Wl,--no-whole-archive -static-libgcc -static-libstdc++ -lwsock32 -lws2_32 ${CMAKE_CXX_STANDARD_LIBRARIES}")
+  set(CMAKE_CXX_STANDARD_LIBRARIES "-Wl,-Bstatic,--whole-archive -lwinpthread -Wl,--no-whole-archive -static-libgcc -static-libstdc++ -lwsock32 -lws2_32 -lmswsock -lbcrypt ${CMAKE_CXX_STANDARD_LIBRARIES}")
+
   # Check for gcc target architecture
   execute_process(COMMAND ${CMAKE_C_COMPILER} -dumpmachine OUTPUT_VARIABLE GCC_ARCH)
   string(STRIP "${GCC_ARCH}" GCC_ARCH_TRIPLE)
@@ -138,6 +138,8 @@ set(CPACK_BUNDLE_ICON "${MACOS_RESOURCES_DIR}/mozart.icns")
 
 if(${MOZART_PROP_PLATFORM_ARCH} MATCHES "x86_64")
   set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
+elseif(${MOZART_PROP_PLATFORM_ARCH} MATCHES "aarch64")
+  set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "arm64")
 else()
   set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "${MOZART_PROP_PLATFORM_ARCH}")
 endif()
@@ -172,7 +174,8 @@ set(CPACK_SOURCE_IGNORE_FILES
 
 if(WIN32)
   find_program(ISS_COMPILER NAMES iscc ISCC
-               HINTS "C:/Program Files (x86)/Inno Setup 5" "C:/Program Files/Inno Setup 5")
+               HINTS "C:/Program Files (x86)/Inno Setup 6" "C:/Program Files/Inno Setup 6"
+                     "C:/Program Files (x86)/Inno Setup 5" "C:/Program Files/Inno Setup 5")
 
   if(NOT ISS_COMPILER)
     message(WARNING "Inno Setup Compiler not found. You won't be able to build setup files.")

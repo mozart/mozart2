@@ -10,28 +10,19 @@ namespace mozart {
 
 class MozartTest : public ::testing::Test {
 protected:
-  // 1. On utilise un pointeur intelligent et on extrait le pointeur brut avec .get()
   MozartTest() : environment(makeTestEnvironment()),
-                 virtualMachine(new VirtualMachine(*environment, { 100 * MegaBytes, 200 * MegaBytes })),
-                 vm(virtualMachine.get()) {}
+                 virtualMachine(*environment, { 10 * MegaBytes, 20 * MegaBytes }),
+                 vm(&virtualMachine) {}
 
   virtual void SetUp() {
   }
 
-  // 2. On détruit la VM manuellement dans un coffre-fort pour étouffer l'exception
   virtual void TearDown() {
-    try {
-      virtualMachine.reset();
-    } catch (...) {
-      // Le vide intersidéral : on ignore silencieusement la crise de la VM
-    }
   }
 
   // The VM
   std::unique_ptr<VirtualMachineEnvironment> environment;
-  
-  // 3. On remplace l'objet brut par un pointeur intelligent
-  std::unique_ptr<VirtualMachine> virtualMachine;
+  VirtualMachine virtualMachine;
   VM vm;
 
   //--- Some common tests ----------------------------------------------------
@@ -154,6 +145,13 @@ namespace mut {
 
   extern template void PrintTo(const BaseLString<unsigned char>& input,
                                std::ostream* out);
+
+  // googletest's own PrintTo matches LString exactly, and would print it with
+  // operator<<, which does not support byte strings.
+  template <class C>
+  void PrintTo(const LString<C>& input, std::ostream* out) {
+    PrintTo(static_cast<const BaseLString<C>&>(input), out);
+  }
 }
 
 template <class T>

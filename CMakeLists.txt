@@ -106,6 +106,11 @@ add_subdirectory(wish)
 add_subdirectory(stdlib)
 add_subdirectory(platform-test EXCLUDE_FROM_ALL)
 
+option(MOZART_BUNDLE_DEPENDENCIES
+  "Install the libraries from outside the system that Mozart needs (macOS)"
+  OFF)
+add_subdirectory(macos) # last: works on the installed executables
+
 # Add launcher and icons
 if(UNIX)
   install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/distrib/share/" DESTINATION share)

@@ -25,6 +25,7 @@
 #include "boostenv.hh"
 
 #include <exception>
+#include <future>
 #include <boost/random/random_device.hpp>
 
 #ifdef MOZART_WINDOWS
@@ -327,22 +328,25 @@ void BoostVM::terminate() {
   // Warning: we should only access BoostVM members here and do
   // not interact with the VM as we might have quitted run() brutally.
 
-  // Ensure the timers are stopped
-  auto& preemptionTimerCopy = preemptionTimer;
-  // We need a copy of preemptionTimer because we cannot capture 'this'.
-  // It may be deleted before the execution of the callback.
-  // For the same reason, we access the io_context via the timer.
-  boost::asio::post(env.io_context, [preemptionTimerCopy]{
-      preemptionTimerCopy->expires_at(stoppedTimerTime());
-      // We cannot delete the timer now because the onPreemptionTimerExpire handler
-      // may already be in the queue. So add a delete lambda to the queue.
-      // The lambda will execute after any leftover handlers on the timer and
-      // with the timer stopped.
-      boost::asio::post(preemptionTimerCopy->get_executor(), [preemptionTimerCopy] {
-          delete preemptionTimerCopy;
-      });
+  // Stop the timers, and wait until the IO thread has run all the handlers
+  // that use this BoostVM: it destroys itself below, on this thread.
+  //
+  // These handlers are the ones that run() posted, and those of the timers,
+  // and only the IO thread runs them, in order.  So we stop the timers from
+  // the IO thread: this queues the handlers of the cancelled waits, which
+  // see operation_aborted and leave this BoostVM alone.  The second lambda
+  // is queued after all of them, so when it runs, none is left.
+  std::promise<void> handlersDone;
+  std::future<void> handlersDoneFuture = handlersDone.get_future();
+  boost::asio::post(env.io_context, [this, &handlersDone] {
+    preemptionTimer->expires_at(stoppedTimerTime());
+    alarmTimer.cancel();
+    boost::asio::post(env.io_context, [&handlersDone] {
+      handlersDone.set_value();
+    });
   });
-  alarmTimer.cancel();
+  handlersDoneFuture.wait();
+  delete preemptionTimer;
 
   portClosed = true; // close VM port
   killChildProcesses();

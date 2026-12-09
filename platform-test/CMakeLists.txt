@@ -8,7 +8,7 @@ set(BASE_FUNCTORS
     #"misc.oz" "instruction.oz" "compiler.oz" "except.oz"
     "dictionary.oz" "listComprehension.oz"
     #"ofs.oz" #FIXME blocks at t1: X^foo=100 suspends.
-    "pickle.oz"
+    "pickle.oz" "open.oz"
     #"pickles.oz" "unix.oz"
     #"weakdictionary.oz" "weakdictionaryGC.oz"
     #"finalize.oz" "gc.oz"

@@ -159,13 +159,13 @@ jobs:
             timeout: 30
           - name: macOS arm64
             os: macos-15
-            cpack: TGZ
+            cpack: TGZ;Bundle
             timeout: 30
           # Homebrew sometimes lacks Intel bottles, and then builds boost and
           # its build dependencies from source: up to 2 hours.
           - name: macOS x86_64
             os: macos-15-intel
-            cpack: TGZ
+            cpack: TGZ;Bundle
             timeout: 180
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.timeout }}
@@ -206,6 +206,8 @@ jobs:
             "-DTCL_LIBRARY=$tk/lib/libtcl8.6.dylib"
             "-DTK_LIBRARY=$tk/lib/libtk8.6.dylib"
             "-DTCL_TCLSH=$tk/bin/tclsh8.6"
+            # Copy Homebrew's libraries into the packages.
+            "-DMOZART_BUNDLE_DEPENDENCIES=ON"
           )
           echo "PLATFORM_CMAKE=${flags[*]}" >> "$GITHUB_ENV"
 
@@ -237,10 +239,20 @@ jobs:
         id: packages
         run: bash .github/list-packages.sh build >> "$GITHUB_OUTPUT"
 
+      - name: Check the .dmg without Homebrew's libraries
+        if: runner.os == 'macOS'
+        run: bash .github/check-macos-dmg.sh "${{ steps.packages.outputs.dmg }}" gmp tcl-tk@8
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.packages.outputs.deb != ''
         with:
           path: ${{ steps.packages.outputs.deb }}
+          archive: false
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.packages.outputs.dmg != ''
+        with:
+          path: ${{ steps.packages.outputs.dmg }}
           archive: false
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -371,6 +383,7 @@ jobs:
             x86_64-linux.deb x86_64-linux.tar.gz
             aarch64-linux.deb aarch64-linux.tar.gz
             x86_64-darwin.tar.gz aarch64-darwin.tar.gz
+            x86_64-darwin.dmg aarch64-darwin.dmg
             x86_64-windows.exe
             bootcompiler.jar
           )

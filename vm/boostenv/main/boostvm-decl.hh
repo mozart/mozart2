@@ -192,7 +192,7 @@ private:
 
 // Termination
 private:
-  bool _terminationRequested;
+  std::atomic_bool _terminationRequested; // read by the IO thread
   nativeint _terminationStatus;
   std::string _terminationReason;
 

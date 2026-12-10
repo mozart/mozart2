@@ -55,9 +55,6 @@ OS.time                missing
 OS.gmTime              missing
 OS.localTime           missing
 OS.getServByName       missing
-Space.inject           missing
-Space.waitStable       missing
-System.nbSusps         missing
 Application.getGuiArgs missing : unbound, it needs x-oz://contrib/ap/OptionSheet.ozf
 alias:SendRecv          missing : defined in lib/main/base/Base.oz but not exported
 Tk.string.toAtom       missing : not in the TkString record of lib/main/wp/Tk.oz

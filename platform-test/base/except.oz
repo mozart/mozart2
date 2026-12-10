@@ -165,8 +165,7 @@ define
 
    XFails = xfails(
       tell: "the property errors.debug has no effect: exceptions always carry debug info, so failure(debug:unit) is never raised with errors.debug=false"
-      open: "the property errors.debug has no effect: system(... debug:unit) is never raised with errors.debug=false"
-      'lock': "Space.inject is not implemented (known-gaps.txt)")
+      open: "the property errors.debug has no effect: system(... debug:unit) is never raised with errors.debug=false")
 
    Return=except({Map
            [

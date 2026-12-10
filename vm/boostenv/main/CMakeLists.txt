@@ -118,3 +118,21 @@ add_dependencies(mozartvmboost genboostsources)
 if(WIN32)
     target_link_libraries(mozartvmboost bcrypt)
 endif()
+
+# Copy freshly generated sources over the `cached` directories of the source
+# tree, so that builds without LLVM/Clang (the default) pick them up:
+#   cmake -DMOZART_CACHED_BUILD=OFF ... && ninja update-cached-sources
+if(NOT MOZART_CACHED_BUILD)
+  get_property(GENERATED_VM_SOURCES_DIR GLOBAL PROPERTY GENERATED_SOURCES_DIR)
+  set(VM_CACHED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../vm/main/cached")
+  add_custom_target(update-cached-sources
+    COMMAND ${CMAKE_COMMAND} -E rm -rf "${VM_CACHED_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${GENERATED_VM_SOURCES_DIR}" "${VM_CACHED_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E rm -rf "${GENERATED_BOOSTSOURCES_CACHED_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${GENERATED_BOOSTSOURCES_BINARY_DIR}" "${GENERATED_BOOSTSOURCES_CACHED_DIR}"
+    DEPENDS gensources genboostsources
+    COMMENT "Updating the cached generated sources in the source tree"
+    VERBATIM)
+endif()

@@ -64,7 +64,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode opposite(VM vm) {
+  UnstableNode opposite(VM vm) {
     if (_self.is<SmallInt>()) {
       return _self.as<SmallInt>().opposite(vm);
     } else if (_self.is<BigInt>()) {
@@ -76,7 +76,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::Numeric::opposite", "opposite", ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -84,7 +84,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode add(VM vm, class mozart::RichNode right) {
+  UnstableNode add(VM vm, RichNode right) {
     if (_self.is<SmallInt>()) {
       return _self.as<SmallInt>().add(vm, right);
     } else if (_self.is<BigInt>()) {
@@ -96,7 +96,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::Numeric::add", "add", right, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -104,7 +104,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode add(VM vm, nativeint right) {
+  UnstableNode add(VM vm, nativeint right) {
     if (_self.is<SmallInt>()) {
       return _self.as<SmallInt>().add(vm, right);
     } else if (_self.is<BigInt>()) {
@@ -116,7 +116,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::Numeric::add", "add", right, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -124,7 +124,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode subtract(VM vm, class mozart::RichNode right) {
+  UnstableNode subtract(VM vm, RichNode right) {
     if (_self.is<SmallInt>()) {
       return _self.as<SmallInt>().subtract(vm, right);
     } else if (_self.is<BigInt>()) {
@@ -136,7 +136,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::Numeric::subtract", "subtract", right, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -144,7 +144,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode multiply(VM vm, class mozart::RichNode right) {
+  UnstableNode multiply(VM vm, RichNode right) {
     if (_self.is<SmallInt>()) {
       return _self.as<SmallInt>().multiply(vm, right);
     } else if (_self.is<BigInt>()) {
@@ -156,7 +156,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::Numeric::multiply", "multiply", right, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -164,7 +164,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode div(VM vm, class mozart::RichNode right) {
+  UnstableNode div(VM vm, RichNode right) {
     if (_self.is<SmallInt>()) {
       return _self.as<SmallInt>().div(vm, right);
     } else if (_self.is<BigInt>()) {
@@ -176,7 +176,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::Numeric::div", "div", right, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -184,7 +184,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode mod(VM vm, class mozart::RichNode right) {
+  UnstableNode mod(VM vm, RichNode right) {
     if (_self.is<SmallInt>()) {
       return _self.as<SmallInt>().mod(vm, right);
     } else if (_self.is<BigInt>()) {
@@ -196,7 +196,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::Numeric::mod", "mod", right, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -204,7 +204,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode abs(VM vm) {
+  UnstableNode abs(VM vm) {
     if (_self.is<SmallInt>()) {
       return _self.as<SmallInt>().abs(vm);
     } else if (_self.is<BigInt>()) {
@@ -216,7 +216,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::Numeric::abs", "abs", ::mozart::ozcalls::out(_result)))
           return _result;
       }

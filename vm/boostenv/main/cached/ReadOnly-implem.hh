@@ -28,7 +28,7 @@ void TypeInfoOf<ReadOnly>::sClone(SC sc, RichNode from, UnstableNode& to) const 
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<ReadOnly>::getUnderlying() {
+StableNode *  TypedRichNode<ReadOnly>::getUnderlying() {
   return _self.access<ReadOnly>().getUnderlying();
 }
 
@@ -38,12 +38,12 @@ void  TypedRichNode<ReadOnly>::wakeUp(VM vm) {
 }
 
 inline
-bool  TypedRichNode<ReadOnly>::shouldWakeUpUnderSpace(VM vm, class mozart::Space * space) {
+bool  TypedRichNode<ReadOnly>::shouldWakeUpUnderSpace(VM vm, Space * space) {
   return _self.access<ReadOnly>().shouldWakeUpUnderSpace(vm, space);
 }
 
 inline
-void  TypedRichNode<ReadOnly>::addToSuspendList(VM vm, class mozart::RichNode variable) {
+void  TypedRichNode<ReadOnly>::addToSuspendList(VM vm, RichNode variable) {
   _self.access<ReadOnly>().addToSuspendList(vm, variable);
 }
 
@@ -58,7 +58,7 @@ void  TypedRichNode<ReadOnly>::markNeeded(VM vm) {
 }
 
 inline
-void  TypedRichNode<ReadOnly>::bind(VM vm, class mozart::RichNode src) {
+void  TypedRichNode<ReadOnly>::bind(VM vm, RichNode src) {
   _self.access<ReadOnly>().bind(vm, src);
 }
 

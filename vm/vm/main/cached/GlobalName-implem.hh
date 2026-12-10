@@ -44,7 +44,7 @@ int TypeInfoOf<GlobalName>::compareFeatures(VM vm, RichNode lhs, RichNode rhs) c
 
 
 inline
-class mozart::Space *  TypedRichNode<GlobalName>::home() {
+Space *  TypedRichNode<GlobalName>::home() {
   return _self.access<GlobalName>().home();
 }
 
@@ -54,12 +54,12 @@ bool  TypedRichNode<GlobalName>::isLiteral(VM vm) {
 }
 
 inline
-bool  TypedRichNode<GlobalName>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<GlobalName>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<GlobalName>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<GlobalName>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<GlobalName>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<GlobalName>().lookupFeature(vm, feature, value);
 }
 
@@ -74,7 +74,7 @@ bool  TypedRichNode<GlobalName>::isTuple(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<GlobalName>::label(VM vm) {
+UnstableNode  TypedRichNode<GlobalName>::label(VM vm) {
   return _self.access<GlobalName>().label(_self, vm);
 }
 
@@ -84,42 +84,42 @@ size_t  TypedRichNode<GlobalName>::width(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<GlobalName>::arityList(VM vm) {
+UnstableNode  TypedRichNode<GlobalName>::arityList(VM vm) {
   return _self.access<GlobalName>().arityList(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<GlobalName>::clone(VM vm) {
+UnstableNode  TypedRichNode<GlobalName>::clone(VM vm) {
   return _self.access<GlobalName>().clone(_self, vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<GlobalName>::waitOr(VM vm) {
+UnstableNode  TypedRichNode<GlobalName>::waitOr(VM vm) {
   return _self.access<GlobalName>().waitOr(vm);
 }
 
 inline
-bool  TypedRichNode<GlobalName>::testRecord(VM vm, class mozart::RichNode arity) {
+bool  TypedRichNode<GlobalName>::testRecord(VM vm, RichNode arity) {
   return _self.access<GlobalName>().testRecord(vm, arity);
 }
 
 inline
-bool  TypedRichNode<GlobalName>::testTuple(VM vm, class mozart::RichNode label, size_t width) {
+bool  TypedRichNode<GlobalName>::testTuple(VM vm, RichNode label, size_t width) {
   return _self.access<GlobalName>().testTuple(_self, vm, label, width);
 }
 
 inline
-bool  TypedRichNode<GlobalName>::testLabel(VM vm, class mozart::RichNode label) {
+bool  TypedRichNode<GlobalName>::testLabel(VM vm, RichNode label) {
   return _self.access<GlobalName>().testLabel(_self, vm, label);
 }
 
 inline
-const struct mozart::UUID &  TypedRichNode<GlobalName>::getUUID() {
+const UUID &  TypedRichNode<GlobalName>::getUUID() {
   return _self.access<GlobalName>().getUUID();
 }
 
 inline
-int  TypedRichNode<GlobalName>::compareFeatures(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<GlobalName>::compareFeatures(VM vm, RichNode right) {
   return _self.access<GlobalName>().compareFeatures(vm, right);
 }
 
@@ -129,7 +129,7 @@ bool  TypedRichNode<GlobalName>::isName(VM vm) {
 }
 
 inline
-class mozart::GlobalNode *  TypedRichNode<GlobalName>::globalize(VM vm) {
+GlobalNode *  TypedRichNode<GlobalName>::globalize(VM vm) {
   return _self.access<GlobalName>().globalize(_self, vm);
 }
 

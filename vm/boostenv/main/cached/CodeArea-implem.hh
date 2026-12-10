@@ -39,11 +39,11 @@ size_t TypedRichNode<CodeArea>::getArraySize() {
   return _self.access<CodeArea>().getArraySize();
 }
 
-StaticArray<class mozart::StableNode> TypedRichNode<CodeArea>::getElementsArray() {
+StaticArray<StableNode> TypedRichNode<CodeArea>::getElementsArray() {
   return _self.access<CodeArea>().getElementsArray();
 }
 
-class mozart::StableNode& TypedRichNode<CodeArea>::getElements(size_t i) {
+StableNode& TypedRichNode<CodeArea>::getElements(size_t i) {
   return _self.access<CodeArea>().getElements(i);
 }
 
@@ -58,12 +58,12 @@ bool  TypedRichNode<CodeArea>::isCodeAreaProvider(VM vm) {
 }
 
 inline
-void  TypedRichNode<CodeArea>::getCodeAreaInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Ks) {
+void  TypedRichNode<CodeArea>::getCodeAreaInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Ks) {
   _self.access<CodeArea>().getCodeAreaInfo(vm, arity, start, Xcount, Ks);
 }
 
 inline
-void  TypedRichNode<CodeArea>::getCodeAreaDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData) {
+void  TypedRichNode<CodeArea>::getCodeAreaDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData) {
   _self.access<CodeArea>().getCodeAreaDebugInfo(vm, printName, debugData);
 }
 
@@ -73,16 +73,16 @@ void  TypedRichNode<CodeArea>::printReprToStream(VM vm, std::ostream & out, int 
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<CodeArea>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<CodeArea>::serialize(VM vm, SE se) {
   return _self.access<CodeArea>().serialize(vm, se);
 }
 
 inline
-class mozart::GlobalNode *  TypedRichNode<CodeArea>::globalize(VM vm) {
+GlobalNode *  TypedRichNode<CodeArea>::globalize(VM vm) {
   return _self.access<CodeArea>().globalize(_self, vm);
 }
 
 inline
-void  TypedRichNode<CodeArea>::setUUID(VM vm, const struct mozart::UUID & uuid) {
+void  TypedRichNode<CodeArea>::setUUID(VM vm, const UUID & uuid) {
   _self.access<CodeArea>().setUUID(_self, vm, uuid);
 }

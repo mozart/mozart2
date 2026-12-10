@@ -1,5 +1,5 @@
 
 inline
-class mozart::UnstableNode *  TypedRichNode<GRedToUnstable>::dest() {
+UnstableNode *  TypedRichNode<GRedToUnstable>::dest() {
   return _self.access<GRedToUnstable>().dest();
 }

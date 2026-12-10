@@ -38,28 +38,28 @@ public:
   explicit TypedRichNode(RichNode self) : BaseTypedRichNode(self) {}
 
   inline
-  class mozart::Space * home();
+  Space * home();
 
   inline
-  class mozart::Space * getSpace();
+  Space * getSpace();
 
   inline
   bool isSpace(VM vm);
 
   inline
-  class mozart::UnstableNode askSpace(VM vm);
+  UnstableNode askSpace(VM vm);
 
   inline
-  class mozart::UnstableNode askVerboseSpace(VM vm);
+  UnstableNode askVerboseSpace(VM vm);
 
   inline
-  class mozart::UnstableNode mergeSpace(VM vm);
+  UnstableNode mergeSpace(VM vm);
 
   inline
-  void commitSpace(VM vm, class mozart::RichNode value);
+  void commitSpace(VM vm, RichNode value);
 
   inline
-  class mozart::UnstableNode cloneSpace(VM vm);
+  UnstableNode cloneSpace(VM vm);
 
   inline
   void killSpace(VM vm);

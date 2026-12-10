@@ -20,7 +20,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode getClass(VM vm) {
+  UnstableNode getClass(VM vm) {
     if (_self.is<Object>()) {
       return _self.as<Object>().getClass(vm);
     } else if (_self.isTransient()) {
@@ -28,7 +28,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::ObjectLike::getClass", "getClass", ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -36,7 +36,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode attrGet(VM vm, class mozart::RichNode attribute) {
+  UnstableNode attrGet(VM vm, RichNode attribute) {
     if (_self.is<Object>()) {
       return _self.as<Object>().attrGet(vm, attribute);
     } else if (_self.isTransient()) {
@@ -44,7 +44,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::ObjectLike::attrGet", "attrGet", attribute, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -52,7 +52,7 @@ public:
     }
   }
 
-  void attrPut(VM vm, class mozart::RichNode attribute, class mozart::RichNode value) {
+  void attrPut(VM vm, RichNode attribute, RichNode value) {
     if (_self.is<Object>()) {
       return _self.as<Object>().attrPut(vm, attribute, value);
     } else if (_self.isTransient()) {
@@ -67,7 +67,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode attrExchange(VM vm, class mozart::RichNode attribute, class mozart::RichNode newValue) {
+  UnstableNode attrExchange(VM vm, RichNode attribute, RichNode newValue) {
     if (_self.is<Object>()) {
       return _self.as<Object>().attrExchange(vm, attribute, newValue);
     } else if (_self.isTransient()) {
@@ -75,7 +75,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::ObjectLike::attrExchange", "attrExchange", attribute, newValue, ::mozart::ozcalls::out(_result)))
           return _result;
       }

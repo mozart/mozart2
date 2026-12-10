@@ -26,12 +26,12 @@ void TypeInfoOf<ByteString>::sClone(SC sc, RichNode from, UnstableNode& to) cons
 }
 
 inline
-bool  TypedRichNode<ByteString>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<ByteString>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<ByteString>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<ByteString>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<ByteString>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<ByteString>().lookupFeature(vm, feature, value);
 }
 
@@ -41,12 +41,12 @@ const LString<unsigned char> &  TypedRichNode<ByteString>::value() {
 }
 
 inline
-bool  TypedRichNode<ByteString>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<ByteString>::equals(VM vm, RichNode right) {
   return _self.access<ByteString>().equals(vm, right);
 }
 
 inline
-int  TypedRichNode<ByteString>::compare(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<ByteString>::compare(VM vm, RichNode right) {
   return _self.access<ByteString>().compare(vm, right);
 }
 
@@ -71,32 +71,32 @@ LString<unsigned char> *  TypedRichNode<ByteString>::byteStringGet(VM vm) {
 }
 
 inline
-nativeint  TypedRichNode<ByteString>::stringCharAt(VM vm, class mozart::RichNode offset) {
+nativeint  TypedRichNode<ByteString>::stringCharAt(VM vm, RichNode offset) {
   return _self.access<ByteString>().stringCharAt(_self, vm, offset);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<ByteString>::stringAppend(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<ByteString>::stringAppend(VM vm, RichNode right) {
   return _self.access<ByteString>().stringAppend(_self, vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<ByteString>::stringSlice(VM vm, class mozart::RichNode from, class mozart::RichNode to) {
+UnstableNode  TypedRichNode<ByteString>::stringSlice(VM vm, RichNode from, RichNode to) {
   return _self.access<ByteString>().stringSlice(_self, vm, from, to);
 }
 
 inline
-void  TypedRichNode<ByteString>::stringSearch(VM vm, class mozart::RichNode from, class mozart::RichNode needle, class mozart::UnstableNode & begin, class mozart::UnstableNode & end) {
+void  TypedRichNode<ByteString>::stringSearch(VM vm, RichNode from, RichNode needle, UnstableNode & begin, UnstableNode & end) {
   _self.access<ByteString>().stringSearch(_self, vm, from, needle, begin, end);
 }
 
 inline
-bool  TypedRichNode<ByteString>::stringHasPrefix(VM vm, class mozart::RichNode prefix) {
+bool  TypedRichNode<ByteString>::stringHasPrefix(VM vm, RichNode prefix) {
   return _self.access<ByteString>().stringHasPrefix(vm, prefix);
 }
 
 inline
-bool  TypedRichNode<ByteString>::stringHasSuffix(VM vm, class mozart::RichNode suffix) {
+bool  TypedRichNode<ByteString>::stringHasSuffix(VM vm, RichNode suffix) {
   return _self.access<ByteString>().stringHasSuffix(vm, suffix);
 }
 

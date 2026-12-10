@@ -31,32 +31,32 @@ void TypeInfoOf<Cons>::sClone(SC sc, RichNode from, UnstableNode& to) const {
 }
 
 inline
-bool  TypedRichNode<Cons>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Cons>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<Cons>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<Cons>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Cons>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<Cons>().lookupFeature(vm, feature, value);
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Cons>::getHead() {
+StableNode *  TypedRichNode<Cons>::getHead() {
   return _self.access<Cons>().getHead();
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Cons>::getTail() {
+StableNode *  TypedRichNode<Cons>::getTail() {
   return _self.access<Cons>().getTail();
 }
 
 inline
-StaticArray<class mozart::StableNode>  TypedRichNode<Cons>::getElementsArray() {
+StaticArray<StableNode>  TypedRichNode<Cons>::getElementsArray() {
   return _self.access<Cons>().getElementsArray();
 }
 
 inline
-bool  TypedRichNode<Cons>::equals(VM vm, class mozart::RichNode right, class mozart::WalkStack & stack) {
+bool  TypedRichNode<Cons>::equals(VM vm, RichNode right, WalkStack & stack) {
   return _self.access<Cons>().equals(vm, right, stack);
 }
 
@@ -71,7 +71,7 @@ bool  TypedRichNode<Cons>::isTuple(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Cons>::label(VM vm) {
+UnstableNode  TypedRichNode<Cons>::label(VM vm) {
   return _self.access<Cons>().label(vm);
 }
 
@@ -81,32 +81,32 @@ size_t  TypedRichNode<Cons>::width(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Cons>::arityList(VM vm) {
+UnstableNode  TypedRichNode<Cons>::arityList(VM vm) {
   return _self.access<Cons>().arityList(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Cons>::clone(VM vm) {
+UnstableNode  TypedRichNode<Cons>::clone(VM vm) {
   return _self.access<Cons>().clone(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Cons>::waitOr(VM vm) {
+UnstableNode  TypedRichNode<Cons>::waitOr(VM vm) {
   return _self.access<Cons>().waitOr(vm);
 }
 
 inline
-bool  TypedRichNode<Cons>::testRecord(VM vm, class mozart::RichNode arity) {
+bool  TypedRichNode<Cons>::testRecord(VM vm, RichNode arity) {
   return _self.access<Cons>().testRecord(vm, arity);
 }
 
 inline
-bool  TypedRichNode<Cons>::testTuple(VM vm, class mozart::RichNode label, size_t width) {
+bool  TypedRichNode<Cons>::testTuple(VM vm, RichNode label, size_t width) {
   return _self.access<Cons>().testTuple(vm, label, width);
 }
 
 inline
-bool  TypedRichNode<Cons>::testLabel(VM vm, class mozart::RichNode label) {
+bool  TypedRichNode<Cons>::testLabel(VM vm, RichNode label) {
   return _self.access<Cons>().testLabel(vm, label);
 }
 
@@ -121,6 +121,6 @@ bool  TypedRichNode<Cons>::hasListRepr(VM vm, int depth) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Cons>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<Cons>::serialize(VM vm, SE se) {
   return _self.access<Cons>().serialize(vm, se);
 }

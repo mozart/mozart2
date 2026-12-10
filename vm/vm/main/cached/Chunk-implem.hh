@@ -33,17 +33,17 @@ void TypeInfoOf<Chunk>::sClone(SC sc, RichNode from, UnstableNode& to) const {
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Chunk>::getUnderlying() {
+StableNode *  TypedRichNode<Chunk>::getUnderlying() {
   return _self.access<Chunk>().getUnderlying();
 }
 
 inline
-bool  TypedRichNode<Chunk>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Chunk>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<Chunk>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<Chunk>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Chunk>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<Chunk>().lookupFeature(vm, feature, value);
 }
 
@@ -58,6 +58,6 @@ void  TypedRichNode<Chunk>::printReprToStream(VM vm, std::ostream & out, int dep
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Chunk>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<Chunk>::serialize(VM vm, SE se) {
   return _self.access<Chunk>().serialize(vm, se);
 }

@@ -15,7 +15,7 @@ public:
     }
   }
 
-  void callBuiltin(VM vm, size_t argc, class mozart::UnstableNode ** args) {
+  void callBuiltin(VM vm, size_t argc, UnstableNode ** args) {
     if (_self.is<BuiltinProcedure>()) {
       return _self.as<BuiltinProcedure>().callBuiltin(vm, argc, args);
     } else if (_self.isTransient()) {

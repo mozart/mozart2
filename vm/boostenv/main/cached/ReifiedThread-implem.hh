@@ -24,12 +24,12 @@ stable->make<ReifiedThread>(sc->vm, sc, from.access<ReifiedThread>());
 }
 
 inline
-bool  TypedRichNode<ReifiedThread>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<ReifiedThread>::equals(VM vm, RichNode right) {
   return _self.access<ReifiedThread>().equals(vm, right);
 }
 
 inline
-class mozart::Runnable *  TypedRichNode<ReifiedThread>::value() {
+Runnable *  TypedRichNode<ReifiedThread>::value() {
   return _self.access<ReifiedThread>().value();
 }
 
@@ -39,7 +39,7 @@ void  TypedRichNode<ReifiedThread>::wakeUp(VM vm) {
 }
 
 inline
-bool  TypedRichNode<ReifiedThread>::shouldWakeUpUnderSpace(VM vm, class mozart::Space * space) {
+bool  TypedRichNode<ReifiedThread>::shouldWakeUpUnderSpace(VM vm, Space * space) {
   return _self.access<ReifiedThread>().shouldWakeUpUnderSpace(vm, space);
 }
 
@@ -49,16 +49,16 @@ bool  TypedRichNode<ReifiedThread>::isThread(VM vm) {
 }
 
 inline
-enum mozart::ThreadPriority  TypedRichNode<ReifiedThread>::getThreadPriority(VM vm) {
+ThreadPriority  TypedRichNode<ReifiedThread>::getThreadPriority(VM vm) {
   return _self.access<ReifiedThread>().getThreadPriority(vm);
 }
 
 inline
-void  TypedRichNode<ReifiedThread>::setThreadPriority(VM vm, enum mozart::ThreadPriority priority) {
+void  TypedRichNode<ReifiedThread>::setThreadPriority(VM vm, ThreadPriority priority) {
   _self.access<ReifiedThread>().setThreadPriority(vm, priority);
 }
 
 inline
-void  TypedRichNode<ReifiedThread>::injectException(VM vm, class mozart::RichNode exception) {
+void  TypedRichNode<ReifiedThread>::injectException(VM vm, RichNode exception) {
   _self.access<ReifiedThread>().injectException(vm, exception);
 }

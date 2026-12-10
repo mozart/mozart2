@@ -34,11 +34,11 @@ size_t TypedRichNode<Arity>::getArraySize() {
   return _self.access<Arity>().getArraySize();
 }
 
-StaticArray<class mozart::StableNode> TypedRichNode<Arity>::getElementsArray() {
+StaticArray<StableNode> TypedRichNode<Arity>::getElementsArray() {
   return _self.access<Arity>().getElementsArray();
 }
 
-class mozart::StableNode& TypedRichNode<Arity>::getElements(size_t i) {
+StableNode& TypedRichNode<Arity>::getElements(size_t i) {
   return _self.access<Arity>().getElements(i);
 }
 
@@ -48,7 +48,7 @@ size_t  TypedRichNode<Arity>::getArraySizeImpl() {
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Arity>::getLabel() {
+StableNode *  TypedRichNode<Arity>::getLabel() {
   return _self.access<Arity>().getLabel();
 }
 
@@ -58,17 +58,17 @@ size_t  TypedRichNode<Arity>::getWidth() {
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Arity>::getElement(size_t index) {
+StableNode *  TypedRichNode<Arity>::getElement(size_t index) {
   return _self.access<Arity>().getElement(index);
 }
 
 inline
-bool  TypedRichNode<Arity>::equals(VM vm, class mozart::RichNode right, class mozart::WalkStack & stack) {
+bool  TypedRichNode<Arity>::equals(VM vm, RichNode right, WalkStack & stack) {
   return _self.access<Arity>().equals(vm, right, stack);
 }
 
 inline
-bool  TypedRichNode<Arity>::lookupFeature(VM vm, class mozart::RichNode feature, size_t & offset) {
+bool  TypedRichNode<Arity>::lookupFeature(VM vm, RichNode feature, size_t & offset) {
   return _self.access<Arity>().lookupFeature(vm, feature, offset);
 }
 
@@ -78,6 +78,6 @@ void  TypedRichNode<Arity>::printReprToStream(VM vm, std::ostream & out, int dep
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Arity>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<Arity>::serialize(VM vm, SE se) {
   return _self.access<Arity>().serialize(vm, se);
 }

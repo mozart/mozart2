@@ -28,7 +28,7 @@ void TypeInfoOf<FailedValue>::sClone(SC sc, RichNode from, UnstableNode& to) con
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<FailedValue>::getUnderlying() {
+StableNode *  TypedRichNode<FailedValue>::getUnderlying() {
   return _self.access<FailedValue>().getUnderlying();
 }
 
@@ -38,7 +38,7 @@ void  TypedRichNode<FailedValue>::raiseUnderlying(VM vm) {
 }
 
 inline
-void  TypedRichNode<FailedValue>::addToSuspendList(VM vm, class mozart::RichNode variable) {
+void  TypedRichNode<FailedValue>::addToSuspendList(VM vm, RichNode variable) {
   _self.access<FailedValue>().addToSuspendList(vm, variable);
 }
 
@@ -53,7 +53,7 @@ void  TypedRichNode<FailedValue>::markNeeded(VM vm) {
 }
 
 inline
-void  TypedRichNode<FailedValue>::bind(VM vm, class mozart::RichNode src) {
+void  TypedRichNode<FailedValue>::bind(VM vm, RichNode src) {
   _self.access<FailedValue>().bind(vm, src);
 }
 

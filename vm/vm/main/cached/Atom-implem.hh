@@ -36,12 +36,12 @@ bool  TypedRichNode<Atom>::isLiteral(VM vm) {
 }
 
 inline
-bool  TypedRichNode<Atom>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Atom>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<Atom>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<Atom>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Atom>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<Atom>().lookupFeature(vm, feature, value);
 }
 
@@ -56,7 +56,7 @@ bool  TypedRichNode<Atom>::isTuple(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Atom>::label(VM vm) {
+UnstableNode  TypedRichNode<Atom>::label(VM vm) {
   return _self.access<Atom>().label(_self, vm);
 }
 
@@ -66,32 +66,32 @@ size_t  TypedRichNode<Atom>::width(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Atom>::arityList(VM vm) {
+UnstableNode  TypedRichNode<Atom>::arityList(VM vm) {
   return _self.access<Atom>().arityList(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Atom>::clone(VM vm) {
+UnstableNode  TypedRichNode<Atom>::clone(VM vm) {
   return _self.access<Atom>().clone(_self, vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Atom>::waitOr(VM vm) {
+UnstableNode  TypedRichNode<Atom>::waitOr(VM vm) {
   return _self.access<Atom>().waitOr(vm);
 }
 
 inline
-bool  TypedRichNode<Atom>::testRecord(VM vm, class mozart::RichNode arity) {
+bool  TypedRichNode<Atom>::testRecord(VM vm, RichNode arity) {
   return _self.access<Atom>().testRecord(vm, arity);
 }
 
 inline
-bool  TypedRichNode<Atom>::testTuple(VM vm, class mozart::RichNode label, size_t width) {
+bool  TypedRichNode<Atom>::testTuple(VM vm, RichNode label, size_t width) {
   return _self.access<Atom>().testTuple(_self, vm, label, width);
 }
 
 inline
-bool  TypedRichNode<Atom>::testLabel(VM vm, class mozart::RichNode label) {
+bool  TypedRichNode<Atom>::testLabel(VM vm, RichNode label) {
   return _self.access<Atom>().testLabel(_self, vm, label);
 }
 
@@ -101,12 +101,12 @@ atom_t  TypedRichNode<Atom>::value() {
 }
 
 inline
-bool  TypedRichNode<Atom>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<Atom>::equals(VM vm, RichNode right) {
   return _self.access<Atom>().equals(vm, right);
 }
 
 inline
-int  TypedRichNode<Atom>::compareFeatures(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<Atom>::compareFeatures(VM vm, RichNode right) {
   return _self.access<Atom>().compareFeatures(vm, right);
 }
 
@@ -121,7 +121,7 @@ bool  TypedRichNode<Atom>::isAtom(VM vm) {
 }
 
 inline
-int  TypedRichNode<Atom>::compare(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<Atom>::compare(VM vm, RichNode right) {
   return _self.access<Atom>().compare(vm, right);
 }
 

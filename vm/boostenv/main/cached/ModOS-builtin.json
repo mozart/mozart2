@@ -131,6 +131,50 @@
       ]
     },
     {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::Unlink",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::Unlink::get",
+      "name": "unlink",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "path",
+          "kind": "In"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::MkDir",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::MkDir::get",
+      "name": "mkDir",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "path",
+          "kind": "In"
+        },
+        {
+          "name": "mode",
+          "kind": "In"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::Stat",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::Stat::get",
+      "name": "stat",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "path",
+          "kind": "In"
+        },
+        {
+          "name": "result",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::boostenv::builtins::ModOS::Tmpnam",
       "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::Tmpnam::get",
       "name": "tmpnam",

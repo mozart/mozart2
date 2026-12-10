@@ -37,8 +37,12 @@
 
 #ifdef MOZART_WINDOWS
 #  include <windows.h>
+#  include <direct.h>
+#  include <io.h>
 #else
 #  include <unistd.h>
+#  include <sys/stat.h>
+#  include <sys/types.h>
 #  include <sys/time.h>
 #  include <sys/resource.h>
 #  include <sys/utsname.h>
@@ -295,6 +299,100 @@ public:
       if (ec) {
         raiseOSError(vm, "chdir", ec);
       }
+    }
+  };
+
+  class Unlink: public Builtin<Unlink> {
+  public:
+    Unlink(): Builtin("unlink") {}
+
+    static void call(VM vm, In path) {
+      size_t bufSize = ozVSLengthForBuffer(vm, path);
+      std::string pathStr;
+      ozVSGet(vm, path, bufSize, pathStr);
+
+      boost::filesystem::path p(pathStr);
+      std::string native = p.make_preferred().string();
+
+#ifdef MOZART_WINDOWS
+      int res = ::_unlink(native.c_str());
+#else
+      int res = ::unlink(native.c_str());
+#endif
+      if (res != 0)
+        raiseLastOSError(vm, "unlink");
+    }
+  };
+
+  class MkDir: public Builtin<MkDir> {
+  public:
+    MkDir(): Builtin("mkDir") {}
+
+    static void call(VM vm, In path, In mode) {
+      size_t bufSize = ozVSLengthForBuffer(vm, path);
+      std::string pathStr;
+      ozVSGet(vm, path, bufSize, pathStr);
+      auto intMode = getArgument<nativeint>(vm, mode);
+
+      boost::filesystem::path p(pathStr);
+      std::string native = p.make_preferred().string();
+
+#ifdef MOZART_WINDOWS
+      (void) intMode;
+      int res = ::_mkdir(native.c_str());
+#else
+      int res = ::mkdir(native.c_str(), (mode_t) intMode);
+#endif
+      if (res != 0)
+        raiseLastOSError(vm, "mkdir");
+    }
+  };
+
+  class Stat: public Builtin<Stat> {
+  public:
+    Stat(): Builtin("stat") {}
+
+    static void call(VM vm, In path, Out result) {
+      using namespace boost::filesystem;
+
+      size_t bufSize = ozVSLengthForBuffer(vm, path);
+      std::string pathStr;
+      ozVSGet(vm, path, bufSize, pathStr);
+
+      boost::system::error_code ec;
+      boost::filesystem::path p(pathStr);
+      file_status st = status(p, ec);
+
+      if (st.type() == file_not_found)
+        raiseOSError(vm, "stat", ENOENT);
+      if (ec)
+        raiseOSError(vm, "stat", ec);
+
+      const char* type;
+      switch (st.type()) {
+        case regular_file:   type = "reg";   break;
+        case directory_file: type = "dir";   break;
+        case character_file: type = "chr";   break;
+        case block_file:     type = "blk";   break;
+        case fifo_file:      type = "fifo";  break;
+        default:             type = "unknown"; break;
+      }
+
+      nativeint size = 0;
+      if (st.type() == regular_file) {
+        auto fsize = file_size(p, ec);
+        if (ec)
+          raiseOSError(vm, "stat", ec);
+        size = (nativeint) fsize;
+      }
+
+      auto mtime = last_write_time(p, ec);
+      if (ec)
+        raiseOSError(vm, "stat", ec);
+
+      auto arity = buildArity(vm, "stat", "mtime", "size", "type");
+      result = buildRecord(vm, std::move(arity), (nativeint) mtime, size,
+                           vm->getAtom(type));
     }
   };
 

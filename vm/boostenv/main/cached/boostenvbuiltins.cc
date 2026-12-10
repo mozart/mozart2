@@ -14,6 +14,9 @@ public:
     instanceGetDir.setModuleName("OS");
     instanceGetCWD.setModuleName("OS");
     instanceChDir.setModuleName("OS");
+    instanceUnlink.setModuleName("OS");
+    instanceMkDir.setModuleName("OS");
+    instanceStat.setModuleName("OS");
     instanceTmpnam.setModuleName("OS");
     instanceFopen.setModuleName("OS");
     instanceFread.setModuleName("OS");
@@ -54,6 +57,9 @@ public:
       {build(vm, "getDir"), build(vm, instanceGetDir)},
       {build(vm, "getCWD"), build(vm, instanceGetCWD)},
       {build(vm, "chDir"), build(vm, instanceChDir)},
+      {build(vm, "unlink"), build(vm, instanceUnlink)},
+      {build(vm, "mkDir"), build(vm, instanceMkDir)},
+      {build(vm, "stat"), build(vm, instanceStat)},
       {build(vm, "tmpnam"), build(vm, instanceTmpnam)},
       {build(vm, "fopen"), build(vm, instanceFopen)},
       {build(vm, "fread"), build(vm, instanceFread)},
@@ -99,6 +105,9 @@ private:
   mozart::boostenv::builtins::ModOS::GetDir instanceGetDir;
   mozart::boostenv::builtins::ModOS::GetCWD instanceGetCWD;
   mozart::boostenv::builtins::ModOS::ChDir instanceChDir;
+  mozart::boostenv::builtins::ModOS::Unlink instanceUnlink;
+  mozart::boostenv::builtins::ModOS::MkDir instanceMkDir;
+  mozart::boostenv::builtins::ModOS::Stat instanceStat;
   mozart::boostenv::builtins::ModOS::Tmpnam instanceTmpnam;
   mozart::boostenv::builtins::ModOS::Fopen instanceFopen;
   mozart::boostenv::builtins::ModOS::Fread instanceFread;

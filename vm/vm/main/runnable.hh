@@ -97,7 +97,8 @@ void IntermediateState::rewind(VM vm) {
 
 Runnable::Runnable(VM vm, Space* space, ThreadPriority priority) :
   vm(vm), _space(space), _priority(priority),
-  _runnable(false), _terminated(false), _dead(false), _resumeCount(0),
+  _runnable(false), _suspended(false), _terminated(false), _dead(false),
+  _resumeCount(0),
   _raiseOnBlock(false), _intermediateState(vm),
   _replicate(nullptr) {
 
@@ -115,6 +116,7 @@ Runnable::Runnable(GR gr, Runnable& from) :
   gr->copySpace(_space, from._space);
   _priority = from._priority;
   _runnable = from._runnable;
+  _suspended = from._suspended;
   _terminated = from._terminated;
   _dead = from._dead;
   _resumeCount = from._resumeCount;
@@ -131,7 +133,7 @@ void Runnable::setPriority(ThreadPriority priority) {
   if (priority != _priority) {
     _priority = priority;
 
-    if (_runnable && vm->getCurrentThread() != this)
+    if (_runnable && !_suspended && vm->getCurrentThread() != this)
       vm->threadPool.reschedule(this);
   }
 }
@@ -144,7 +146,28 @@ void Runnable::resume(bool skipSchedule) {
   _resumeCount++;
   _space->notifyThreadResumed();
 
-  if (!skipSchedule)
+  if (!skipSchedule && !_suspended)
+    vm->getThreadPool().schedule(this);
+}
+
+void Runnable::suspendScheduling() {
+  if (_suspended || _terminated || _dead)
+    return;
+
+  _suspended = true;
+
+  // The current thread is not in the pool; it stops when it gets control back
+  if (_runnable && vm->getCurrentThread() != this)
+    vm->getThreadPool().unschedule(this);
+}
+
+void Runnable::resumeScheduling() {
+  if (!_suspended)
+    return;
+
+  _suspended = false;
+
+  if (_runnable && !_terminated && !_dead && vm->getCurrentThread() != this)
     vm->getThreadPool().schedule(this);
 }
 

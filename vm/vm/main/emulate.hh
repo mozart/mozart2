@@ -221,6 +221,9 @@ public:
   void injectException(StableNode* exception) {
     injectedException = exception;
 
+    // As in Mozart 1, an injected exception also undoes Thread.suspend
+    resumeScheduling();
+
     if (!isRunnable())
       resume();
   }

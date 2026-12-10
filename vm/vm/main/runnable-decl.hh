@@ -117,6 +117,19 @@ public:
   /** Number of times this thread was resumed */
   nativeint getResumeCount() { return _resumeCount; }
 
+  /**
+   * Suspended by Thread.suspend: a suspended thread is never scheduled, even
+   * when it is runnable (not blocked), until Thread.resume.  This is
+   * independent of being blocked on a variable.
+   */
+  bool isSuspended() { return _suspended; }
+
+  inline
+  void suspendScheduling();
+
+  inline
+  void resumeScheduling();
+
   inline
   virtual void resume(bool skipSchedule = false);
 
@@ -181,6 +194,7 @@ private:
   ThreadPriority _priority;
 
   bool _runnable;
+  bool _suspended;
   bool _terminated;
   bool _dead;
 

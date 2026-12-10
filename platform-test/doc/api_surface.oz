@@ -2196,8 +2196,7 @@ define
       'Thread.isSuspended'(proc {$}
             {CheckProc Base 'Thread' [isSuspended] [2]}  %% base/control.sgml:546
          end
-         keys:[api 'Thread']
-         xfail:"the scheduler cannot suspend threads")
+         keys:[api 'Thread'])
       'Thread.preempt'(proc {$}
             {CheckProc Base 'Thread' [preempt] [1]}  %% base/control.sgml:602
          end
@@ -2205,8 +2204,7 @@ define
       'Thread.resume'(proc {$}
             {CheckProc Base 'Thread' [resume] [1]}  %% base/control.sgml:532
          end
-         keys:[api 'Thread']
-         xfail:"the scheduler cannot suspend threads")
+         keys:[api 'Thread'])
       'Thread.setPriority'(proc {$}
             {CheckProc Base 'Thread' [setPriority] [2]}  %% base/control.sgml:576
          end
@@ -2222,8 +2220,7 @@ define
       'Thread.suspend'(proc {$}
             {CheckProc Base 'Thread' [suspend] [1]}  %% base/control.sgml:539
          end
-         keys:[api 'Thread']
-         xfail:"the scheduler cannot suspend threads")
+         keys:[api 'Thread'])
       'Thread.terminate'(proc {$}
             {CheckProc Base 'Thread' [terminate] [1]}  %% base/control.sgml:561
          end

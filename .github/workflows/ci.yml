@@ -17,12 +17,21 @@ name: CI
 # - Actions are pinned to full commit SHAs, and downloads are checked
 #   against known hashes, so that a compromised tag or mirror cannot inject
 #   code.
+#
+# Caches: GitHub scopes a cache entry to the branch that saved it (a pull
+# request can read master's entries, but not another pull request's) and
+# evicts entries unused for 7 days.  So the sbt cache is saved by master only,
+# and the scheduled runs keep master's caches alive between pushes.  They also
+# catch breakage from outside, such as a dependency that cannot be fetched
+# any more.
 
 on:
   push:
     branches: ['**']
     tags: ['v*']
   pull_request:
+  schedule:
+    - cron: '17 5 * * 1,4'  # twice a week, within the 7-day cache eviction
   workflow_dispatch:
 
 permissions:
@@ -61,20 +70,48 @@ jobs:
             ninja-build libboost-all-dev libgmp-dev tcl8.6-dev tk8.6-dev \
             emacs-nox dpkg-dev
 
-      - name: Cache sbt
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # sbt, Scala and the bootcompiler's libraries (~150 MB), from Maven
+      # Central.  An older entry is still useful when the build files change.
+      - name: Restore the sbt cache
+        id: sbt-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.sbt
             ~/.ivy2/cache
             ~/.cache/coursier
           key: sbt-${{ hashFiles('bootcompiler/build.sbt', 'bootcompiler/project/*') }}
+          restore-keys: sbt-
 
       - name: Configure
         run: cmake -S . -B build $CMAKE_COMMON
 
+      # Without an exact cache hit, sbt downloads from Maven Central, which
+      # fails now and then: build the bootcompiler first, retrying.
+      - name: Build the bootcompiler
+        if: steps.sbt-cache.outputs.cache-hit != 'true'
+        run: |
+          for attempt in 1 2 3; do
+            cmake --build build --target bootcompiler && exit 0
+            echo "::warning::Building the bootcompiler failed (attempt $attempt), retrying"
+            sleep 30
+          done
+          exit 1
+
       - name: Build
         run: cmake --build build
+
+      - name: Save the sbt cache
+        if: >-
+          github.ref == 'refs/heads/master'
+          && steps.sbt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.sbt
+            ~/.ivy2/cache
+            ~/.cache/coursier
+          key: ${{ steps.sbt-cache.outputs.cache-primary-key }}
 
       - name: Build tests
         run: cmake --build build --target platform-test vmtest

@@ -246,6 +246,9 @@ void Space::fail(VM vm) {
   deinstallThisFailed();
   vm->setCurrentSpace(parent);
 
+  /* The space may have been reported stable before a global variable woke
+   * it up: its old status no longer holds */
+  clearStatusVar(vm);
   bindStatusVar(vm, build(vm, vm->coreatoms.failed));
 }
 
@@ -317,9 +320,11 @@ void Space::clearStatusVar(VM vm) {
 }
 
 void Space::bindStatusVar(VM vm, RichNode value) {
+  /* Like Board::bindStatus() of Mozart 1, do nothing if the status is
+   * already determined: binding it again would fail outside of any thread */
   RichNode statusVar = *getStatusVar();
-  assert(statusVar.isTransient());
-  DataflowVariable(statusVar).bind(vm, value);
+  if (statusVar.isTransient())
+    DataflowVariable(statusVar).bind(vm, value);
 }
 
 void Space::bindStatusVar(VM vm, UnstableNode&& value) {
@@ -484,6 +489,11 @@ void Space::checkStability() {
   } else if (isStable()) {
     // Succeeded
     vm->setCurrentSpace(parent);
+
+    /* The space may have been reported stable before, then woken up by the
+     * binding of a variable global to it (e.g., a thread waiting on it with
+     * WaitOr): its old status no longer holds */
+    clearStatusVar(vm);
 
     if (hasDistributor()) {
       nativeint alternatives = getDistributor()->getAlternatives();

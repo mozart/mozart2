@@ -179,8 +179,7 @@ define
       'Application.getGuiArgs'(proc {$}
             {CheckProc Base 'Application' [getGuiArgs] [2]}  %% system/application.sgml:52
          end
-         keys:[api 'Application']
-         xfail:"unbound, it needs x-oz://contrib/ap/OptionSheet.ozf")
+         keys:[api 'Application'])
       'Application.processArgv'(proc {$}
             {CheckProc Base 'Application' [processArgv] [3]}  %% system/application.sgml:74
          end

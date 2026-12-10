@@ -93,7 +93,6 @@ import
    OS(getEnv)
    Open(file)
    Property(get condGet)
-   Gui(getGuiCmdArgs:GetGuiArgs) at 'x-oz://contrib/ap/OptionSheet.ozf'
 export
    Exit
    GetCgiArgs
@@ -755,6 +754,16 @@ define
       [] record then
          {PostProcess {CmdParse Argv Spec} Spec}
       end
+   end
+
+   %% The graphical option sheet (x-oz://contrib/ap/OptionSheet.ozf) of
+   %% Mozart 1.4 does not exist in Mozart2: say so, rather than failing on
+   %% an unbound variable.
+   fun {GetGuiArgs _}
+      {Exception.raiseError
+       notSupported(module:'Application'
+                    reason:"getGuiArgs needs a graphical option sheet, which Mozart2 does not provide")}
+      unit
    end
 
    fun {GetArgs Spec}

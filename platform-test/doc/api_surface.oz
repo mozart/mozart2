@@ -1763,8 +1763,7 @@ define
       'variable SendRecv'(proc {$}
             {CheckVariable "SendRecv"}
          end
-         keys:[api base]
-         xfail:"defined in lib/main/base/Base.oz but not exported")
+         keys:[api base])
       'Procedure.apply'(proc {$}
             {CheckProc Base 'Procedure' [apply] [2]}  %% base/proccells.sgml:51
          end

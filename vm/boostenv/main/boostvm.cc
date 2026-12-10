@@ -49,7 +49,6 @@ BoostVM::BoostVM(BoostEnvironment& environment,
   uuidGenerator(),
   portClosed(false),
   _asyncIONodeCount(0),
-  preemptionTimer(new boost::asio::system_timer(environment.io_context)),
   _terminationRequested(false),
   _terminationStatus(0),
   _terminationReason("normal"),
@@ -106,22 +105,12 @@ void BoostVM::run() {
     // Make sure the VM knows the reference time before starting
     vm->setReferenceTime(env.getReferenceTime());
 
-    // Setup the preemption timer
-    boost::asio::post(env.io_context, [&](){
-        preemptionTimer->expires_after(std::chrono::milliseconds(1));
-        preemptionTimer->async_wait(boost::bind(
-              &BoostVM::onPreemptionTimerExpire,
-              this, boost::asio::placeholders::error));
-    });
-
-    // Run the VM
-    auto nextInvokePair = vm->run();
+    // Run the VM, with the time slices of the environment
+    auto nextInvokePair = [this] {
+      BoostEnvironment::VMRunScope running(env);
+      return vm->run();
+    }();
     auto nextInvoke = nextInvokePair.first;
-
-    // Stop the preemption timer
-    boost::asio::post(env.io_context, [&](){
-        preemptionTimer->expires_at(stoppedTimerTime());
-    });
 
     {
       // Acquire the lock that grants me access to
@@ -156,28 +145,6 @@ void BoostVM::run() {
         _conditionWorkToDoInVM.wait(lock);
       }
     }
-  }
-}
-
-// Called by the *IO thread*
-void BoostVM::onPreemptionTimerExpire(const boost::system::error_code& error) {
-  if (error == boost::asio::error::operation_aborted) {
-    // Timer was cancelled
-  } else if (_terminationRequested) {
-    // Termination was requested
-  } else if (preemptionTimer->expiry() == stoppedTimerTime()) {
-    // Timer was cancelled, but we missed it (race condition in io_context)
-  } else {
-    // Preemption
-    vm->setReferenceTime(env.getReferenceTime());
-    vm->requestPreempt();
-
-    // Reschedule
-    preemptionTimer->expires_at(
-        preemptionTimer->expiry() + std::chrono::milliseconds(1));
-    preemptionTimer->async_wait(boost::bind(
-          &BoostVM::onPreemptionTimerExpire,
-          this, boost::asio::placeholders::error));
   }
 }
 
@@ -315,21 +282,8 @@ void BoostVM::terminate() {
   // Warning: we should only access BoostVM members here and do
   // not interact with the VM as we might have quitted run() brutally.
 
-  // Ensure the preemption timer is stopped
-  auto& preemptionTimerCopy = preemptionTimer;
-  // We need a copy of preemptionTimer because we cannot capture 'this'.
-  // It may be deleted before the execution of the callback.
-  // For the same reason, we access the io_context via the timer.
-  boost::asio::post(env.io_context, [preemptionTimerCopy]{
-      preemptionTimerCopy->expires_at(stoppedTimerTime());
-      // We cannot delete the timer now because the onPreemptionTimerExpire handler
-      // may already be in the queue. So add a delete lambda to the queue.
-      // The lambda will execute after any leftover handlers on the timer and
-      // with the timer stopped.
-      boost::asio::post(preemptionTimerCopy->get_executor(), [preemptionTimerCopy] {
-          delete preemptionTimerCopy;
-      });
-  });
+  // No other thread holds a reference to this BoostVM: they find it by its
+  // identifier, under the lock that removeTerminatedVM() takes to destroy it.
 
   portClosed = true; // close VM port
   killChildProcesses();

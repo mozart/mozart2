@@ -119,6 +119,49 @@ BoostEnvironment::BoostEnvironment(const VMStarter& vmStarter) :
 #ifdef SIGPIPE
   std::signal(SIGPIPE, SIG_IGN);
 #endif
+
+  _ticker = std::thread(&BoostEnvironment::runTicker, this);
+}
+
+BoostEnvironment::~BoostEnvironment() {
+  {
+    std::lock_guard<std::mutex> lock(_tickerMutex);
+    _tickerStopRequested = true;
+  }
+  _tickerCondition.notify_one();
+  _ticker.join();
+}
+
+void BoostEnvironment::enterVMRun() {
+  if (_runningVMs.fetch_add(1) == 0) {
+    // Wake up the ticker.  Taking its lock makes sure it is either before
+    // its check of _runningVMs, or waiting.
+    std::lock_guard<std::mutex> lock(_tickerMutex);
+    _tickerCondition.notify_one();
+  }
+}
+
+void BoostEnvironment::leaveVMRun() {
+  _runningVMs.fetch_sub(1);
+}
+
+void BoostEnvironment::runTicker() {
+  constexpr std::chrono::milliseconds timeSlice(1);
+
+  std::unique_lock<std::mutex> lock(_tickerMutex);
+  while (true) {
+    // Sleep while no VM runs Oz code
+    _tickerCondition.wait(lock, [this] {
+      return _runningVMs.load() > 0 || _tickerStopRequested;
+    });
+    if (_tickerStopRequested)
+      return;
+
+    _tickerCondition.wait_for(lock, timeSlice, [this] {
+      return _tickerStopRequested;
+    });
+    endTimeSlice();
+  }
 }
 
 VMIdentifier BoostEnvironment::addVM(VMIdentifier parent,

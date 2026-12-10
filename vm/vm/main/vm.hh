@@ -93,6 +93,8 @@ VirtualMachine::VirtualMachine(VirtualMachineEnvironment& environment,
   _cleanupList = nullptr;
 
   _envUseDynamicPreemption = environment.useDynamicPreemption();
+  _timeSliceCounter = &environment.timeSliceCounter();
+  _timeSliceSeen = _timeSliceCounter->load(std::memory_order_relaxed);
   _preemptRequestedNot.test_and_set();
   _exitRunRequestedNot.test_and_set();
   _gcRequestedNot.test_and_set();
@@ -111,7 +113,16 @@ VirtualMachine::~VirtualMachine() {
 bool VirtualMachine::testPreemption() {
   return testAndClearPreemptRequested() ||
     (_envUseDynamicPreemption && environment.testDynamicPreemption()) ||
-    gc.isGCRequired();
+    testTimeSliceEnd() || gc.isGCRequired();
+}
+
+bool VirtualMachine::testTimeSliceEnd() {
+  std::uint32_t counter = _timeSliceCounter->load(std::memory_order_relaxed);
+  if (counter == _timeSliceSeen)
+    return false;
+  _timeSliceSeen = counter;
+  environment.onTimeSliceEnd(this);
+  return true;
 }
 
 void VirtualMachine::setCurrentSpace(Space* space) {

@@ -29,6 +29,7 @@
 
 #include "boostenv-decl.hh"
 #include "boostenvtcp-decl.hh"
+#include "boostenvudp-decl.hh"
 #include "boostenvpipe-decl.hh"
 
 #include <iostream>
@@ -767,6 +768,163 @@ public:
 
     static void call(VM vm, In connection) {
       baseSocketConnectionClose(vm, getTCPConnectionArg(vm, connection));
+    }
+  };
+
+  // Datagram sockets
+
+private:
+  static UDPSocket* getUDPSocketArg(VM vm, In socket) {
+    return getPointerArgument<UDPSocket>(vm, socket, "UDP socket");
+  }
+
+  // Convert a list of atoms such as 'MSG_OOB' to message flags.  The
+  // allowed atoms are those of OS.sendTo or OS.receiveFrom.
+  static boost::asio::socket_base::message_flags getMessageFlags(
+    VM vm, In flags, bool forSend) {
+
+    using namespace patternmatching;
+    using socket_base = boost::asio::socket_base;
+
+    const char* expected = forSend ?
+      "list of 'MSG_OOB' or 'MSG_DONTROUTE'" :
+      "list of 'MSG_OOB' or 'MSG_PEEK'";
+
+    socket_base::message_flags result = 0;
+    ozListForEach(vm, flags,
+      [vm, forSend, expected, &result] (RichNode flag, size_t i) {
+        if (matches(vm, flag, "MSG_OOB"))
+          result |= socket_base::message_out_of_band;
+        else if (forSend && matches(vm, flag, "MSG_DONTROUTE"))
+          result |= socket_base::message_do_not_route;
+        else if (!forSend && matches(vm, flag, "MSG_PEEK"))
+          result |= socket_base::message_peek;
+        else
+          raiseTypeError(vm, expected, flag);
+      },
+      expected
+    );
+    return result;
+  }
+
+  static nativeint getPortArg(VM vm, In port) {
+    auto intPort = getArgument<nativeint>(vm, port, "valid port number");
+    if ((intPort < 0) ||
+        (intPort > std::numeric_limits<unsigned short>::max()))
+      raiseTypeError(vm, "valid port number", port);
+    return intPort;
+  }
+
+public:
+  class UDPSocketCreate: public Builtin<UDPSocketCreate> {
+  public:
+    UDPSocketCreate(): Builtin("udpSocketCreate") {}
+
+    static void call(VM vm, Out result) {
+      try {
+        result = build(vm, UDPSocket::create(env(vm), ident(vm)));
+      } catch (const boost::system::system_error& error) {
+        raiseOSError(vm, "udpSocketCreate", error);
+      }
+    }
+  };
+
+  class UDPSocketBind: public Builtin<UDPSocketBind> {
+  public:
+    UDPSocketBind(): Builtin("udpSocketBind") {}
+
+    static void call(VM vm, In socket, In port) {
+      using boost::asio::ip::udp;
+
+      auto udpSocket = getUDPSocketArg(vm, socket);
+      // Port 0 lets the system choose a free port (see udpSocketPort)
+      auto intPort = getPortArg(vm, port);
+
+      boost::system::error_code error;
+      udpSocket->socket().bind(udp::endpoint(udp::v4(), intPort), error);
+      if (error)
+        raiseOSError(vm, "bind", error);
+    }
+  };
+
+  class UDPSocketPort: public Builtin<UDPSocketPort> {
+  public:
+    UDPSocketPort(): Builtin("udpSocketPort") {}
+
+    static void call(VM vm, In socket, Out port) {
+      auto udpSocket = getUDPSocketArg(vm, socket);
+
+      boost::system::error_code error;
+      auto endpoint = udpSocket->socket().local_endpoint(error);
+      if (error)
+        raiseOSError(vm, "getsockname", error);
+      port = build(vm, static_cast<nativeint>(endpoint.port()));
+    }
+  };
+
+  class UDPSocketSendTo: public Builtin<UDPSocketSendTo> {
+  public:
+    UDPSocketSendTo(): Builtin("udpSocketSendTo") {}
+
+    static void call(VM vm, In socket, In data, In flags, In host, In port,
+                     Out status) {
+      auto udpSocket = getUDPSocketArg(vm, socket);
+      auto msgFlags = getMessageFlags(vm, flags, true);
+      auto intPort = getPortArg(vm, port);
+
+      size_t hostBufSize = ozVSLengthForBuffer(vm, host);
+      size_t dataBufSize = ozVBSLengthForBuffer(vm, data);
+
+      {
+        std::string strHost;
+        ozVSGet(vm, host, hostBufSize, strHost);
+
+        // An empty datagram is still sent
+        auto buffer = std::make_shared<std::vector<char>>();
+        ozVBSGet(vm, data, dataBufSize, *buffer);
+
+        auto statusNode =
+          BoostVM::forVM(vm).createAsyncIOFeedbackNode(status);
+
+        udpSocket->startAsyncSendTo(strHost, std::to_string(intPort), buffer,
+                                    msgFlags, statusNode);
+      }
+    }
+  };
+
+  class UDPSocketReceiveFrom: public Builtin<UDPSocketReceiveFrom> {
+  public:
+    UDPSocketReceiveFrom(): Builtin("udpSocketReceiveFrom") {}
+
+    static void call(VM vm, In socket, In count, In flags, In tail,
+                     Out status) {
+      auto udpSocket = getUDPSocketArg(vm, socket);
+      auto intCount = getArgument<nativeint>(vm, count);
+      auto msgFlags = getMessageFlags(vm, flags, false);
+
+      // A size of 0 still receives (and discards) one datagram
+      size_t size = intCount > 0 ? (size_t) intCount : 0;
+
+      auto tailNode = BoostVM::forVM(vm).allocAsyncIONode(
+        tail.getStableRef(vm));
+      auto statusNode = BoostVM::forVM(vm).createAsyncIOFeedbackNode(status);
+
+      udpSocket->startAsyncReceiveFrom(size, msgFlags, tailNode, statusNode);
+    }
+  };
+
+  class UDPSocketClose: public Builtin<UDPSocketClose> {
+  public:
+    UDPSocketClose(): Builtin("udpSocketClose") {}
+
+    static void call(VM vm, In socket) {
+      auto udpSocket = getUDPSocketArg(vm, socket);
+
+      // Pending operations end with operation_aborted
+      boost::system::error_code error;
+      udpSocket->socket().close(error);
+      if (error)
+        raiseOSError(vm, "close", error);
     }
   };
 

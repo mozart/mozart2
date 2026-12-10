@@ -35,6 +35,12 @@ public:
     instanceTCPConnectionShutdown.setModuleName("OS");
     instanceTCPConnectionPeer.setModuleName("OS");
     instanceTCPConnectionClose.setModuleName("OS");
+    instanceUDPSocketCreate.setModuleName("OS");
+    instanceUDPSocketBind.setModuleName("OS");
+    instanceUDPSocketPort.setModuleName("OS");
+    instanceUDPSocketSendTo.setModuleName("OS");
+    instanceUDPSocketReceiveFrom.setModuleName("OS");
+    instanceUDPSocketClose.setModuleName("OS");
     instanceExec.setModuleName("OS");
     instancePipe.setModuleName("OS");
     instancePipeConnectionRead.setModuleName("OS");
@@ -76,6 +82,12 @@ public:
       {build(vm, "tcpConnectionShutdown"), build(vm, instanceTCPConnectionShutdown)},
       {build(vm, "tcpConnectionPeer"), build(vm, instanceTCPConnectionPeer)},
       {build(vm, "tcpConnectionClose"), build(vm, instanceTCPConnectionClose)},
+      {build(vm, "udpSocketCreate"), build(vm, instanceUDPSocketCreate)},
+      {build(vm, "udpSocketBind"), build(vm, instanceUDPSocketBind)},
+      {build(vm, "udpSocketPort"), build(vm, instanceUDPSocketPort)},
+      {build(vm, "udpSocketSendTo"), build(vm, instanceUDPSocketSendTo)},
+      {build(vm, "udpSocketReceiveFrom"), build(vm, instanceUDPSocketReceiveFrom)},
+      {build(vm, "udpSocketClose"), build(vm, instanceUDPSocketClose)},
       {build(vm, "exec"), build(vm, instanceExec)},
       {build(vm, "pipe"), build(vm, instancePipe)},
       {build(vm, "pipeConnectionRead"), build(vm, instancePipeConnectionRead)},
@@ -122,6 +134,12 @@ private:
   mozart::boostenv::builtins::ModOS::TCPConnectionShutdown instanceTCPConnectionShutdown;
   mozart::boostenv::builtins::ModOS::TCPConnectionPeer instanceTCPConnectionPeer;
   mozart::boostenv::builtins::ModOS::TCPConnectionClose instanceTCPConnectionClose;
+  mozart::boostenv::builtins::ModOS::UDPSocketCreate instanceUDPSocketCreate;
+  mozart::boostenv::builtins::ModOS::UDPSocketBind instanceUDPSocketBind;
+  mozart::boostenv::builtins::ModOS::UDPSocketPort instanceUDPSocketPort;
+  mozart::boostenv::builtins::ModOS::UDPSocketSendTo instanceUDPSocketSendTo;
+  mozart::boostenv::builtins::ModOS::UDPSocketReceiveFrom instanceUDPSocketReceiveFrom;
+  mozart::boostenv::builtins::ModOS::UDPSocketClose instanceUDPSocketClose;
   mozart::boostenv::builtins::ModOS::Exec instanceExec;
   mozart::boostenv::builtins::ModOS::Pipe instancePipe;
   mozart::boostenv::builtins::ModOS::PipeConnectionRead instancePipeConnectionRead;

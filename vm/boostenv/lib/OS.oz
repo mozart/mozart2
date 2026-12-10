@@ -76,6 +76,12 @@ export
    tcpConnectionPeer: TCPConnectionPeer
    tcpConnectionShutdown: TCPConnectionShutdown
    tcpConnectionClose: TCPConnectionClose
+   udpSocketCreate: UDPSocketCreate
+   udpSocketBind: UDPSocketBind
+   udpSocketPort: UDPSocketPort
+   udpSocketSendTo: UDPSocketSendTo
+   udpSocketReceiveFrom: UDPSocketReceiveFrom
+   udpSocketClose: UDPSocketClose
 
    GetHostByName
    UName
@@ -114,6 +120,7 @@ export
    send:        CompatSend
    sendTo:      CompatSendTo
    receiveFrom: CompatReceiveFrom
+   receiveFromAnon: CompatReceiveFromAnon
 
    exec: CompatExec
    pipe: CompatPipe
@@ -200,6 +207,26 @@ define
 
    TCPConnectionShutdown = Boot_OS.tcpConnectionShutdown
    TCPConnectionClose = Boot_OS.tcpConnectionClose
+
+   UDPSocketCreate = Boot_OS.udpSocketCreate
+   UDPSocketBind = Boot_OS.udpSocketBind
+   UDPSocketPort = Boot_OS.udpSocketPort
+
+   fun {UDPSocketSendTo Socket DataV Flags Host Port}
+      {WaitResult {Boot_OS.udpSocketSendTo Socket DataV Flags Host Port}}
+   end
+
+   proc {UDPSocketReceiveFrom Socket Max Flags ?Head Tail ?Host ?Port ?Count}
+      case {Boot_OS.udpSocketReceiveFrom Socket Max Flags Tail}
+      of succeeded(C H FromHost FromPort) then
+         Head = H
+         Host = FromHost
+         Port = FromPort
+         Count = C
+      end
+   end
+
+   UDPSocketClose = Boot_OS.udpSocketClose
 
    GetHostByName = Boot_OS.getHostByName
    UName = Boot_OS.uName
@@ -474,6 +501,39 @@ define
       end
    end
 
+   class CompatUDPSocketClass from CompatSocketClass
+      attr
+         socket: unit
+
+      meth init(desc:Desc <= _)
+         socket := {UDPSocketCreate}
+         CompatSocketClass, init(desc:Desc)
+      end
+
+      meth bind(Port)
+         % Port 0 lets the system choose a free port
+         {UDPSocketBind @socket Port}
+      end
+
+      meth getSockName(?Port)
+         Port = {UDPSocketPort @socket}
+      end
+
+      meth sendTo(Msg Flags Host Port ?Len)
+         Len = {UDPSocketSendTo @socket Msg Flags Host Port}
+      end
+
+      % A datagram longer than Max is truncated to Max bytes, the rest is lost
+      meth receiveFrom(Max Flags ?Head Tail ?Host ?Port ?Len)
+         {UDPSocketReceiveFrom @socket Max Flags ?Head Tail ?Host ?Port ?Len}
+      end
+
+      meth close()
+         CompatSocketClass, close()
+         {UDPSocketClose @socket}
+      end
+   end
+
    class CompatTCPConnectionClass from CompatSocketClass
       attr
          connection
@@ -513,6 +573,8 @@ define
          case Type
          of 'SOCK_STREAM' then
             {New CompatTCPSocketClass init(desc:$) _}
+         [] 'SOCK_DGRAM' then
+            {New CompatUDPSocketClass init(desc:$) _}
          end
       end
    end
@@ -551,6 +613,10 @@ define
 
    proc {CompatReceiveFrom Sock Max Flags ?Head Tail ?Host ?Port ?Len}
       {{DescGet Sock} receiveFrom(Max Flags ?Head Tail ?Host ?Port ?Len)}
+   end
+
+   proc {CompatReceiveFromAnon Sock Max Flags ?Head Tail ?Len}
+      {{DescGet Sock} receiveFrom(Max Flags ?Head Tail _ _ ?Len)}
    end
 
    %% POSIX-like process management

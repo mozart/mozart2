@@ -33,7 +33,9 @@ include_directories(${Boost_INCLUDE_DIRS})
 include(FindGMP)
 if(GMP_FOUND)
   include_directories(${GMP_INCLUDE_DIR})
-  add_definitions(-DUSE_GMP)
+  # FindGMP finds the static library: tell gmp.h, or it declares the
+  # functions as imported from a DLL on Windows (MSYS2's GMP since 6.3.0-3)
+  add_definitions(-DUSE_GMP -DGMP_STATICLIB)
 endif()
 
 # Mozart VM library

@@ -59,6 +59,20 @@ class SpaceTrail : public VMAllocatedList<TrailEntry> {
 };
 
 /**
+ * Suspension of a thread on a variable that is global to a space
+ * The entry is obsolete once the thread has been resumed, i.e., when its
+ * resume count differs from the one recorded here.
+ */
+struct ExternalSuspension {
+public:
+  ExternalSuspension(Runnable* thread, nativeint resumeCount) :
+    thread(thread), resumeCount(resumeCount) {}
+
+  Runnable* thread;
+  nativeint resumeCount;
+};
+
+/**
  * Base class for distributors
  */
 class Distributor {
@@ -263,6 +277,9 @@ public:
 
   inline
   void notifyThreadSuspended();
+
+  inline
+  void notifyThreadSuspendedOnVar(Runnable* thread, Space* varHome);
 public:
   inline
   bool isStable();
@@ -287,6 +304,12 @@ private:
 
   inline
   bool hasRunnableThreads();
+
+  inline
+  bool isExternalSuspensionValid(ExternalSuspension& suspension);
+
+  inline
+  bool hasExternalSuspensions();
 
   inline
   void checkStability();
@@ -368,7 +391,9 @@ private:
 
   bool _mark;
 
-  VMAllocatedList<Runnable*> suspensionList;
+  /* Threads of this space or of its subspaces that are suspended on a
+   * variable global to this space: they make this space not stable */
+  VMAllocatedList<ExternalSuspension> suspensionList;
 
   StableNode _rootVar;
   UnstableNode _statusVar;

@@ -172,6 +172,14 @@ Space::Space(GR gr, Space* from) {
 
   assert(from->trail.empty());
 
+  for (auto iter = from->suspensionList.begin();
+       iter != from->suspensionList.end(); ++iter) {
+    if (from->isExternalSuspensionValid(*iter)) {
+      suspensionList.push_back_new(gr->vm, iter->thread, iter->resumeCount);
+      gr->copyThread(suspensionList.back().thread, iter->thread);
+    }
+  }
+
   for (auto iter = from->script.begin(); iter != from->script.end(); ++iter) {
     ScriptEntry& entry = script.append(gr->vm);
     gr->copyUnstableNode(entry.left, iter->left);
@@ -412,6 +420,17 @@ void Space::notifyThreadSuspended() {
     decRunnableThreadCount();
 }
 
+void Space::notifyThreadSuspendedOnVar(Runnable* thread, Space* varHome) {
+  /* If the variable is global to this space, the thread makes this space,
+   * and all its ancestors up to the home of the variable, not stable. */
+  if (varHome == this || !isAncestor(varHome))
+    return;
+
+  nativeint resumeCount = thread->getResumeCount();
+  for (Space* s = this; s != varHome; s = s->getParent())
+    s->suspensionList.push_back_new(vm, thread, resumeCount);
+}
+
 bool Space::isStable() {
   if (hasRunnableThreads())
     return false;
@@ -419,7 +438,8 @@ bool Space::isStable() {
   if (!trail.empty())
     return false;
 
-  // TODO Check suspension list
+  if (hasExternalSuspensions())
+    return false;
 
   return true;
 }
@@ -455,7 +475,10 @@ void Space::incRunnableThreadCount() {
 void Space::decRunnableThreadCount() {
   if (!isTopLevel()) {
     if (--cascadedRunnableThreadCount == 0) {
-      if (isStable())
+      /* Check stability in a thread of this space.  If the space is not
+       * stable (threads suspended on global variables, or speculative
+       * bindings), its status becomes suspended, as in Mozart 1. */
+      if (status() == ssNormal)
         new (vm) internal::DummyThread(vm, this);
 
       getParent()->decRunnableThreadCount();
@@ -465,6 +488,34 @@ void Space::decRunnableThreadCount() {
 
 bool Space::hasRunnableThreads() {
   return cascadedRunnableThreadCount > 0;
+}
+
+bool Space::isExternalSuspensionValid(ExternalSuspension& suspension) {
+  Runnable* thread = suspension.thread;
+
+  // The thread must still be suspended where it was
+  if (thread->isDead() || thread->isRunnable() ||
+      thread->getResumeCount() != suspension.resumeCount)
+    return false;
+
+  // And its space must not have failed
+  for (Space* s = thread->getSpace(); s != this; s = s->getParent()) {
+    if (s->isFailed() || s->isTopLevel())
+      return false;
+  }
+
+  return !isFailed();
+}
+
+bool Space::hasExternalSuspensions() {
+  for (auto iter = suspensionList.removable_begin();
+       iter != suspensionList.removable_end(); ) {
+    if (isExternalSuspensionValid(*iter))
+      return true;
+    iter = suspensionList.remove(vm, iter);
+  }
+
+  return false;
 }
 
 void Space::checkStability() {

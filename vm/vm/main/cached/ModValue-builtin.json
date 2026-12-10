@@ -351,9 +351,9 @@
       ]
     },
     {
-      "fullCppName": "mozart::builtins::ModValue::IsProperList",
-      "fullCppGetter": "mozart::builtins::biref::ModValue::IsProperList::get",
-      "name": "isProperList",
+      "fullCppName": "mozart::builtins::ModValue::ListWalk",
+      "fullCppGetter": "mozart::builtins::biref::ModValue::ListWalk::get",
+      "name": "listWalk",
       "inlineable": false,
       "params": [
         {
@@ -361,15 +361,19 @@
           "kind": "In"
         },
         {
-          "name": "result",
+          "name": "count",
+          "kind": "Out"
+        },
+        {
+          "name": "rest",
           "kind": "Out"
         }
       ]
     },
     {
-      "fullCppName": "mozart::builtins::ModValue::ListLength",
-      "fullCppGetter": "mozart::builtins::biref::ModValue::ListLength::get",
-      "name": "listLength",
+      "fullCppName": "mozart::builtins::ModValue::StringWalk",
+      "fullCppGetter": "mozart::builtins::biref::ModValue::StringWalk::get",
+      "name": "stringWalk",
       "inlineable": false,
       "params": [
         {
@@ -377,7 +381,11 @@
           "kind": "In"
         },
         {
-          "name": "result",
+          "name": "count",
+          "kind": "Out"
+        },
+        {
+          "name": "rest",
           "kind": "Out"
         }
       ]

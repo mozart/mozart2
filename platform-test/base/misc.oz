@@ -318,6 +318,78 @@ define
                     end
                     keys:[fixedBug list string])
 
+         partialStringFalse(
+                    proc {$}
+                       %% a determined non-character gives false at once
+                       if {IsString a|_} orelse {IsString [1 a _]}
+                          orelse {IsString 1|2|3} orelse {IsString 0x110000|nil}
+                       then fail else skip end
+                    end
+                    keys:[fixedBug string])
+
+         partialStringWaits(
+                    proc {$}
+                       X R
+                    in
+                       thread R = {IsString &a|&b|X} end
+                       {Delay 100}
+                       if {IsDet R} then fail end
+                       X = nil
+                       {Wait R}
+                       if R then skip else fail end
+                    end
+                    keys:[fixedBug string])
+
+         partialStringElementWaits(
+                    proc {$}
+                       C R
+                    in
+                       thread R = {IsString [&a C]} end
+                       {Delay 100}
+                       if {IsDet R} then fail end
+                       C = &b
+                       {Wait R}
+                       if R then skip else fail end
+                    end
+                    keys:[fixedBug string])
+
+         partialListLengthWaits(
+                    proc {$}
+                       X R S
+                    in
+                       thread R = {Length 1|2|X} end
+                       thread S = {IsList 1|2|X} end
+                       {Delay 100}
+                       if {IsDet R} orelse {IsDet S} then fail end
+                       X = [3]
+                       {Wait R} {Wait S}
+                       if R == 3 andthen S then skip else fail end
+                    end
+                    keys:[fixedBug list])
+
+         incrementalStreamLength(
+                    proc {$}
+                       N = 20000
+                       R S
+                       Xs
+                       proc {Produce I T}
+                          if I > N then T = nil
+                          else T2 in T = I|T2 {Thread.preempt {Thread.this}}
+                             {Produce I+1 T2}
+                          end
+                       end
+                    in
+                       thread {Produce 1 Xs} end
+                       thread R = {Length Xs} end
+                       thread S = {IsList Xs} end
+                       {WaitOr R {Alarm 5000}}
+                       {WaitOr S {Alarm 5000}}
+                       if {IsDet R} andthen {IsDet S} andthen R == N
+                          andthen S
+                       then skip else fail end
+                    end
+                    keys:[fixedBug list])
+
          cyclicListVS(
                     proc {$}
                        X=&a|X

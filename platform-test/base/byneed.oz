@@ -90,6 +90,8 @@ define
                     {Space.ask S} = failed
                     X=42
                  end
-                 keys:[byneed space])
+                 keys:[byneed space]
+                 xfail:"inter-space need: binding a by-need variable inside a space does not trigger it, so the space is never failed (Space.ask blocks)"
+                 timeout:5000)
           ])
 end

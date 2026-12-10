@@ -163,6 +163,30 @@
       ]
     },
     {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::FopenMode",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::FopenMode::get",
+      "name": "fopenMode",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "fileName",
+          "kind": "In"
+        },
+        {
+          "name": "mode",
+          "kind": "In"
+        },
+        {
+          "name": "perm",
+          "kind": "In"
+        },
+        {
+          "name": "result",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::boostenv::builtins::ModOS::Fread",
       "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::Fread::get",
       "name": "fread",

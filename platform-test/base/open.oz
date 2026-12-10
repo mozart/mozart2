@@ -81,5 +81,21 @@ define
             end
          end
          keys:[open file unicode])
+
+      %% A created file gets the default mode owner:[write] all:[read]
+      %% (before the umask), so the owner can read and write it.
+      fileDefaultMode(
+         proc {$}
+            Name = {OS.tmpnam}
+            F = {New Open.file init(name:Name flags:[write create])}
+         in
+            {F write(vs:"x")}
+            {F close}
+            if {Property.get 'platform.os'} \= win32 then
+               0 = {OS.system 'test -r '#Name#' && test -w '#Name}
+            end
+            _ = {OS.system 'rm -f '#Name}
+         end
+         keys:[open file])
    ])
 end

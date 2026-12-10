@@ -39,6 +39,8 @@
 #  include <windows.h>
 #else
 #  include <unistd.h>
+#  include <fcntl.h>
+#  include <cerrno>
 #  include <sys/time.h>
 #  include <sys/resource.h>
 #  include <sys/utsname.h>
@@ -339,6 +341,74 @@ public:
         boost::filesystem::path filePath(strFileName);
         file = std::fopen(filePath.make_preferred().string().c_str(),
                           strMode.data());
+      }
+
+      if (file == nullptr)
+        raiseLastOSError(vm, "fopen");
+
+      result = build(vm, std::make_shared<WrappedFile>(file));
+    }
+  };
+
+  class FopenMode: public Builtin<FopenMode> {
+  public:
+    FopenMode(): Builtin("fopenMode") {}
+
+    /* Like fopen, but the mode string may contain the letter 'x' (fail if the
+     * file exists, as in C11) and perm gives the permission bits of a created
+     * file (before the umask), or is negative for the default 0666. */
+    static void call(VM vm, In fileName, In mode, In perm, Out result) {
+      // TODO Unicode on Windows!!!
+      size_t fileNameBufSize = ozVSLengthForBuffer(vm, fileName);
+      size_t modeBufSize = ozVSLengthForBuffer(vm, mode);
+      auto intPerm = getArgument<nativeint>(vm, perm);
+
+      std::FILE* file;
+      {
+        std::string strFileName;
+        std::vector<char> strMode;
+        ozVSGet(vm, fileName, fileNameBufSize, strFileName);
+        ozVSGetNullTerminated(vm, mode, modeBufSize, strMode);
+
+        std::string path =
+          boost::filesystem::path(strFileName).make_preferred().string();
+
+#ifdef MOZART_WINDOWS
+        file = std::fopen(path.c_str(), strMode.data());
+#else
+        int oflags = 0;
+        bool plus = false;
+        std::string fdMode;
+        for (const char* c = strMode.data(); *c != 0; ++c) {
+          if (*c == 'x')
+            oflags |= O_EXCL;
+          else {
+            if (*c == '+')
+              plus = true;
+            fdMode.push_back(*c);
+          }
+        }
+        char kind = fdMode.empty() ? 'r' : fdMode[0];
+        if (kind == 'w')
+          oflags |= O_CREAT | O_TRUNC;
+        else if (kind == 'a')
+          oflags |= O_CREAT | O_APPEND;
+        oflags |= (kind == 'r' && !plus) ? O_RDONLY :
+                  (plus ? O_RDWR : O_WRONLY);
+
+        mode_t m = intPerm < 0 ? 0666 : (mode_t) (intPerm & 07777);
+        int fd = ::open(path.c_str(), oflags, m);
+        if (fd < 0)
+          file = nullptr;
+        else {
+          file = ::fdopen(fd, fdMode.c_str());
+          if (file == nullptr) {
+            int err = errno;
+            ::close(fd);
+            errno = err;
+          }
+        }
+#endif
       }
 
       if (file == nullptr)

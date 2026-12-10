@@ -16,6 +16,7 @@ public:
     instanceChDir.setModuleName("OS");
     instanceTmpnam.setModuleName("OS");
     instanceFopen.setModuleName("OS");
+    instanceFopenMode.setModuleName("OS");
     instanceFread.setModuleName("OS");
     instanceFwrite.setModuleName("OS");
     instanceFseek.setModuleName("OS");
@@ -56,6 +57,7 @@ public:
       {build(vm, "chDir"), build(vm, instanceChDir)},
       {build(vm, "tmpnam"), build(vm, instanceTmpnam)},
       {build(vm, "fopen"), build(vm, instanceFopen)},
+      {build(vm, "fopenMode"), build(vm, instanceFopenMode)},
       {build(vm, "fread"), build(vm, instanceFread)},
       {build(vm, "fwrite"), build(vm, instanceFwrite)},
       {build(vm, "fseek"), build(vm, instanceFseek)},
@@ -101,6 +103,7 @@ private:
   mozart::boostenv::builtins::ModOS::ChDir instanceChDir;
   mozart::boostenv::builtins::ModOS::Tmpnam instanceTmpnam;
   mozart::boostenv::builtins::ModOS::Fopen instanceFopen;
+  mozart::boostenv::builtins::ModOS::FopenMode instanceFopenMode;
   mozart::boostenv::builtins::ModOS::Fread instanceFread;
   mozart::boostenv::builtins::ModOS::Fwrite instanceFwrite;
   mozart::boostenv::builtins::ModOS::Fseek instanceFseek;

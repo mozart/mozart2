@@ -54,6 +54,7 @@ export
 
    % File I/0
    Fopen
+   FopenMode
    Fread
    Fwrite
    Fseek
@@ -144,6 +145,12 @@ define
 
    fun {Fopen FileName Mode}
       {Boot_OS.fopen FileName Mode}
+   end
+
+   %% Like Fopen, but the Mode may contain "x" (fail if the file exists) and
+   %% Perm gives the permission bits of a created file (negative: default).
+   fun {FopenMode FileName Mode Perm}
+      {Boot_OS.fopenMode FileName Mode Perm}
    end
 
    proc {Fread File Max ?Head Tail ?Count}
@@ -369,8 +376,27 @@ define
       end
    end
 
+   PermBits = o('S_IRUSR':8*8*4 'S_IWUSR':8*8*2 'S_IXUSR':8*8
+                'S_IRGRP':8*4 'S_IWGRP':8*2 'S_IXGRP':8
+                'S_IROTH':4 'S_IWOTH':2 'S_IXOTH':1
+                'S_ISUID':8*8*8*4 'S_ISGID':8*8*8*2 'S_ISVTX':8*8*8)
+
+   %% Permission bits of a list of S_I* atoms; negative if none is given.
+   fun {ModeToPerm Modes}
+      if Modes == nil then ~1
+      else
+         {FoldL Modes
+          fun {$ P M}
+             if {HasFeature PermBits M} then P + PermBits.M else P end
+          end 0}
+      end
+   end
+
    fun {CompatOpen FileName Flags CreateMode}
-      File = {Fopen FileName {FlagsToMode Flags}}
+      Mode0 = {FlagsToMode Flags}
+      Mode = if {Member 'O_EXCL' Flags} andthen Mode0 \= "rb"
+             then {Append Mode0 "x"} else Mode0 end
+      File = {FopenMode FileName Mode {ModeToPerm CreateMode}}
    in
       {New CompatFileClass init(File desc:$) _}
    end

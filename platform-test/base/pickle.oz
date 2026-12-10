@@ -24,7 +24,10 @@
 functor
 import
    %BootPickle(pack:Pack unpack:Unpack) at 'x-oz://boot/Pickle'
-   Pickle(pack:Pack unpack:Unpack packWithReplacements:PackWithReplacements)
+   OS(tmpnam)
+   Pickle(pack:Pack unpack:Unpack packWithReplacements:PackWithReplacements
+          save:Save load:Load saveWithHeader:SaveWithHeader
+          loadWithHeader:LoadWithHeader saveWithCells:SaveWithCells)
    BootName(newUnique:NewUniqueName newNamed:NewNamedName) at 'x-oz://boot/Name'
 export
    Return
@@ -150,5 +153,71 @@ define
                    U = a(b)
                end
            )
+
+           pickleWithHeader(
+               proc {$}
+                   Name = {OS.tmpnam}
+                   Header Value
+               in
+                   {SaveWithHeader foo(bar) Name "my header" 0}
+                   Header#Value = {LoadWithHeader Name}
+                   foo(bar) = Value
+                   "my header" = {VirtualString.toString Header}
+                   %% Pickle.load skips the header
+                   foo(bar) = {Load Name}
+               end
+               keys:[pickle])
+
+           pickleWithHeaderLarge(
+               proc {$}
+                   Name = {OS.tmpnam}
+                   Big = {List.number 1 30000 1}
+                   Header Value
+               in
+                   %% Non-ASCII header and a payload larger than one read chunk
+                   {SaveWithHeader Big Name "héader\n#!/bin/sh" 0}
+                   Header#Value = {LoadWithHeader Name}
+                   Big = Value
+                   "héader\n#!/bin/sh" = {VirtualString.toString Header}
+                   Big = {Load Name}
+               end
+               keys:[pickle])
+
+           pickleWithEmptyHeader(
+               proc {$}
+                   Name = {OS.tmpnam}
+                   Header Value
+               in
+                   {SaveWithHeader [1 2 3] Name "" 0}
+                   Header#Value = {LoadWithHeader Name}
+                   [1 2 3] = Value
+                   "" = {VirtualString.toString Header}
+               end
+               keys:[pickle])
+
+           pickleWithCellsHeader(
+               proc {$}
+                   Name = {OS.tmpnam}
+                   Header Value
+               in
+                   {SaveWithCells f(x) Name "cells" 0}
+                   Header#Value = {LoadWithHeader Name}
+                   f(x) = Value
+                   "cells" = {VirtualString.toString Header}
+               end
+               keys:[pickle])
+
+           pickleNoHeader(
+               proc {$}
+                   Name = {OS.tmpnam}
+                   Header Value
+               in
+                   {Save foo(bar) Name}
+                   Header#Value = {LoadWithHeader Name}
+                   foo(bar) = Value
+                   nil = Header
+                   foo(bar) = {Load Name}
+               end
+               keys:[pickle])
           ])
 end

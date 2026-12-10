@@ -629,30 +629,16 @@ define
             Unnester, UnnestApplyArgs(FEs ?GFrontEqs1 ?GFrontEqs2 ?GTs)
             GS = {New Core.application init(GVO GTs C)}
             GFrontEqs1|GFrontEqs2|GS
-         [] fFdCompare(Op FE1 FE2 C) then
-            GFrontEq1 NewFE1 GFrontEq2 NewFE2 FS FD
-         in
-            Unnester, UnnestFDExpression(FE1 ?GFrontEq1 ?NewFE1)
-            Unnester, UnnestFDExpression(FE2 ?GFrontEq2 ?NewFE2)
-            Unnester, AddImport('x-oz://system/FD.ozf' ?FD)
-            FS = {MakeFdCompareStatement Op NewFE1 NewFE2 C FD}
-            GFrontEq1|GFrontEq2|Unnester, UnnestStatement(FS $)
-         [] fFdIn(Op FE1 FE2 C) then FS in
-            %% note: reverse arguments!
-            case Unnester, AddImport('x-oz://system/FD.ozf' $)
-            of unit then
-               FS = fOpApplyStatement(case Op of '::' then 'FD.int'
-                                      [] ':::' then 'FD.dom'
-                                      end [FE2 FE1] C)
-            elseof FE then Feature CND in
-               Feature = case Op of '::' then 'int'
-                         [] ':::' then 'dom'
-                         end
-               CND = {CoordNoDebug C}
-               FS = fApply(fOpApply('.' [FE fAtom(Feature C)] CND)
-                           [FE2 FE1] C)
-            end
-            Unnester, UnnestStatement(FS $)
+         [] fFdCompare(_ _ _ C) then
+            {@reporter error(coord: C kind: 'unsupported construct'
+                             msg: 'finite domain constraints are not '#
+                                  'supported by Mozart2')}
+            nil
+         [] fFdIn(_ _ _ C) then
+            {@reporter error(coord: C kind: 'unsupported construct'
+                             msg: 'finite domain constraints are not '#
+                                  'supported by Mozart2')}
+            nil
          [] fObjApply(FE1 FE2 C) then FSelf in
             if @Stateful then
                case FE1 of fSelf(C) then
@@ -1323,32 +1309,16 @@ define
                                       ?GFrontEqs1 ?GFrontEqs2 ?GTs)
             GFrontEqs1|GFrontEqs2|
             {New Core.application init(DotGVO LeftGVO|GTs C)}
-         [] fFdCompare(Op FE1 FE2 C) then
-            GFrontEq1 NewFE1 GFrontEq2 NewFE2 FS FD
-         in
-            Unnester, UnnestFDExpression(FE1 ?GFrontEq1 ?NewFE1)
-            Unnester, UnnestFDExpression(FE2 ?GFrontEq2 ?NewFE2)
-            Unnester, AddImport('x-oz://system/FD.ozf' ?FD)
-            FS = {MakeFdCompareExpression Op NewFE1 NewFE2 C fOcc(ToGV) FD}
-            GFrontEq1|GFrontEq2|Unnester, UnnestStatement(FS $)
-         [] fFdIn(Op FE1 FE2 C) then FS in
-            %% note: reverse arguments!
-            case Unnester, AddImport('x-oz://system/FD.ozf' $)
-            of unit then
-               FS = fOpApplyStatement(case Op of '::' then 'FD.reified.int'
-                                      [] ':::' then 'FD.reified.dom'
-                                      end [FE2 FE1 fOcc(ToGV)] C)
-            elseof FE then Feature CND in
-               Feature = case Op of '::' then 'int'
-                         [] ':::' then 'dom'
-                         end
-               CND = {CoordNoDebug C}
-               FS = fApply(fOpApply('.' [fOpApply('.' [FE fAtom('reified' C)]
-                                                  C)
-                                         fAtom(Feature C)] CND)
-                           [FE2 FE1 fOcc(ToGV)] C)
-            end
-            Unnester, UnnestStatement(FS $)
+         [] fFdCompare(_ _ _ C) then
+            {@reporter error(coord: C kind: 'unsupported construct'
+                             msg: 'finite domain constraints are not '#
+                                  'supported by Mozart2')}
+            nil
+         [] fFdIn(_ _ _ C) then
+            {@reporter error(coord: C kind: 'unsupported construct'
+                             msg: 'finite domain constraints are not '#
+                                  'supported by Mozart2')}
+            nil
          [] fObjApply(FE1 FE2 C) then FSelf NewFE2 in
             if @Stateful then
                if {DollarsInScope FE2 0} == 1 then

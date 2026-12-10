@@ -204,12 +204,13 @@ void OptVar::create(SpaceRef& self, VM vm, GR gr, OptVar from) {
 }
 
 void OptVar::addToSuspendList(RichNode self, VM vm, RichNode variable) {
-  self.become(vm, Variable::build(vm));
+  // The variable keeps its home, which need not be the current space
+  self.become(vm, Variable::build(vm, home()));
   DataflowVariable(self).addToSuspendList(vm, variable);
 }
 
 void OptVar::markNeeded(RichNode self, VM vm) {
-  self.become(vm, Variable::build(vm));
+  self.become(vm, Variable::build(vm, home()));
   DataflowVariable(self).markNeeded(vm);
 }
 

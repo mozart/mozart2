@@ -77,3 +77,4 @@ OS.sendTo                    erratum arity=6 : the result ?{LenI} is outside the
 
 property:dp.*                    unsupported : distribution is not implemented
 property:dpLog.*                 unsupported : distribution is not implemented
+property:marshaler.version       unsupported : the Mozart 2 pickle format has no version number

@@ -206,12 +206,6 @@ void PropertyRegistry::registerPredefined(VM vm) {
   registerConstantProp(vm, "limits.bytecode.xregisters",
                        std::numeric_limits<ByteCode>::max());
 
-  // Marshaler: Mozart 2 has its own pickle format, which has no version
-  // number; this is a nominal value, for the benefit of programs that read it
-
-  registerConstantProp(vm, "marshaler.version",
-                       buildTuple(vm, vm->coreatoms.sharp, 1, 0));
-
   // Time
 
   registerConstantProp(vm, "time.user", 0);

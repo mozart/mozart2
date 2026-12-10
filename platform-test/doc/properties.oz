@@ -220,7 +220,7 @@ define
          end
          keys:[property])
       'property marshaler.version'(proc {$}
-            if {Property.condGet 'marshaler.version' Missing} == Missing then {Fail 'property marshaler.version is missing'} end  %% system/property.sgml:563
+            if {Property.condGet 'marshaler.version' Missing} \= Missing then {Fail 'property marshaler.version exists but is listed as unsupported'} end  %% system/property.sgml:563
          end
          keys:[property])
       'property memory.atoms'(proc {$}

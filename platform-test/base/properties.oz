@@ -72,15 +72,5 @@ define
                 {RoundTrip 'errors.subordinate' proc {$} skip end}
              end
              keys:[property errors])
-
-      marshaler(proc {$}
-                   case {Property.get 'marshaler.version'}
-                   of A#B andthen {IsInt A} andthen {IsInt B} then skip
-                   else raise notAHashTuple end end
-                   {ExpectRaise proc {$}
-                                   {Property.put 'marshaler.version' 1#1}
-                                end}
-                end
-                keys:[property marshaler])
    ])
 end

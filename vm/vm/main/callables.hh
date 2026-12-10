@@ -156,7 +156,7 @@ void Abstraction::getDebugInfo(VM vm, atom_t& printName,
 
 void Abstraction::printReprToStream(VM vm, std::ostream& out,
                                     int depth, int width) {
-  MOZART_TRY(vm) {
+  mozartTry(vm, [&] {
     ensureCodeAreaCacheValid(vm);
     atom_t printName = getPrintName(vm);
 
@@ -164,9 +164,9 @@ void Abstraction::printReprToStream(VM vm, std::ostream& out,
     if (printName != vm->coreatoms.empty)
       out << " " << makeLString(printName.contents(), printName.length());
     out << ">";
-  } MOZART_CATCH(vm, kind, node) {
+  }, [&](ExceptionKind, StableNode*) {
     out << "<P/?>";
-  } MOZART_ENDTRY(vm);
+  });
 }
 
 UnstableNode Abstraction::serialize(VM vm, SE se) {

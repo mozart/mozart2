@@ -54,11 +54,11 @@ private:
     }
 
     void run() {
-      MOZART_TRY(vm) {
+      mozartTry(vm, [&] {
         unify(vm, _var, _value);
-      } MOZART_CATCH(vm, kind, node) {
+      }, [&](ExceptionKind, StableNode*) {
         assert(false); // TODO Or should we actually handle this case?
-      } MOZART_ENDTRY(vm);
+      });
       terminate();
     }
 

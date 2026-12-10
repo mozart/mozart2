@@ -661,15 +661,15 @@ bool Space::installThis(bool isMerge) {
   bool result = true;
   VM vm = this->vm;
 
-  MOZART_TRY(vm) {
+  mozartTry(vm, [&] {
     for (auto iter = script.begin(); iter != script.end(); ++iter) {
       unify(vm, iter->left, iter->right);
     }
-  } MOZART_CATCH(vm, kind, node) {
+  }, [&](ExceptionKind kind, StableNode*) {
     assert(kind == ExceptionKind::ekFail);
     fail(vm);
     result = false;
-  } MOZART_ENDTRY(vm);
+  });
 
   script.clear(vm);
 

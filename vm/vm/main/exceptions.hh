@@ -27,6 +27,8 @@
 
 #include "mozartcore.hh"
 
+#include <utility>
+
 namespace mozart {
 
 inline
@@ -57,6 +59,14 @@ inline
 void MOZART_NORETURN raise(VM vm, RichNode exception) {
   vm->getGlobalExceptionMechanism().throwException(
     ExceptionKind::ekRaise, exception.getStableRef(vm));
+}
+
+template <class Body, class Handler>
+inline
+void mozartTry(VM vm, Body&& body, Handler&& handler) {
+  GlobalExceptionMechanism& mechanism = vm->getGlobalExceptionMechanism();
+  if (!mechanism.runProtected(std::forward<Body>(body)))
+    handler(mechanism.getExceptionKind(), mechanism.getDataNode());
 }
 
 }

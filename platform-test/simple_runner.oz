@@ -78,6 +78,33 @@ define
       {Application.exit 1}
    end
 
+   %% Time given to one test before it counts as blocked, in milliseconds.
+   %% A test can ask for more with a field timeout:Ms.
+   DefaultTimeout = 120000
+
+   %% Run a test in its own thread.  Returns ok, failed(E) or timeout.
+   fun {RunTest Test Timeout}
+      Result
+   in
+      thread
+         Result = try {Test} ok catch E then failed(E) end
+      end
+      {WaitOr Result {Alarm Timeout}}
+      if {IsDet Result} then Result else timeout end
+   end
+
+   fun {Short X}
+      {Value.toVirtualString X 5 10}
+   end
+
+   %% A test with a field xfail:Reason documents a known bug: it must fail.
+   %% If it passes, the bug is fixed and the xfail must be removed.
+   Failures = {NewCell 0}
+   Counts = {Dictionary.new}
+   proc {Count Outcome}
+      {Dictionary.put Counts Outcome {Dictionary.condGet Counts Outcome 0}+1}
+   end
+
    for File in TestFiles do
       CompiledFunctor = if {List.last File} == &f then
 			   {Pickle.load File}
@@ -92,15 +119,35 @@ define
       {Info 'Testing '#TestCase}
 
       for Test in Tests do
-	 {Info {Label Test}}
-	 %{Show Test.keys}
-	 ActualTest = {TestProcedure Test}
+	 Result = {RunTest {TestProcedure Test}
+		   {CondSelect Test timeout DefaultTimeout}}
+	 XFail = {CondSelect Test xfail unit}
+	 Outcome = if XFail == unit then
+		      case Result of ok then 'OK'
+		      [] failed(E) then 'FAIL'#{Short E}
+		      [] timeout then 'FAIL'#'timeout (blocked)'
+		      end
+		   else
+		      case Result of ok then 'XPASS'#XFail
+		      [] failed(E) then 'XFAIL'#(XFail#' -- got '#{Short E})
+		      [] timeout then 'XFAIL'#(XFail#' -- got a timeout')
+		      end
+		   end
+	 Kind = case Outcome of K#_ then K else Outcome end
       in
-	 {ActualTest}
-	 {Info '  OK'}
+	 {Count Kind}
+	 case Kind of 'FAIL' then Failures := @Failures + 1
+	 [] 'XPASS' then Failures := @Failures + 1
+	 else skip end
+	 {Info {Label Test}#': '#case Outcome of K#M then K#' '#M else Outcome end}
       end
       {NewLine}
    end
 
+   {Info {FoldL {Dictionary.entries Counts}
+	  fun {$ Acc K#N} Acc#K#': '#N#'  ' end 'Summary: '}}
+   if @Failures > 0 then
+      {Application.exit 1}
+   end
    {Application.exit 0}
 end

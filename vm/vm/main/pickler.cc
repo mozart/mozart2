@@ -40,6 +40,7 @@ UnstableNode Pickler::buildTypesRecord(VM vm) {
       atoms.atom,
       atoms.bool_,
       atoms.builtin,
+      vm->getAtom("byteString"),
       atoms.chunk,
       atoms.codearea,
       atoms.cons,
@@ -58,6 +59,7 @@ UnstableNode Pickler::buildTypesRecord(VM vm) {
       atoms.unit
     ),
     16, 8, 5, 3, 10,
+    22,
     17, 11, 6, 2, 1,
     19, 20, 13, 14, 15,
     12, 9, 7, 21, 18,
@@ -421,6 +423,12 @@ void Pickler::writeNode(nativeint index, RichNode node, RichNode refsTuple) {
     case 21: { // unicodeString
       auto str = node.as<String>().value();
       writeStr(str.string, str.length);
+      break;
+    }
+
+    case 22: { // byteString
+      auto& bytes = node.as<ByteString>().value();
+      writeStr(reinterpret_cast<const char*>(bytes.string), bytes.length);
       break;
     }
 

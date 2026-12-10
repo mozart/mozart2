@@ -83,7 +83,7 @@ define
         2:    Append
         true: fun {$ X Y} X+Y end
         cycle: Goods)
-      %% {ByteString.make "bla"}   % not picklable in Mozart2: see byteString
+      %% {ByteString.make "bla"}   % see the byteString test
       %% {FS.value.make [1 4 6]}   % waits for FS (unsupported)
      ]
 
@@ -166,8 +166,17 @@ define
                           {TryPack BS} = nil
                           {Pickle.unpack {Pickle.pack BS}} = BS
                        end
-                       keys:[pickle byteString]
-                       xfail:"a ByteString is reported as a resource by Pickle.save and Pickle.pack (pickle:resources)")
+                       keys:[pickle byteString])
+            byteStringBinary(proc {$}
+                                BS = {ByteString.make
+                                      {List.number 0 255 1}}
+                             in
+                                {Pickle.unpack {Pickle.pack f(BS BS "")}}
+                                = f(BS BS "")
+                                {Pickle.unpack {Pickle.pack {ByteString.make nil}}}
+                                = {ByteString.make nil}
+                             end
+                             keys:[pickle byteString])
             fileIdentity(proc {$} {FileRoundtrip IdentityGoods} end
                          keys:[pickle]
                          xfail:"a chunk and the class BaseObject are not equal to themselves after Pickle.save/load: their identity is not preserved")

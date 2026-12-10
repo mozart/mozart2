@@ -79,6 +79,18 @@ define
       end
    end
 
+   %% A test group is a record whose first field is a list of tests:
+   %% group([t1(...) t2(...)]).  It is replaced by its tests.
+   fun {Expand Tests}
+      {FoldR Tests
+       fun {$ T Acc}
+	  case {CondSelect T 1 unit}
+	  of Ts=_|_ then {Append {Expand Ts} Acc}
+	  else T|Acc
+	  end
+       end nil}
+   end
+
    TestFiles = {Application.getArgs plain}
 
    %% A test that blocks would end the program as if all tests had passed,
@@ -126,7 +138,7 @@ define
       Applied = {Module.apply [CompiledFunctor]}.1
       Return = Applied.return
       TestCase = {Label Return}
-      Tests = if {IsList Return.1} then Return.1 else [Return] end
+      Tests = {Expand if {IsList Return.1} then Return.1 else [Return] end}
    in
       {Info 'Testing '#TestCase}
 

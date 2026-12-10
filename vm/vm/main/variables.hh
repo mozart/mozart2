@@ -144,10 +144,15 @@ void VariableBase<This>::wakeUpPendingsSubSpace(VM vm, Space* currentSpace) {
   VMAllocatedList<StableNode*> pendings;
   std::swap(pendings, this->pendings);
 
+  /* The others stay suspended on the variable: the speculative binding is
+   * undone when the space is left, and the variable must still wake them up
+   * when it is bound in their own space. */
   for (auto iter = pendings.begin(); iter != pendings.end(); iter++) {
     Wakeable pending = **iter;
     if (pending.shouldWakeUpUnderSpace(vm, currentSpace))
       pending.wakeUp(vm);
+    else
+      this->pendings.push_back(vm, *iter);
   }
 
   pendings.clear(vm);

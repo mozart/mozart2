@@ -90,6 +90,11 @@ export
 
    GetPID
 
+   % Time
+   Time
+   GmTime
+   LocalTime
+
    % Compatibility
    open: CompatOpen
    fileDesc: CompatFileDesc
@@ -223,6 +228,12 @@ define
    PipeConnectionShutdown = Boot_OS.pipeConnectionShutdown
    PipeConnectionClose = Boot_OS.pipeConnectionClose
    GetPID = Boot_OS.getPID
+
+   %% Time
+
+   Time = Boot_OS.time
+   GmTime = Boot_OS.gmTime
+   LocalTime = Boot_OS.localTime
 
    %% POSIX-like file descriptor management
 

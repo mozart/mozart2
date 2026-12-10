@@ -1433,8 +1433,7 @@ define
       'OS.gmTime'(proc {$}
             {CheckProc Base 'OS' [gmTime] [1]}  %% system/os.sgml:255
          end
-         keys:[api 'OS']
-         xfail:"missing")
+         keys:[api 'OS'])
       'OS.kill'(proc {$}
             {CheckProc Base 'OS' [kill] [3]}  %% system/os.sgml:608
          end
@@ -1450,8 +1449,7 @@ define
       'OS.localTime'(proc {$}
             {CheckProc Base 'OS' [localTime] [1]}  %% system/os.sgml:257
          end
-         keys:[api 'OS']
-         xfail:"missing")
+         keys:[api 'OS'])
       'OS.mkDir'(proc {$}
             {CheckProc Base 'OS' [mkDir] [2]}  %% system/os.sgml:188
          end
@@ -1521,8 +1519,7 @@ define
       'OS.time'(proc {$}
             {CheckProc Base 'OS' [time] [1]}  %% system/os.sgml:246
          end
-         keys:[api 'OS']
-         xfail:"missing")
+         keys:[api 'OS'])
       'OS.tmpnam'(proc {$}
             {CheckProc Base 'OS' [tmpnam] [1]}  %% system/os.sgml:121
          end

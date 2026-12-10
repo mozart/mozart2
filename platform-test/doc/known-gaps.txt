@@ -51,9 +51,6 @@ Thread.isSuspended     missing : the scheduler cannot suspend threads
 OS.unlink              missing
 OS.stat                missing
 OS.mkDir               missing
-OS.time                missing
-OS.gmTime              missing
-OS.localTime           missing
 OS.getServByName       missing
 Space.inject           missing
 Space.waitStable       missing

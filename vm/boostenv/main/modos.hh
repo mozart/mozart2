@@ -32,6 +32,7 @@
 #include "boostenvpipe-decl.hh"
 
 #include <iostream>
+#include <ctime>
 
 #include <boost/filesystem.hpp>
 
@@ -1252,6 +1253,60 @@ public:
     }
   };
 #endif // BOOST_ASIO_HAS_LOCAL_SOCKETS
+
+  // Time
+
+  class Time: public Builtin<Time> {
+  public:
+    Time(): Builtin("time") {}
+
+    static void call(VM vm, Out res) {
+      res = build(vm, (nativeint) std::time(nullptr));
+    }
+  };
+
+  static void buildTimeRecord(VM vm, bool local, Out res) {
+    std::time_t now = std::time(nullptr);
+    struct tm result;
+
+#ifdef MOZART_WINDOWS
+    bool ok = (local ? localtime_s(&result, &now)
+                     : gmtime_s(&result, &now)) == 0;
+#else
+    bool ok = (local ? localtime_r(&now, &result)
+                     : gmtime_r(&now, &result)) != nullptr;
+#endif
+
+    if (!ok)
+      raiseOSError(vm, local ? "localtime" : "gmtime", 1,
+                  "cannot convert the time");
+
+    auto arity = buildArity(vm, "time", "hour", "isDst", "mDay", "min", "mon",
+                                        "sec", "wDay", "yDay", "year");
+    res = buildRecord(vm, std::move(arity),
+                      result.tm_hour, result.tm_isdst > 0 ? 1 : 0,
+                      result.tm_mday, result.tm_min, result.tm_mon,
+                      result.tm_sec, result.tm_wday, result.tm_yday,
+                      result.tm_year);
+  }
+
+  class GmTime: public Builtin<GmTime> {
+  public:
+    GmTime(): Builtin("gmTime") {}
+
+    static void call(VM vm, Out res) {
+      buildTimeRecord(vm, false, res);
+    }
+  };
+
+  class LocalTime: public Builtin<LocalTime> {
+  public:
+    LocalTime(): Builtin("localTime") {}
+
+    static void call(VM vm, Out res) {
+      buildTimeRecord(vm, true, res);
+    }
+  };
 
   class GetPID: public Builtin<GetPID> {
   public:

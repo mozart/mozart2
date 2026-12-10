@@ -18,14 +18,11 @@ set(TEST_FOLDERS
 # One per line and sorted, so that branches that enable tests merge easily.
 # To enable a test, remove its line.
 set(DISABLED_TESTS
-    "base/byneed.oz"
     "base/compiler.oz"
     "base/except.oz"
     "base/finalize.oz"
-    "base/future.oz"
     "base/gc.oz"
     "base/gc2.oz"
-    "base/guards.oz"
     "base/instruction.oz"
     "base/misc.oz"
     "base/ofs.oz" # blocks at t1: X^foo=100 suspends

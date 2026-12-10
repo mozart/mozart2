@@ -149,7 +149,9 @@ define
                            end
                            {Assert X 1}
                         end)
-               keys: ['cond'])
+               keys: ['cond']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
            g12(entailed(proc {$} X in
                            cond cond fail then skip else fail end then fail
@@ -195,7 +197,9 @@ define
                            end
                            {Assert Y 1}
                         end)
-               keys: ['cond' 'or'])
+               keys: ['cond' 'or']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
            g16(entailed(proc {$} X Y in
                            thread
@@ -211,7 +215,9 @@ define
                            X=3
                            {Assert Y 1}
                         end)
-               keys: ['cond' 'or'])
+               keys: ['cond' 'or']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
            g17(entailed(proc {$} X Y in
                            thread
@@ -253,7 +259,9 @@ define
                            X=2
                            {Assert Y 1}
                         end)
-               keys: ['cond' 'or'])
+               keys: ['cond' 'or']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
            g20(entailed(proc {$} X Y in
                            thread
@@ -269,7 +277,9 @@ define
                            X=1
                            {Assert Y 1}
                         end)
-               keys: ['cond' 'or'])
+               keys: ['cond' 'or']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
            g21(entailed(proc {$} X Y in
                            thread
@@ -310,7 +320,9 @@ define
                               end
                            then skip else fail end
                         end)
-               keys: ['cond' 'or'])
+               keys: ['cond' 'or']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
            g25(entailed(proc {$}
                            cond
@@ -319,7 +331,9 @@ define
                               end
                            then skip else fail end
                         end)
-               keys: ['cond' 'or'])
+               keys: ['cond' 'or']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
            g26(entailed(proc {$}
                            cond
@@ -328,7 +342,9 @@ define
                               end
                            then skip else fail end
                         end)
-               keys: ['cond' 'or'])
+               keys: ['cond' 'or']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
            g27(entailed(proc {$}
                            cond
@@ -339,7 +355,9 @@ define
                               end
                            then skip else fail end
                         end)
-               keys: ['cond' 'or'])
+               keys: ['cond' 'or']
+               xfail:"nested combinators: a cond or or inside the guard of another cond or or never commits"
+               timeout:5000)
 
 
 

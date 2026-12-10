@@ -56,7 +56,6 @@ OS.gmTime              missing
 OS.localTime           missing
 OS.getServByName       missing
 Application.getGuiArgs missing : unbound, it needs x-oz://contrib/ap/OptionSheet.ozf
-Tk.string.toAtom       missing : not in the TkString record of lib/main/wp/Tk.oz
 
 RecordC.tell           skip : exists, raises notImplemented (record constraints)
 RecordC.tellSize       skip : exists with arity 2, raises notImplemented (record constraints)

@@ -425,8 +425,7 @@ define
       'Tk.string.toAtom'(proc {$}
             {CheckProc Base 'Tk' [string toAtom] [2]}  %% system/tk.sgml:1456
          end
-         keys:[api 'Tk']
-         xfail:"not in the TkString record of lib/main/wp/Tk.oz")
+         keys:[api 'Tk'])
       'Tk.string.toFloat'(proc {$}
             {CheckProc Base 'Tk' [string toFloat] [2]}  %% system/tk.sgml:1471
          end

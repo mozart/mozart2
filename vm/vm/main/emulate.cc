@@ -313,20 +313,35 @@ void Thread::run() {
   XRegArray* const xregs = &this->xregs;
 
   // Where were we left?
-  // (These are read after a longjmp: see the comment of call() in
-  // emulate.hh before changing how they are passed around.)
+  // The body of the big try-catch below changes this state and its handler
+  // reads it after a longjmp: this works because it is a local of run(),
+  // not of the function that calls setjmp (see mozartTry()).  It is one
+  // struct, so that the body reaches all of it through a single pointer.
 
-  StableNode* abstraction;
-  ProgramCounter PC;
-  size_t yregCount;
-  StaticArray<UnstableNode> yregs;
-  StaticArray<StableNode> gregs;
-  StaticArray<StableNode> kregs;
-  DebugEntry debugEntry;
+  struct {
+    StableNode* abstraction;
+    ProgramCounter PC;
+    size_t yregCount;
+    StaticArray<UnstableNode> yregs;
+    StaticArray<StableNode> gregs;
+    StaticArray<StableNode> kregs;
+    DebugEntry debugEntry;
 
-  popFrame(vm, abstraction, PC, yregCount, yregs, gregs, kregs, debugEntry);
+    // Backup of the PC for some complex opcodes
+    bool hasBackupPC = false;
+    ProgramCounter backupPC = NullPC;
+  } state;
+
+  popFrame(vm, state.abstraction, state.PC, state.yregCount,
+           state.yregs, state.gregs, state.kregs, state.debugEntry);
 
   getIntermediateState().rewind(vm);
+
+  // Short names for the state, in the body and in the handler
+
+#define BIND_STATE \
+  auto& [abstraction, PC, yregCount, yregs, gregs, kregs, debugEntry, \
+         hasBackupPC, backupPC] = state
 
   // Some helpers
 
@@ -339,17 +354,13 @@ void Thread::run() {
 #define GPC(offset) (gregs)[PC[offset]]
 #define KPC(offset) (kregs)[PC[offset]]
 
-  // Preemption
-
-  bool preempted = false;
-
-  // Backup of the PC for some complex opcodes
-
-  bool volatile hasBackupPC = false;
-  ProgramCounter volatile backupPC = NullPC;
-
   // The big try-catch that catches all bad things in the world
-  MOZART_TRY(vm) {
+  mozartTry(vm, [this, vm, xregs, &state] {
+    BIND_STATE;
+
+    // Preemption
+
+    bool preempted = false;
 
     // Now's the right time to inject an exception that was thrown at us
 
@@ -1204,7 +1215,9 @@ void Thread::run() {
 
   // The big catches clauses that catch all bad things in the world
 
-  } MOZART_CATCH(vm, kind, node) {
+  }, [this, vm, xregs, &state](ExceptionKind kind, StableNode* node) {
+    BIND_STATE;
+
     if (hasBackupPC)
       PC = backupPC;
 
@@ -1237,8 +1250,9 @@ void Thread::run() {
         break;
       }
     }
-  } MOZART_ENDTRY(vm);
+  });
 
+#undef BIND_STATE
 #undef IntPC
 #undef XPC
 #undef YPC
@@ -1249,8 +1263,8 @@ void Thread::run() {
     return;
 
   // Store the current state in the stack frame, for next invocation of run()
-  pushFrame(vm, abstraction, PC, yregCount, yregs, gregs, kregs,
-            std::move(debugEntry));
+  pushFrame(vm, state.abstraction, state.PC, state.yregCount, state.yregs,
+            state.gregs, state.kregs, std::move(state.debugEntry));
 }
 
 void Thread::pushFrame(VM vm, StableNode* abstraction,

@@ -22,11 +22,18 @@
 functor
 import
    Pickle(save load saveCompressed pack unpack)
-   OS(tmpnam unlink)
-   FS(value)
+   OS
+   Module
+   %% FS(value)   % FS (and FD) are unsupported: see the fsAndFd test
 export
    Return
 define
+
+   %% Cleanup only: OS.unlink is not implemented yet (known-gaps.txt, where
+   %% its absence is tested), the temporary files are left behind.
+   proc {Unlink File}
+      if {HasFeature OS unlink} then {OS.unlink File} end
+   end
 
    fun {TrySave Val File}
       try
@@ -57,9 +64,12 @@ define
      [{NewCell 1}
       {NewPort _}
       _
-      _::0#1
+      %% _::0#1   % waits for FD (unsupported), see the fsAndFd test
       {New BaseObject noop}
-      proc sited {$} skip end
+     ]
+   %% In Mozart 1 these are resources too; Mozart2 pickles them.
+   SitedNogoods =
+     [proc sited {$} skip end
       class $ prop sited end
       Pickle.save
      ]
@@ -69,15 +79,36 @@ define
      [4711
       111111111111111111111111111111111111111111111111
       23.056
-      {NewChunk Goods}
       f(a:    'an atom with blanks'
-        NN:   BaseObject
         2:    Append
         true: fun {$ X Y} X+Y end
         cycle: Goods)
-      {ByteString.make "bla"}
-      {FS.value.make [1 4 6]}
+      %% {ByteString.make "bla"}   % not picklable in Mozart2: see byteString
+      %% {FS.value.make [1 4 6]}   % waits for FS (unsupported)
      ]
+
+   %% The original Goods also contain a chunk and the class BaseObject:
+   %% Mozart2 does not preserve their identity through a pickle, they are in
+   %% IdentityGoods (see fileIdentity and packIdentity).
+   IdentityGoods =
+     [{NewChunk IdentityGoods}
+      f(NN: BaseObject)]
+
+   proc {FileRoundtrip Goods}
+      Tmp = {OS.tmpnam}
+   in
+      {TrySave Goods Tmp} = nil
+      if {Pickle.load Tmp} \= Goods then
+         raise base(pickles('loaded goods mismatched:'#Goods)) end
+      end
+      {Unlink Tmp}
+   end
+   proc {PackRoundtrip Goods}
+      {TryPack Goods} = nil
+      if {Pickle.unpack {Pickle.pack Goods}} \= Goods then
+         raise base(pickles('packed goods mismatched:'#Goods)) end
+      end
+   end
 
    Return =
    pickles([file(proc {$}
@@ -102,7 +133,7 @@ define
                     {Pickle.saveCompressed Goods Tmp 9}
                     {Pickle.load Tmp} = Goods
 
-                    {OS.unlink Tmp}
+                    {Unlink Tmp}
                  end
                  keys:[pickle])
             pack(proc {$}
@@ -125,5 +156,50 @@ define
                        end
                     end
                  end
-                 keys:[pickle])])
+                 keys:[pickle])
+            byteString(proc {$}
+                          Tmp = {OS.tmpnam}
+                          BS = {ByteString.make "bla"}
+                       in
+                          {TrySave BS Tmp} = nil
+                          {Pickle.load Tmp} = BS
+                          {TryPack BS} = nil
+                          {Pickle.unpack {Pickle.pack BS}} = BS
+                       end
+                       keys:[pickle byteString]
+                       xfail:"a ByteString is reported as a resource by Pickle.save and Pickle.pack (pickle:resources)")
+            fileIdentity(proc {$} {FileRoundtrip IdentityGoods} end
+                         keys:[pickle]
+                         xfail:"a chunk and the class BaseObject are not equal to themselves after Pickle.save/load: their identity is not preserved")
+            packIdentity(proc {$} {PackRoundtrip IdentityGoods} end
+                         keys:[pickle]
+                         xfail:"a chunk and the class BaseObject are not equal to themselves after Pickle.pack/unpack: their identity is not preserved")
+            sitedSave(proc {$}
+                         Tmp = {OS.tmpnam}
+                      in
+                         {All SitedNogoods fun {$ X} {TrySave X Tmp}==[X] end}=true
+                      end
+                      keys:[pickle]
+                      xfail:"Mozart2 pickles sited procedures, sited classes and builtins (Pickle.save) instead of raising pickle:resources")
+            sitedPack(proc {$}
+                         {All SitedNogoods fun {$ X} {TryPack X}==[X] end}=true
+                      end
+                      keys:[pickle]
+                      xfail:"Mozart2 packs sited procedures, sited classes and builtins (Pickle.save) instead of raising pickle:resources")
+            %% The original Nogoods and Goods also contain a finite domain
+            %% variable (_::0#1) and a finite set value ({FS.value.make
+            %% [1 4 6]}), commented out above.  What Mozart2 does today:
+            %% FS and FD cannot be linked.
+            fsAndFd(proc {$}
+                       for M in ['x-oz://system/FS.ozf' 'x-oz://system/FD.ozf'] do
+                          try Ms in
+                             Ms={Module.link [M] $}
+                             {Wait Ms.1}
+                             raise unexpected(noError(M)) end
+                          catch system(module(notFound load U)) then
+                             if U \= M then raise unexpected(U) end end
+                          end
+                       end
+                    end
+                    keys:[pickle notSupported])])
 end

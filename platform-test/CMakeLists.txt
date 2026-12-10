@@ -22,8 +22,6 @@ set(DISABLED_TESTS
     "base/gc.oz"
     "base/gc2.oz"
     "base/ofs.oz" # blocks at t1: X^foo=100 suspends
-    "base/pickles.oz"
-    "base/unix.oz"
     "base/vm.oz" # the vm tests are buggy, see #313
     "base/weakdictionary.oz"
     "base/weakdictionaryGC.oz"

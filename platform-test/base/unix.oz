@@ -28,7 +28,9 @@ export
    Return
 define
    Return = unix([
-                  write1(Write1 keys:[module io write])
+                  write1(Write1 keys:[module io write]
+                        xfail:"Remote (distribution) is not implemented: linking x-oz://system/Remote.ozf fails with module(notFound load)"
+                        timeout:10000)
                  ])
 
    proc {Write1}

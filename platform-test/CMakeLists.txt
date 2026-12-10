@@ -24,7 +24,6 @@ set(DISABLED_TESTS
     "base/gc.oz"
     "base/gc2.oz"
     "base/instruction.oz"
-    "base/misc.oz"
     "base/ofs.oz" # blocks at t1: X^foo=100 suspends
     "base/pickles.oz"
     "base/unix.oz"

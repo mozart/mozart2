@@ -54,6 +54,11 @@ void  TypedRichNode<OptVar>::markNeeded(VM vm) {
 }
 
 inline
+size_t  TypedRichNode<OptVar>::getSuspensionCount(VM vm) {
+  return _self.access<OptVar>().getSuspensionCount(vm);
+}
+
+inline
 void  TypedRichNode<OptVar>::bind(VM vm, UnstableNode && src) {
   _self.access<OptVar>().bind(_self, vm, src);
 }

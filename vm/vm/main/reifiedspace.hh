@@ -74,13 +74,20 @@ private:
     UnstableNode _value;
   };
 public:
-  ChooseDistributor(VM vm, Space* space, nativeint alternatives) {
+  /* If isWaitStable, the distributor of Space.waitStable: it has one
+   * alternative, which the space commits to by itself when it is stable */
+  ChooseDistributor(VM vm, Space* space, nativeint alternatives,
+                    bool isWaitStable = false) {
     _alternatives = alternatives;
+    _isWaitStable = isWaitStable;
+    _committed = false;
     _var = OptVar::build(vm, space);
   }
 
   ChooseDistributor(GR gr, ChooseDistributor& from) {
     _alternatives = from._alternatives;
+    _isWaitStable = from._isWaitStable;
+    _committed = from._committed;
     gr->copyUnstableNode(_var, from._var);
   }
 
@@ -98,6 +105,7 @@ public:
 
     UnstableNode valueNode = build(vm, value);
     new (vm) UnifyThread(vm, space, &_var, &valueNode);
+    _committed = true;
 
     return 0;
   }
@@ -105,8 +113,18 @@ public:
   virtual Distributor* replicate(GR gr) {
     return new (gr->vm) ChooseDistributor(gr, *this);
   }
+
+  virtual bool isWaitStable() {
+    return _isWaitStable;
+  }
+
+  virtual bool commitsWhenStable() {
+    return _isWaitStable && !_committed;
+  }
 private:
   nativeint _alternatives;
+  bool _isWaitStable;
+  bool _committed;
   UnstableNode _var;
 };
 
@@ -229,6 +247,19 @@ void ReifiedSpace::killSpace(RichNode self, VM vm) {
   space->kill(vm);
 }
 
+void ReifiedSpace::injectSpace(RichNode self, VM vm, RichNode callable) {
+  Space* space = getSpace();
+
+  // Injecting into a failed space does nothing
+  if (!space->isAlive())
+    return;
+
+  if (!space->isAdmissible(vm))
+    return raise(vm, vm->coreatoms.spaceAdmissible, self);
+
+  space->inject(vm, callable);
+}
+
 /////////////////
 // FailedSpace //
 /////////////////
@@ -259,6 +290,10 @@ UnstableNode FailedSpace::cloneSpace(VM vm) {
 }
 
 void FailedSpace::killSpace(VM vm) {
+  // nothing to do
+}
+
+void FailedSpace::injectSpace(VM vm, RichNode callable) {
   // nothing to do
 }
 
@@ -293,6 +328,10 @@ UnstableNode MergedSpace::cloneSpace(VM vm) {
 
 void MergedSpace::killSpace(VM vm) {
   // nothing to do
+}
+
+void MergedSpace::injectSpace(VM vm, RichNode callable) {
+  raise(vm, vm->coreatoms.spaceMerged);
 }
 
 }

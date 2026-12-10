@@ -72,6 +72,24 @@ void VariableBase<This>::markNeeded(VM vm) {
 }
 
 template <class This>
+size_t VariableBase<This>::getSuspensionCount(VM vm) {
+  /* Count what waits for this variable, but neither the read-only views of
+   * it (what waits for them is in this list too) nor the threads that have
+   * terminated or been killed since they suspended here. */
+  size_t result = 0;
+  for (auto iter = pendings.begin(); iter != pendings.end(); ++iter) {
+    RichNode pending = **iter;
+    if (pending.is<ReadOnly>())
+      continue;
+    if (pending.is<ReifiedThread>() &&
+        pending.as<ReifiedThread>().value()->isDead())
+      continue;
+    result++;
+  }
+  return result;
+}
+
+template <class This>
 void VariableBase<This>::doBind(RichNode self, VM vm, RichNode src) {
   if (vm->isOnTopLevel()) {
     // The simple, fast binding when on top-level
@@ -279,6 +297,10 @@ void ReadOnly::markNeeded(VM vm) {
   DataflowVariable(*_underlying).markNeeded(vm);
 }
 
+size_t ReadOnly::getSuspensionCount(VM vm) {
+  return DataflowVariable(*_underlying).getSuspensionCount(vm);
+}
+
 void ReadOnly::bind(VM vm, RichNode src) {
   return waitFor(vm, *_underlying);
 }
@@ -307,6 +329,10 @@ bool FailedValue::isNeeded(VM vm) {
 
 void FailedValue::markNeeded(VM vm) {
   // Nothing to do
+}
+
+size_t FailedValue::getSuspensionCount(VM vm) {
+  return 0;
 }
 
 void FailedValue::bind(VM vm, RichNode src) {

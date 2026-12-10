@@ -46,6 +46,11 @@ void  TypedRichNode<ReflectiveVariable>::markNeeded(VM vm) {
 }
 
 inline
+size_t  TypedRichNode<ReflectiveVariable>::getSuspensionCount(VM vm) {
+  return _self.access<ReflectiveVariable>().getSuspensionCount(vm);
+}
+
+inline
 void  TypedRichNode<ReflectiveVariable>::bind(VM vm, RichNode src) {
   _self.access<ReflectiveVariable>().bind(vm, src);
 }

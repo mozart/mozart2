@@ -120,6 +120,55 @@ public:
     }
   };
 
+  class Inject: public Builtin<Inject> {
+  public:
+    Inject(): Builtin("inject") {}
+
+    static void call(VM vm, In space, In callable) {
+      if (!Callable(callable).isProcedure(vm) ||
+          Callable(callable).procedureArity(vm) != 1)
+        raiseTypeError(vm, "Unary procedure", callable);
+
+      SpaceLike(space).injectSpace(vm, callable);
+    }
+  };
+
+  class WaitStable: public Builtin<WaitStable> {
+  public:
+    WaitStable(): Builtin("waitStable") {}
+
+    /* Waits on the variable of a distributor with one alternative, that the
+     * space commits to by itself when it is stable; the waiting thread is
+     * woken up by the commit, and then runs this builtin again. On the
+     * top-level space, which is never stable, waits forever.
+     */
+    static void call(VM vm) {
+      Space* space = vm->getCurrentSpace();
+
+      if (space->isTopLevel()) {
+        UnstableNode never = OptVar::build(vm);
+        return waitFor(vm, never);
+      }
+
+      if (space->hasDistributor()) {
+        Distributor* distributor = space->getDistributor();
+        if (distributor->isWaitStable() &&
+            !distributor->commitsWhenStable()) {
+          // Woken up by the commit: the space was stable
+          space->setDistributor(nullptr);
+          return;
+        } else {
+          return raise(vm, "spaceDistributor");
+        }
+      }
+
+      ChooseDistributor* distributor =
+        new (vm) ChooseDistributor(vm, space, 1, /* isWaitStable = */ true);
+      space->setDistributor(distributor);
+      return waitFor(vm, *distributor->getVar());
+    }
+  };
+
   class Choose: public Builtin<Choose> {
   public:
     Choose(): Builtin("choose") {}

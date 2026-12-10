@@ -298,6 +298,16 @@ void Space::kill(VM vm) {
   bindStatusVar(vm, build(vm, vm->coreatoms.failed));
 }
 
+void Space::inject(VM vm, RichNode callable) {
+  assert(!isTopLevel() && isAlive());
+
+  /* If the space was stable, its status variable is bound: give it a new
+   * one, which the next stability check binds. */
+  clearStatusVar(vm);
+
+  ozcalls::asyncOzCall(vm, this, callable, *getRootVar());
+}
+
 // Status variable
 
 void Space::clearStatusVar(VM vm) {
@@ -458,7 +468,20 @@ void Space::checkStability() {
 
   Space* parent = getParent();
 
-  if (isStable()) {
+  if (isStable() && hasDistributor() && getDistributor()->isWaitStable() &&
+      !getDistributor()->commitsWhenStable()) {
+    /* The distributor of a Space.waitStable that was committed, but whose
+     * thread will never run again (it was killed): forget it */
+    _distributor = nullptr;
+  }
+
+  if (isStable() && hasDistributor() &&
+      getDistributor()->commitsWhenStable()) {
+    /* Space.waitStable: commit by ourselves, which wakes up its thread and
+     * makes the space run again */
+    vm->setCurrentSpace(parent);
+    getDistributor()->commit(vm, this, 1);
+  } else if (isStable()) {
     // Succeeded
     vm->setCurrentSpace(parent);
 

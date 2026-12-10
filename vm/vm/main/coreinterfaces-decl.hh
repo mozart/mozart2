@@ -53,6 +53,11 @@ struct Interface<DataflowVariable>:
     // Nothing to do
   }
 
+  /** Number of suspensions on this variable (none on a determined value) */
+  size_t getSuspensionCount(RichNode self, VM vm) {
+    return 0;
+  }
+
   /**
    * Precondition:
    *   self.type()->getStructuralBehavior() == sbVariable
@@ -660,6 +665,10 @@ struct Interface<SpaceLike>:
   }
 
   void killSpace(RichNode self, VM vm) {
+    raiseTypeError(vm, "Space", self);
+  }
+
+  void injectSpace(RichNode self, VM vm, RichNode callable) {
     raiseTypeError(vm, "Space", self);
   }
 };

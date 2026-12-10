@@ -58,6 +58,24 @@ public:
     }
   }
 
+  size_t getSuspensionCount(VM vm) {
+    if (_self.is<OptVar>()) {
+      return _self.as<OptVar>().getSuspensionCount(vm);
+    } else if (_self.is<Variable>()) {
+      return _self.as<Variable>().getSuspensionCount(vm);
+    } else if (_self.is<ReadOnly>()) {
+      return _self.as<ReadOnly>().getSuspensionCount(vm);
+    } else if (_self.is<ReadOnlyVariable>()) {
+      return _self.as<ReadOnlyVariable>().getSuspensionCount(vm);
+    } else if (_self.is<FailedValue>()) {
+      return _self.as<FailedValue>().getSuspensionCount(vm);
+    } else if (_self.is<ReflectiveVariable>()) {
+      return _self.as<ReflectiveVariable>().getSuspensionCount(vm);
+    } else {
+      return Interface<DataflowVariable>().getSuspensionCount(_self, vm);
+    }
+  }
+
   void bind(VM vm, RichNode src) {
     if (_self.is<OptVar>()) {
       return _self.as<OptVar>().bind(vm, src);

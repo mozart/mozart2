@@ -111,6 +111,7 @@ public:
   virtual void run() = 0;
 
   bool isTerminated() { return _terminated; }
+  bool isDead() { return _dead; }
   bool isRunnable() { return _runnable; }
 
   inline

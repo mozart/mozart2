@@ -53,3 +53,8 @@ inline
 void  TypedRichNode<FailedSpace>::killSpace(VM vm) {
   _self.access<FailedSpace>().killSpace(vm);
 }
+
+inline
+void  TypedRichNode<FailedSpace>::injectSpace(VM vm, RichNode callable) {
+  _self.access<FailedSpace>().injectSpace(vm, callable);
+}

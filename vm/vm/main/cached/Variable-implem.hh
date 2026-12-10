@@ -46,6 +46,11 @@ void  TypedRichNode<Variable>::markNeeded(VM vm) {
 }
 
 inline
+size_t  TypedRichNode<Variable>::getSuspensionCount(VM vm) {
+  return _self.access<Variable>().getSuspensionCount(vm);
+}
+
+inline
 void  TypedRichNode<Variable>::wakeUp(VM vm) {
   _self.access<Variable>().wakeUp(_self, vm);
 }

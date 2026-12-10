@@ -68,6 +68,21 @@ public:
   virtual nativeint commit(VM vm, Space* space, nativeint value) = 0;
 
   virtual Distributor* replicate(GR gr) = 0;
+
+  /**
+   * True for the distributor of Space.waitStable, which the space commits to
+   * by itself when it is stable, instead of reporting alternatives(1).
+   * It stays in place, committed, until the thread waiting in
+   * Space.waitStable runs again and removes it.
+   */
+  virtual bool isWaitStable() {
+    return false;
+  }
+
+  /** True for the distributor of Space.waitStable, until it is committed */
+  virtual bool commitsWhenStable() {
+    return false;
+  }
 };
 
 /**
@@ -172,6 +187,9 @@ public:
 
   inline
   void kill(VM vm);
+
+  inline
+  void inject(VM vm, RichNode callable);
 
 // Distributor
 

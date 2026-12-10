@@ -56,6 +56,9 @@ public:
   inline
   void markNeeded(VM vm);
 
+  inline
+  size_t getSuspensionCount(VM vm);
+
   /* To be implemented in subclasses
   inline
   void bind(VM vm, RichNode src);
@@ -208,6 +211,10 @@ public:
   inline
   void markNeeded(RichNode self, VM vm);
 
+  size_t getSuspensionCount(VM vm) {
+    return 0;
+  }
+
   inline
   void bind(RichNode self, VM vm, UnstableNode&& src);
 
@@ -288,6 +295,9 @@ public:
   void markNeeded(VM vm);
 
   inline
+  size_t getSuspensionCount(VM vm);
+
+  inline
   void bind(VM vm, RichNode src);
 
 public:
@@ -344,6 +354,9 @@ public:
 
   inline
   void markNeeded(VM vm);
+
+  inline
+  size_t getSuspensionCount(VM vm);
 
   inline
   void bind(VM vm, RichNode src);

@@ -112,6 +112,22 @@
       ]
     },
     {
+      "fullCppName": "mozart::builtins::ModSystem::NbSusps",
+      "fullCppGetter": "mozart::builtins::biref::ModSystem::NbSusps::get",
+      "name": "nbSusps",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "value",
+          "kind": "In"
+        },
+        {
+          "name": "result",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::builtins::ModSystem::OnTopLevel",
       "fullCppGetter": "mozart::builtins::biref::ModSystem::OnTopLevel::get",
       "name": "onToplevel",

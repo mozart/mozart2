@@ -46,6 +46,11 @@ void  TypedRichNode<ReadOnlyVariable>::markNeeded(VM vm) {
 }
 
 inline
+size_t  TypedRichNode<ReadOnlyVariable>::getSuspensionCount(VM vm) {
+  return _self.access<ReadOnlyVariable>().getSuspensionCount(vm);
+}
+
+inline
 void  TypedRichNode<ReadOnlyVariable>::bind(VM vm, RichNode src) {
   _self.access<ReadOnlyVariable>().bind(_self, vm, src);
 }

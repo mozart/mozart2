@@ -509,12 +509,15 @@ public:
           vm, "'SEEK_SET', 'SEEK_CUR' or 'SEEK_END'", whence);
       }
 
-      nativeint seekResult = std::fseek(file, (long) intOffset, intWhence);
-
-      if (seekResult < 0)
+      // Like lseek(2), return the new position from the start of the file
+      if (std::fseek(file, (long) intOffset, intWhence) != 0)
         raiseLastOSError(vm, "fseek");
 
-      where = build(vm, seekResult);
+      long position = std::ftell(file);
+      if (position < 0)
+        raiseLastOSError(vm, "ftell");
+
+      where = build(vm, (nativeint) position);
     }
   };
 

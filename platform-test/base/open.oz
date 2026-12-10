@@ -97,5 +97,37 @@ define
             _ = {OS.system 'rm -f '#Name}
          end
          keys:[open file])
+
+      %% tell gives the position of the seek pointer after writes, reads
+      %% and seeks; seek and the following reads and writes agree with it.
+      fileSeekTell(
+         proc {$}
+            Name = {OS.tmpnam}
+            F = {New Open.file init(name:Name flags:[read write create])}
+         in
+            {F tell(offset:$)} = 0
+            {F write(vs:"Hello")}
+            {F tell(offset:$)} = 5
+            {F write(vs:", world")}
+            {F tell(offset:$)} = 12
+            {F seek(whence:set offset:7)}
+            {F tell(offset:$)} = 7
+            {F read(list:$ size:3)} = "wor"
+            {F tell(offset:$)} = 10
+            {F seek(whence:current offset:~4)}
+            {F tell(offset:$)} = 6
+            {F write(vs:"W")}
+            {F tell(offset:$)} = 7
+            {F seek(whence:'end' offset:~2)}
+            {F tell(offset:$)} = 10
+            {F read(list:$ size:all)} = "ld"
+            {F seek}
+            {F tell(offset:$)} = 0
+            {F read(list:$ size:all)} = "Hello,Wworld"
+            {F tell(offset:$)} = 12
+            {F close}
+            _ = {OS.system 'rm -f '#Name}
+         end
+         keys:[open file seek tell])
    ])
 end

@@ -343,8 +343,8 @@ void Thread::run() {
 
   // Backup of the PC for some complex opcodes
 
-  bool hasBackupPC = false;
-  ProgramCounter backupPC = NullPC;
+  bool volatile hasBackupPC = false;
+  ProgramCounter volatile backupPC = NullPC;
 
   // The big try-catch that catches all bad things in the world
   MOZART_TRY(vm) {

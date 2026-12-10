@@ -50,7 +50,6 @@ BoostVM::BoostVM(BoostEnvironment& environment,
   portClosed(false),
   _asyncIONodeCount(0),
   preemptionTimer(new boost::asio::system_timer(environment.io_context)),
-  alarmTimer(environment.io_context),
   _terminationRequested(false),
   _terminationStatus(0),
   _terminationReason("normal"),
@@ -127,7 +126,7 @@ void BoostVM::run() {
     {
       // Acquire the lock that grants me access to
       // _conditionWorkToDoInVM and _vmEventsCallbacks
-      boost::unique_lock<boost::mutex> lock(_conditionWorkToDoInVMMutex);
+      std::unique_lock<std::mutex> lock(_conditionWorkToDoInVMMutex);
 
       // Is there anything left to do?
       if (((nextInvoke == recNeverInvokeAgain) &&
@@ -148,26 +147,15 @@ void BoostVM::run() {
         nextInvoke = recInvokeAgainNow;
       }
 
-      // Unless asked to invoke again now, setup the wait
-      if (nextInvoke != recInvokeAgainNow) {
-        // Setup the alarm time, if asked by the VM
-        if (nextInvoke == recInvokeAgainLater) {
-          alarmTimer.expires_at(
-            BoostEnvironment::referenceTimeToTimePoint(nextInvokePair.second));
-          alarmTimer.async_wait([this] (const boost::system::error_code& err) {
-            if (!err) {
-              boost::lock_guard<boost::mutex> lock(_conditionWorkToDoInVMMutex);
-              _conditionWorkToDoInVM.notify_all();
-            }
-          });
-        }
-
+      // Unless asked to invoke again now, wait for an event, or until the
+      // next alarm if the VM has one
+      if (nextInvoke == recInvokeAgainLater) {
+        _conditionWorkToDoInVM.wait_until(lock,
+          BoostEnvironment::referenceTimeToTimePoint(nextInvokePair.second));
+      } else if (nextInvoke != recInvokeAgainNow) {
         _conditionWorkToDoInVM.wait(lock);
       }
     }
-
-    // Cancel the alarm timer, in case it was not it that woke me
-    alarmTimer.cancel();
   }
 }
 
@@ -327,7 +315,7 @@ void BoostVM::terminate() {
   // Warning: we should only access BoostVM members here and do
   // not interact with the VM as we might have quitted run() brutally.
 
-  // Ensure the timers are stopped
+  // Ensure the preemption timer is stopped
   auto& preemptionTimerCopy = preemptionTimer;
   // We need a copy of preemptionTimer because we cannot capture 'this'.
   // It may be deleted before the execution of the callback.
@@ -342,7 +330,6 @@ void BoostVM::terminate() {
           delete preemptionTimerCopy;
       });
   });
-  alarmTimer.cancel();
 
   portClosed = true; // close VM port
   killChildProcesses();

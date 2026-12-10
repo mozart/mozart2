@@ -76,7 +76,7 @@ void BoostVM::raiseAndReleaseAsyncIOFeedbackNode(
 
 void BoostVM::postVMEvent(std::function<void(BoostVM&)> callback) {
   {
-    boost::unique_lock<boost::mutex> lock(_conditionWorkToDoInVMMutex);
+    std::lock_guard<std::mutex> lock(_conditionWorkToDoInVMMutex);
     _vmEventsCallbacks.push(callback);
   }
 

@@ -28,6 +28,8 @@
 #include <mozart.hh>
 
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
 
 #include <boost/thread.hpp>
 
@@ -174,13 +176,12 @@ private:
 
 // Synchronization condition variable telling there is work to do in the VM
 private:
-  boost::condition_variable _conditionWorkToDoInVM;
-  boost::mutex _conditionWorkToDoInVMMutex;
+  std::condition_variable _conditionWorkToDoInVM;
+  std::mutex _conditionWorkToDoInVMMutex;
 
-// Preemption and alarms
+// Preemption
 private:
   boost::asio::system_timer* preemptionTimer;
-  boost::asio::system_timer alarmTimer;
 
 // IO-driven events that must work with the VM store
 private:

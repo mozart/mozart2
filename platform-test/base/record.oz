@@ -178,18 +178,17 @@ define
               %% since RecordC.tellSize is not implemented
               case {Eval "proc {$} X=f(...) in skip end"} of ok(P) then
                  try {P} raise unexpected(noError) end
-                 catch error(kernel(arity ...) ...) then skip
+                 catch error(kernel(notImplemented 'RecordC.tellSize') ...) then skip
                  end
               [] R then raise unexpected(R) end
               end
               try {RecordC.tell f _} raise unexpected(noError) end
               catch error(kernel(notImplemented 'RecordC.tell') ...) then skip
               end
-              %% RecordC.tellSize is declared with 2 arguments instead of 3
-              %% (lib/main/cp/RecordC.oz), so it fails with an arity error
-              %% before reaching its notImplemented body.
+              %% RecordC.tellSize has its documented arity (3), so the call
+              %% reaches its body, which raises notImplemented.
               try {RecordC.tellSize f 1 _} raise unexpected(noError) end
-              catch error(kernel(arity _ [f 1 _]) ...) then skip
+              catch error(kernel(notImplemented 'RecordC.tellSize') ...) then skip
               end
            end
            keys:[module record recordC notImplemented])])

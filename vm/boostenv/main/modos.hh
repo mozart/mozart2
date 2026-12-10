@@ -42,6 +42,8 @@
 #  include <sys/time.h>
 #  include <sys/resource.h>
 #  include <sys/utsname.h>
+#  include <netdb.h>
+#  include <arpa/inet.h>
 #endif
 
 #ifndef MOZART_GENERATOR
@@ -1319,6 +1321,28 @@ public:
       }
 
       raiseOSError(vm, "getHostByName", ec);
+    }
+  };
+
+  class GetServByName: public Builtin<GetServByName> {
+  public:
+    GetServByName(): Builtin("getServByName") {}
+
+    static void call(VM vm, In name, In proto, Out res) {
+      std::string nameString;
+      ozVSGet(vm, name, ozVSLengthForBuffer(vm, name), nameString);
+      std::string protoString;
+      ozVSGet(vm, proto, ozVSLengthForBuffer(vm, proto), protoString);
+
+      // getservbyname(3) is not thread safe: two VMs of one process calling
+      // it at the same time could see each other's result.  The reentrant
+      // variants are not portable, and this call is rare.
+      struct servent* serv = getservbyname(nameString.c_str(),
+                                           protoString.c_str());
+      if (serv == nullptr)
+        res = Boolean::build(vm, false);
+      else
+        res = build(vm, (nativeint) ntohs((unsigned short) serv->s_port));
     }
   };
 

@@ -78,6 +78,7 @@ export
    tcpConnectionClose: TCPConnectionClose
 
    GetHostByName
+   GetServByName
    UName
    System
 
@@ -202,6 +203,7 @@ define
    TCPConnectionClose = Boot_OS.tcpConnectionClose
 
    GetHostByName = Boot_OS.getHostByName
+   GetServByName = Boot_OS.getServByName
    UName = Boot_OS.uName
    System = Boot_OS.system
 

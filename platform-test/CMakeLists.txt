@@ -18,8 +18,6 @@ set(TEST_FOLDERS
 # One per line and sorted, so that branches that enable tests merge easily.
 # To enable a test, remove its line.
 set(DISABLED_TESTS
-    "base/compiler.oz"
-    "base/except.oz"
     "base/finalize.oz"
     "base/gc.oz"
     "base/gc2.oz"

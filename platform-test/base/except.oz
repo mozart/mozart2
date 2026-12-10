@@ -163,6 +163,11 @@ define
       end
    end
 
+   XFails = xfails(
+      tell: "the property errors.debug has no effect: exceptions always carry debug info, so failure(debug:unit) is never raised with errors.debug=false"
+      open: "the property errors.debug has no effect: system(... debug:unit) is never raised with errors.debug=false"
+      'lock': "Space.inject is not implemented (known-gaps.txt)")
+
    Return=except({Map
            [
             tell(     fun{$}{TEST TELL    `?debug ?toplevel`}end)
@@ -174,8 +179,11 @@ define
            ]
            fun {$ T}
               L={Label T}
+              Base = L(equal(T.1 true) keys:[except])
            in
-              L(equal(T.1 true) keys:[except])
+              case {CondSelect XFails L unit} of unit then Base
+              [] R then {AdjoinAt Base xfail R}
+              end
            end}
          )
 end

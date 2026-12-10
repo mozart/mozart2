@@ -177,6 +177,15 @@ define
                                 = {ByteString.make nil}
                              end
                              keys:[pickle byteString])
+            %% An unknown kind of value in a pickle is an error, not a crash
+            unknownKind(proc {$}
+                           BS = {ByteString.make
+                                 [0 0 0 1  0 0 0 1  0 0 0 1  99]}
+                        in
+                           try {Pickle.unpack BS _} raise noError end
+                           catch error(...) then skip end
+                        end
+                        keys:[pickle])
             fileIdentity(proc {$} {FileRoundtrip IdentityGoods} end
                          keys:[pickle]
                          xfail:"a chunk and the class BaseObject are not equal to themselves after Pickle.save/load: their identity is not preserved")

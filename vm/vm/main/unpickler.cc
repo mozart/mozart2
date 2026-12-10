@@ -109,11 +109,8 @@ public:
       case 20: return readNamedNameValue();
       case 21: return readUnicodeStringValue();
       case 22: return readByteStringValue();
-      default: {
-        assert(false && "invalid value kind");
-        std::cerr << "Invalid kind met while unpickling: " << (int)(kind) << std::endl;
-        std::abort();
-      }
+      default:
+        raiseError(vm, "Invalid kind met while unpickling", (nativeint) kind);
     }
   }
 

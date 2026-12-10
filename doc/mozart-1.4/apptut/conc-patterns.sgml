@@ -302,7 +302,7 @@ code above does not account for this possibility.</p>
     <p>The <code/ForAll/ procedure is actually implemented as follows:
 <code display>
 proc {ForAll L P}
-   case L of H|T then {P X} {ForAll T P}
+   case L of H|T then {P H} {ForAll T P}
    elseof nil then skip end
 end
 </code>

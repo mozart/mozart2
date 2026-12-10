@@ -78,16 +78,24 @@ BoostVM::BoostVM(BoostEnvironment& environment,
   thread.detach();
 };
 
+// Exit status of a VM that died abnormally (uncaught C++ exception, out of
+// memory); the process exit status is the one of the initial VM.
+static constexpr nativeint AbnormalTerminationStatus = 1;
+
 void BoostVM::start(std::string* app, bool isURL) {
   try {
     if (!env.vmStarter(vm, std::unique_ptr<std::string>(app), isURL)) {
       std::cerr << "Could not start VM." << std::endl;
+      _terminationReason = "abnormal";
+      _terminationStatus = AbnormalTerminationStatus;
     }
   } catch (std::bad_alloc& ba) {
     _terminationReason = "outOfMemory";
+    _terminationStatus = AbnormalTerminationStatus;
     std::cerr << "Terminated VM " << identifier << std::endl;
   } catch (std::exception& e) {
     _terminationReason = "abnormal";
+    _terminationStatus = AbnormalTerminationStatus;
     std::cerr << "Terminated VM " << identifier;
     std::cerr << " because a C++ exception was uncaught:" << std::endl;
     std::cerr << e.what() << std::endl;

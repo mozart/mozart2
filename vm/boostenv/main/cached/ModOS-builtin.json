@@ -587,6 +587,42 @@
       ]
     },
     {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::Kill",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::Kill::get",
+      "name": "kill",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "inPid",
+          "kind": "In"
+        },
+        {
+          "name": "inSignal",
+          "kind": "In"
+        },
+        {
+          "name": "outStatus",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::Wait",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::Wait::get",
+      "name": "wait",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "outPid",
+          "kind": "Out"
+        },
+        {
+          "name": "outStatus",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::boostenv::builtins::ModOS::GetPID",
       "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::GetPID::get",
       "name": "getPID",

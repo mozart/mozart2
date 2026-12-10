@@ -40,6 +40,8 @@ public:
     instancePipeConnectionWrite.setModuleName("OS");
     instancePipeConnectionShutdown.setModuleName("OS");
     instancePipeConnectionClose.setModuleName("OS");
+    instanceKill.setModuleName("OS");
+    instanceWait.setModuleName("OS");
     instanceGetPID.setModuleName("OS");
     instanceGetHostByName.setModuleName("OS");
     instanceUName.setModuleName("OS");
@@ -80,6 +82,8 @@ public:
       {build(vm, "pipeConnectionWrite"), build(vm, instancePipeConnectionWrite)},
       {build(vm, "pipeConnectionShutdown"), build(vm, instancePipeConnectionShutdown)},
       {build(vm, "pipeConnectionClose"), build(vm, instancePipeConnectionClose)},
+      {build(vm, "kill"), build(vm, instanceKill)},
+      {build(vm, "wait"), build(vm, instanceWait)},
       {build(vm, "getPID"), build(vm, instanceGetPID)},
       {build(vm, "getHostByName"), build(vm, instanceGetHostByName)},
       {build(vm, "uName"), build(vm, instanceUName)},
@@ -125,6 +129,8 @@ private:
   mozart::boostenv::builtins::ModOS::PipeConnectionWrite instancePipeConnectionWrite;
   mozart::boostenv::builtins::ModOS::PipeConnectionShutdown instancePipeConnectionShutdown;
   mozart::boostenv::builtins::ModOS::PipeConnectionClose instancePipeConnectionClose;
+  mozart::boostenv::builtins::ModOS::Kill instanceKill;
+  mozart::boostenv::builtins::ModOS::Wait instanceWait;
   mozart::boostenv::builtins::ModOS::GetPID instanceGetPID;
   mozart::boostenv::builtins::ModOS::GetHostByName instanceGetHostByName;
   mozart::boostenv::builtins::ModOS::UName instanceUName;

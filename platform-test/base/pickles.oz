@@ -89,10 +89,26 @@ define
 
    %% The original Goods also contain a chunk and the class BaseObject:
    %% Mozart2 does not preserve their identity through a pickle, they are in
-   %% IdentityGoods (see fileIdentity and packIdentity).
+   %% IdentityGoods (see fileNoIdentity and packNoIdentity).
    IdentityGoods =
      [{NewChunk IdentityGoods}
       f(NN: BaseObject)]
+
+   %% The chunk and the class of IdentityGoods are copied by a pickle: not
+   %% equal to the originals, but with the same contents.
+   proc {CheckNoIdentity Loaded}
+      Chunk = IdentityGoods.1
+      Class = IdentityGoods.2.1.NN
+      LChunk = Loaded.1
+      LClass = Loaded.2.1.NN
+   in
+      if LChunk == Chunk then raise base(pickles(chunkIdentity)) end end
+      if LClass == Class then raise base(pickles(classIdentity)) end end
+      %% the chunk contains the list that contains it
+      LChunk.1 = LChunk
+      if {IsObject {New LClass noop}} then skip
+      else raise base(pickles(classNotUsable)) end end
+   end
 
    proc {FileRoundtrip Goods}
       Tmp = {OS.tmpnam}
@@ -186,12 +202,30 @@ define
                            catch error(...) then skip end
                         end
                         keys:[pickle])
-            fileIdentity(proc {$} {FileRoundtrip IdentityGoods} end
-                         keys:[pickle]
-                         xfail:"a chunk and the class BaseObject are not equal to themselves after Pickle.save/load: their identity is not preserved")
-            packIdentity(proc {$} {PackRoundtrip IdentityGoods} end
-                         keys:[pickle]
-                         xfail:"a chunk and the class BaseObject are not equal to themselves after Pickle.pack/unpack: their identity is not preserved")
+            %% Mozart 1 kept the identity of chunks and classes through a
+            %% pickle: loading in the same process gave back the same chunk.
+            %% Mozart 2 deliberately does not (see packNotEql in pickle.oz):
+            %% the original tests are kept here, commented out, and
+            %% fileNoIdentity and packNoIdentity assert what Mozart 2 does.
+            %%
+            %% fileIdentity(proc {$} {FileRoundtrip IdentityGoods} end
+            %%              keys:[pickle])
+            %% packIdentity(proc {$} {PackRoundtrip IdentityGoods} end
+            %%              keys:[pickle])
+            fileNoIdentity(proc {$}
+                              Tmp = {OS.tmpnam}
+                           in
+                              {TrySave IdentityGoods Tmp} = nil
+                              {CheckNoIdentity {Pickle.load Tmp}}
+                              {Unlink Tmp}
+                           end
+                           keys:[pickle])
+            packNoIdentity(proc {$}
+                              {TryPack IdentityGoods} = nil
+                              {CheckNoIdentity
+                               {Pickle.unpack {Pickle.pack IdentityGoods}}}
+                           end
+                           keys:[pickle])
             sitedSave(proc {$}
                          Tmp = {OS.tmpnam}
                       in

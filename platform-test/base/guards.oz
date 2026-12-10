@@ -366,5 +366,50 @@ define
                               end}
                      end)
                keys: ['cond'])
+
+           %% A failed tell in a guard fails the guard, so the clause is
+           %% discarded, even if the cond (or or) is inside a try: the failure
+           %% exception is raised in the thread of the guard space, which has
+           %% no handler, not in the thread that runs the cond.
+           g30(entailed(proc {$} X in
+                           try
+                              cond {Confuse 2}=3 then X=1
+                              else X=2
+                              end
+                           catch _ then X=3
+                           end
+                           {Assert X 2}
+                        end)
+               keys: ['cond' exception failure])
+           g31(entailed(proc {$} X in
+                           try
+                              or {Confuse 2}=3 X=1
+                              [] X=2
+                              end
+                           catch _ then X=3
+                           end
+                           {Assert X 2}
+                        end)
+               keys: ['or' exception failure])
+           %% A guard that catches its own failure does not fail
+           g32(entailed(proc {$} X in
+                           cond
+                              try {Confuse 2}=3 catch failure(...) then skip end
+                           then X=1
+                           else X=2
+                           end
+                           {Assert X 1}
+                        end)
+               keys: ['cond' exception failure])
+           %% A guard whose try does not catch failure still fails
+           g33(entailed(proc {$} X in
+                           cond
+                              try {Confuse 2}=3 catch error(...) then skip end
+                           then X=1
+                           else X=2
+                           end
+                           {Assert X 2}
+                        end)
+               keys: ['cond' exception failure])
           ])
 end

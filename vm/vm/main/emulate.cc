@@ -1462,21 +1462,36 @@ void Thread::applyFail(VM vm, RichNode info,
                        StaticArray<StableNode>& gregs,
                        StaticArray<StableNode>& kregs,
                        DebugEntry&& debugEntry) {
-  if (!vm->isOnTopLevel()) {
+  // As in Mozart 1, a failed tell raises a failure exception in the current
+  // thread, also inside a subordinated space, where the thread may catch it.
+  // Only an uncaught failure fails the space (see applyRaise).  When the
+  // thread has no exception handler at all, fail the space at once, without
+  // building the exception and its stack trace (Mozart 1 does the same).
+  if (!vm->isOnTopLevel() && !stack.hasExceptionHandler()) {
+    getIntermediateState().reset(vm);
     vm->getCurrentSpace()->fail(vm);
-  } else {
-    UnstableNode debug = build(vm, unit);
-    if (vm->getPropertyRegistry().config.errorsDebug) {
-      debug = buildRecord(vm, buildArity(vm, "d", "info", "stack"),
-                          info, unit);
-    }
-    UnstableNode error = buildRecord(vm,
-      buildArity(vm, vm->coreatoms.failure, vm->coreatoms.debug), debug);
-
-    applyRaise(vm, error,
-               abstraction, PC, yregCount, xregs, yregs, gregs, kregs,
-               std::move(debugEntry));
+    return;
   }
+
+  UnstableNode debug = build(vm, unit);
+  if (vm->getPropertyRegistry().config.errorsDebug) {
+    debug = buildRecord(vm, buildArity(vm, "d", "info", "stack"),
+                        info, unit);
+  }
+  UnstableNode error = buildRecord(vm,
+    buildArity(vm, vm->coreatoms.failure, vm->coreatoms.debug), debug);
+
+  applyRaise(vm, error,
+             abstraction, PC, yregCount, xregs, yregs, gregs, kregs,
+             std::move(debugEntry));
+}
+
+bool Thread::isFailureException(VM vm, RichNode exception) {
+  if (exception.isTransient())
+    return false;
+
+  UnstableNode failureLabel = build(vm, vm->coreatoms.failure);
+  return RecordLike(exception).testLabel(vm, failureLabel);
 }
 
 void Thread::applyWaitBefore(VM vm, RichNode waitee, bool isQuiet,
@@ -1526,6 +1541,8 @@ void Thread::applyRaise(VM vm, RichNode exception,
   UnstableNode preprocessedException = preprocessException(
     vm, exception, abstraction, PC, kregs, debugEntry);
 
+  bool failsSpace = !vm->isOnTopLevel() && isFailureException(vm, exception);
+
   bool handlerFound = stack.findExceptionHandler(
     vm, abstraction, PC, yregCount, yregs, gregs, kregs);
 
@@ -1534,6 +1551,9 @@ void Thread::applyRaise(VM vm, RichNode exception,
 
   if (handlerFound) {
     // Nothing to do
+  } else if (failsSpace) {
+    // As in Mozart 1, an uncaught failure exception fails the space
+    vm->getCurrentSpace()->fail(vm);
   } else {
     RichNode handler = *vm->getPropertyRegistry().getDefaultExceptionHandler();
 

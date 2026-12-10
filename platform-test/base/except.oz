@@ -208,8 +208,54 @@ define
       R andthen {Property.get 'errors.debug'} == Old
    end
 
-   XFails = xfails(
-      tell: "a tell failure inside a space does not raise a failure exception (the space fails instead), so the context false#false of TELL cannot succeed; the errors.debug part (failure(debug:unit) at top level) works")
+   % A failed tell in a space raises a failure exception that the thread can
+   % catch; only an uncaught failure fails the space (as in Mozart 1).
+   fun {SPACECATCH}
+      S = {Space.new proc {$ R}
+                        R = try 2={Id 3} no
+                            catch failure(debug:_) then yes
+                            end
+                     end}
+   in
+      {AskVerbose S} == succeeded(entailed) andthen {Space.merge S} == yes
+   end
+
+   % The same in a thread created inside the space.
+   fun {SPACETHREADCATCH}
+      S = {Space.new proc {$ R}
+                        thread
+                           R = try {Id a}=b no
+                               catch failure(...) then caught
+                               end
+                        end
+                     end}
+   in
+      {AskVerbose S} == succeeded(entailed) andthen {Space.merge S} == caught
+   end
+
+   % Uncaught failures fail the space: without any handler, with a handler
+   % for other exceptions only, after a finally, in a thread of the space,
+   % and for a failure exception raised explicitly.
+   fun {SPACEUNCAUGHT}
+      fun {Fails P}
+         {AskVerbose {Space.new P}} == failed
+      end
+   in
+      {Fails proc {$ _} 2={Id 3} end}
+      andthen {Fails proc {$ _}
+                        try 2={Id 3} catch error(...) then skip end
+                     end}
+      andthen {Fails proc {$ R}
+                        try 2={Id 3} finally R=done end
+                     end}
+      andthen {Fails proc {$ _}
+                        thread try {Id a}=b catch system(...) then skip end end
+                     end}
+      andthen {Fails proc {$ _} raise failure(debug:unit) end end}
+      andthen {Fails proc {$ _} raise failure end end}
+   end
+
+   XFails = xfails
 
    Return=except({Map
            [
@@ -218,6 +264,9 @@ define
             open(     fun{$}{TEST OPEN    `?debug ?toplevel`}end)
             debugDefault(fun{$}{DEBUGDEFAULT}end)
             debugOff(fun{$}{DEBUGOFF}end)
+            spaceCatch(fun{$}{SPACECATCH}end)
+            spaceThreadCatch(fun{$}{SPACETHREADCATCH}end)
+            spaceUncaught(fun{$}{SPACEUNCAUGHT}end)
             'lock'(   fun{$}{TEST LOCK    `-debug +toplevel`}end)
             dot2(     fun{$}{TEST DOT2    `+debug ?toplevel`}end)
             'finally'(fun{$}{TEST FINALLY `-debug ?toplevel`}end)

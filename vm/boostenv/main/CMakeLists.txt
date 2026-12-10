@@ -112,6 +112,7 @@ endif()
 include_directories(${GENERATED_BOOSTSOURCES_DIR})
 
 add_library(mozartvmboost boostvm.cc boostenvmodules.cc)
+target_precompile_headers(mozartvmboost PRIVATE boostenv.hh)
 add_dependencies(mozartvmboost genboostsources)
 
 # We add bcrypt lib(dynamically) for Windows

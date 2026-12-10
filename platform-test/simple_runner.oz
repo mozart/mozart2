@@ -59,10 +59,22 @@ define
 	 [] 1 then proc {$} {Test} = true end
 	 end
       else
-	 equal(F Expected) = Test
-      in
-	 proc {$}
-	    {F} = Expected
+	 case Test
+	 of entailed(P) then P   % P must terminate without failing
+	 [] stuck(P) then        % P must block
+	    proc {$}
+	       Done
+	    in
+	       thread
+		  try {P} Done = true catch _ then Done = true end
+	       end
+	       {Delay 300}
+	       if {IsDet Done} then raise notStuck end end
+	    end
+	 [] equal(F Expected) then
+	    proc {$}
+	       {F} = Expected
+	    end
 	 end
       end
    end

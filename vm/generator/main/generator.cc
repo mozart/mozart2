@@ -104,13 +104,16 @@ int main(int argc, char* argv[]) {
   }
 
   // Parse source file
-  CI.createDiagnostics();
+  CI.createDiagnostics(*llvm::vfs::getRealFileSystem());
   IntrusiveRefCntPtr<DiagnosticsEngine> Diags(&CI.getDiagnostics());
   std::unique_ptr<ASTUnit> unit =
       ASTUnit::LoadFromASTFile(astFile,
                                CI.getPCHContainerReader(),
+                               ASTUnit::LoadEverything,
+                               std::make_shared<DiagnosticOptions>(),
                                Diags,
-                               CI.getFileSystemOpts());
+                               CI.getFileSystemOpts(),
+                               CI.getHeaderSearchOpts());
 
   // Setup printing policy
   // We want the bool type to be printed as "bool"

@@ -145,9 +145,22 @@ private:
                                 bool toStableNode);
 
   bool requiresStableNodeInGR() {
-    return (storageKind == skCustom) &&
-      ((storage == "SpaceRef") || (storage == "class mozart::Runnable *") ||
-      (storage == "class mozart::StableNode *"));
+    if (storageKind != skCustom)
+      return false;
+
+    // Clang versions differ in how they print types ("class mozart::Runnable *"
+    // vs "Runnable *"), so compare without elaboration and namespace.
+    std::string type = storage;
+    for (const char* noise : {"class ", "struct ", "mozart::"}) {
+      for (auto pos = type.find(noise); pos != std::string::npos;
+           pos = type.find(noise))
+        type.erase(pos, std::string(noise).size());
+    }
+    // SpaceRef was also listed here, but the Clang used to produce the
+    // shipped `cached` sources printed it as "struct mozart::SpaceRef", so it
+    // never matched and SpaceRef-based types (OptVar, OptName, ReifiedSpace)
+    // have always been collected in place.  Keep that tested behavior.
+    return (type == "Runnable *") || (type == "StableNode *");
   }
 };
 

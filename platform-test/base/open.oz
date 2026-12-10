@@ -129,5 +129,31 @@ define
             _ = {OS.system 'rm -f '#Name}
          end
          keys:[open file seek tell])
+
+      %% Data written with write is in the file as soon as write returns,
+      %% before close: another file object and another process read it.
+      fileWriteNotBuffered(
+         proc {$}
+            Name = {OS.tmpnam}
+            Out = {New Open.file init(name:Name flags:[write create truncate])}
+            fun {ReadBack}
+               In = {New Open.file init(name:Name flags:[read])}
+               Data = {In read(list:$ size:all)}
+            in
+               {In close}
+               Data
+            end
+         in
+            {Out write(vs:"Hello")}
+            {ReadBack} = "Hello"
+            {Out write(vs:", world")}
+            {ReadBack} = "Hello, world"
+            if {Property.get 'platform.os'} \= win32 then
+               0 = {OS.system 'test "$(cat '#Name#')" = "Hello, world"'}
+            end
+            {Out close}
+            _ = {OS.system 'rm -f '#Name}
+         end
+         keys:[open file write])
    ])
 end

@@ -414,6 +414,13 @@ public:
       if (file == nullptr)
         raiseLastOSError(vm, "fopen");
 
+      /* No buffer, as with the read(2), write(2) and lseek(2) of Mozart 1:
+       * written data is in the file as soon as write returns, other
+       * processes see it, and reads, writes and seeks on the same file
+       * need no flush or seek in between.  Open.file and Open.text read
+       * in chunks, so this costs one system call per read or write. */
+      std::setvbuf(file, nullptr, _IONBF, 0);
+
       result = build(vm, std::make_shared<WrappedFile>(file));
     }
   };
@@ -480,7 +487,9 @@ public:
         writtenSize = std::fwrite(buffer.data(), 1, bufSize, file);
       }
 
-      if (writtenSize != bufSize)
+      // Flush buffered streams (stdout, files of fopen) at once, as the
+      // write(2) of Mozart 1 did; unbuffered files have nothing to flush
+      if ((writtenSize != bufSize) || (std::fflush(file) != 0))
         raiseLastOSError(vm, "fwrite");
 
       writtenCount = build(vm, writtenSize);

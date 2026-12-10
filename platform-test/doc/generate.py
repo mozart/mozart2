@@ -9,10 +9,13 @@ Reads the SGML sources in doc/mozart-1.4 and writes, in this directory:
                    ctest)
   properties.oz    every documented property exists
   examples.oz      documented examples give the documented results
+  tutorials.oz     code of the Open Programming and Application
+                   Programming tutorials runs and gives the documented
+                   results
 
 Known differences between Mozart2 and the documentation are listed in
-known-gaps.txt; annotations of the examples are in examples.txt.  See
-README.md.
+known-gaps.txt; annotations of the examples are in examples.txt, those of
+the tutorials in tutorials.txt.  See README.md.
 
 Usage, from anywhere:
   python3 platform-test/doc/generate.py           # write the files
@@ -32,11 +35,14 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 DOCDIR = os.path.join(ROOT, 'doc', 'mozart-1.4')
 GAPS = os.path.join(HERE, 'known-gaps.txt')
 EXAMPLES = os.path.join(HERE, 'examples.txt')
+TUTORIALS = os.path.join(HERE, 'tutorials.txt')
 
 # Documentation chapters that describe the base environment; the modules of
 # the other chapters (system/) are loaded from x-oz://system/<Module>.ozf.
 BASE_DIR = 'base'
 SYSTEM_DIR = 'system'
+# Tutorials: Open Programming and Application Programming.
+TUTORIAL_DIRS = ('op', 'apptut')
 # Modules that need a graphical display; their tests go to api_tk.oz.
 TK_MODULES = {'Tk', 'TkTools'}
 
@@ -263,6 +269,106 @@ def extract():
 
 
 # --------------------------------------------------------------------------
+# Tutorial code
+# --------------------------------------------------------------------------
+
+class Snippet:
+    """A piece of code of a tutorial.
+
+    kind: 'chunk' (a named <chunk> of a literate program; the parts of a
+    chunk defined several times are concatenated), 'block' (a <<<...>>>),
+    'display' (a <code display>) or 'extern' (a file shown with
+    <code.extern>).  key: 'dir/file.sgml:Title' for a chunk,
+    'dir/file.sgml:LINE' for a block or display, 'dir/file' for an extern.
+    """
+
+    def __init__(self, key, kind, d, name, code, auto_skip=None):
+        self.key, self.kind, self.dir, self.name = key, kind, d, name
+        self.code = code
+        self.auto_skip = auto_skip    # reason for a snippet that is not Oz
+
+    def refs(self):
+        return CHUNK_REF.findall(self.code)
+
+
+CHUNK_REF = re.compile(r'<chunk\.ref/([^/]*)/')
+SHELL_COMMAND = re.compile(r'^\s*(ozc|ozl|ozengine|ozd|ozplatform|lmf\.exe)\b')
+PLACEHOLDER = re.compile(r'\?.?\{|\.\.\.')
+
+
+def unescape_code(s):
+    s = s.replace('&ellipsis;', '...').replace('&nbsp;', ' ')
+    return html.unescape(s)
+
+
+def parse_tutorial(d, fn, txt, snippets, by_name):
+    rel = d + '/' + fn
+
+    def add(key, kind, name, code, auto_skip=None):
+        s = Snippet(key, kind, d, name, code, auto_skip)
+        snippets.append(s)
+        by_name[(d, name)] = s
+        return s
+
+    # Literate programs: <chunk><title/Name/ code </chunk>.  The EXAMPLES
+    # chunks of the Open Programming chapters assemble the chapter's chunks
+    # into the demo file of the OPI (with declare); they are not
+    # documentation.
+    for m in re.finditer(r'(?is)<chunk\b[^>]*>\s*<title/([^/]*)/\n?(.*?)'
+                         r'</chunk>', txt):
+        name = m.group(1).strip()
+        if name == 'EXAMPLES':
+            continue
+        code = unescape_code(m.group(2))
+        if (d, name) in by_name:
+            by_name[(d, name)].code += code
+            continue
+        add('%s:%s' % (rel, name), 'chunk', name, code,
+            'C++ code of a native functor' if name.endswith('.cc') else None)
+    # Inline blocks <<<...>>> (two of them end with >> only).
+    for m in re.finditer(r'<<<(.*?)>>>?', txt, re.S):
+        code = unescape_code(m.group(1)).strip('\n')
+        line = lineno(txt, m.start())
+        name = '%s:%d' % (fn, line)
+        add(rel + ':%d' % line, 'block', name, code,
+            'shell command' if SHELL_COMMAND.match(code) else None)
+    # <code display>...</code> and <code display/.../
+    for m in re.finditer(r'(?is)<code\s+display\b([^>/]*)(?:>(.*?)</code>|'
+                         r'/([^/]*)/)', txt):
+        attrs = m.group(1)
+        code = unescape_code(m.group(2) if m.group(2) is not None
+                             else m.group(3)).strip('\n')
+        line = lineno(txt, m.start())
+        lang = re.search(r'proglang=(\w+)', attrs)
+        skip = None
+        if lang and lang.group(1) == 'sh':
+            skip = 'shell command'
+        elif lang and lang.group(1) != 'oz':
+            skip = 'output of a program, not code'
+        add(rel + ':%d' % line, 'display', '%s:%d' % (fn, line), code, skip)
+    # Files shown with <code.extern display to="file">
+    for m in re.finditer(r'(?i)<code\.extern\b([^>]*)\bto="([^"]*)"([^>]*)>',
+                         txt):
+        name = m.group(2)
+        lang = re.search(r'proglang=(\w+)', m.group(1) + m.group(3))
+        with open(os.path.join(DOCDIR, d, name), encoding='latin-1') as f:
+            code = f.read()
+        add(d + '/' + name, 'extern', name, code,
+            '%s code, not Oz' % lang.group(1) if lang else None)
+
+
+def extract_tutorials():
+    snippets, by_name = [], {}
+    for d in TUTORIAL_DIRS:
+        for fn in sorted(os.listdir(os.path.join(DOCDIR, d))):
+            if not fn.endswith('.sgml'):
+                continue
+            with open(os.path.join(DOCDIR, d, fn), encoding='latin-1') as f:
+                parse_tutorial(d, fn, f.read(), snippets, by_name)
+    return snippets, by_name
+
+
+# --------------------------------------------------------------------------
 # known-gaps.txt
 # --------------------------------------------------------------------------
 
@@ -311,7 +417,8 @@ def find_gap(gaps, item):
 # examples.txt
 # --------------------------------------------------------------------------
 
-def read_example_notes():
+def read_example_notes(path=EXAMPLES, fields=('skip', 'xfail', 'code',
+                                              'expect')):
     """Blocks of the form
 
         [base/records.sgml:129]
@@ -322,7 +429,7 @@ def read_example_notes():
     """
     notes, cur = {}, None
     key = None
-    with open(EXAMPLES, encoding='utf-8') as f:
+    with open(path, encoding='utf-8') as f:
         for n, raw in enumerate(f, 1):
             line = raw.rstrip('\n')
             if line.startswith('#') or not line.strip():
@@ -333,15 +440,15 @@ def read_example_notes():
                 cur = notes.setdefault(m.group(1), {'line': n})
                 key = None
                 continue
-            m = re.match(r'(skip|xfail|code|expect):\s?(.*)$', line)
-            if m and cur is not None:
+            m = re.match(r'(\w+):\s?(.*)$', line)
+            if m and m.group(1) in fields and cur is not None:
                 key = m.group(1)
                 cur[key] = m.group(2)
                 continue
             if key in ('code', 'expect') and line.startswith((' ', '\t')):
                 cur[key] += '\n' + line.strip()
                 continue
-            sys.exit('%s:%d: cannot parse: %s' % (EXAMPLES, n, line))
+            sys.exit('%s:%d: cannot parse: %s' % (path, n, line))
     return notes
 
 
@@ -367,7 +474,8 @@ orelse prepare proc prop raise require self skip then thread true try unit
 '''.split())
 
 HEADER = '''%%% GENERATED by platform-test/doc/generate.py from doc/mozart-1.4.
-%%% Do not edit: edit known-gaps.txt or examples.txt and run the generator.
+%%% Do not edit: edit known-gaps.txt, examples.txt or tutorials.txt and run
+%%% the generator.
 '''
 
 HELPERS = '''   Missing = {NewName}
@@ -468,6 +576,84 @@ HELPERS = '''   Missing = {NewName}
 '''
 
 
+TUTORIAL_HELPERS = '''   proc {Fail Msg} raise tutorial(Msg) end end
+   IsWindows = {Property.get 'platform.os'} == win32
+   %% Run P in a new temporary directory, the current directory.  The
+   %% braces of the names of OS.tmpnam are not valid in a url.
+   proc {InTmpDir P}
+      Old = {OS.getCWD}
+      Dir = {Filter {VirtualString.toString {OS.tmpnam}}
+             fun {$ C} C \\= &{ andthen C \\= &} end}
+   in
+      if {OS.system 'mkdir "'#Dir#'"'} \\= 0 then
+         {Fail 'cannot create '#Dir}
+      end
+      {OS.chDir Dir}
+      try {P}
+      finally
+         {OS.chDir Old}
+         _ = {OS.system if IsWindows then 'rmdir /s /q' else 'rm -rf' end#
+                         ' "'#Dir#'"'}
+      end
+   end
+   %% Apply the functor F with a new module manager, in which the modules
+   %% Mods (a list of Url#Module) stand for the ones at these urls
+   fun {ApplyWith F Mods}
+      M = {New Module.manager init}
+   in
+      for U#X in Mods do {M enter(url:U X)} end
+      {M apply(F $)}
+   end
+   %% An Application module for a functor run as an application: its
+   %% arguments are Args, Status is the status it exits with
+   fun {FakeApplication Args Status}
+      application(getArgs:fun {$ _} Args end
+                  getCmdArgs:fun {$ _} Args end
+                  getCgiArgs:fun {$ _} Args end
+                  exit:proc {$ S} Status = S end)
+   end
+   %% Run the code of a tutorial (a statement, whose variables are
+   %% declared), in a temporary directory, with the compiler.  The values
+   %% given to Browse (or Show) must match the pattern Expect.  The code
+   %% can call {WaitBrowsed N} to wait until N values are browsed, and
+   %% {Browsed} returns the list of the values browsed so far.
+   proc {RunTutorial Code Expect}
+      Stream
+      BrowsePort = {NewPort Stream}
+      proc {Browse X} {Port.send BrowsePort X} end
+      fun {Prefix Xs}
+         if {IsDet Xs} then
+            case Xs of X|Xr then X|{Prefix Xr} else nil end
+         else nil end
+      end
+      fun {Browsed} {Prefix Stream} end
+      proc {WaitBrowsed N} _ = {List.drop Stream N} end
+      Env = env('Browse':Browse 'Show':Browse 'Browsed':Browsed
+                'WaitBrowsed':WaitBrowsed
+                'ApplyWith':ApplyWith 'FakeApplication':FakeApplication
+                'Compiler':Compiler 'OS':OS 'Open':Open 'Pickle':Pickle
+                'Property':Property 'Module':Module 'System':System
+                'Application':Application 'Error':Error
+                'Resolve':Resolve 'URL':URL)
+      R
+   in
+      {InTmpDir
+       proc {$}
+          R = {Compiler.evalExpression
+               'try local\\n'#Code#'\\nin\\n'#
+               'case {Browsed} of '#Expect#' then ok else bad({Browsed}) end'#
+               '\\nend catch ZzE then exc(ZzE) end' Env _}
+       end}
+      case R of ok then skip
+      [] bad(L) then
+         {Fail 'browsed '#{Value.toVirtualString L 6 20}#
+          ', expected '#Expect}
+      [] exc(E) then raise E end
+      end
+   end
+'''
+
+
 def test_record(label, body, keys, xfail=None, timeout=None):
     s = '      %s(proc {$}\n%s\n         end\n         keys:[%s]' % (
         oz_atom(label), body, ' '.join(oz_atom(k) for k in keys))
@@ -506,6 +692,10 @@ class Generator:
         self.entries, self.props, self.examples = extract()
         self.gaps = read_gaps()
         self.notes = read_example_notes()
+        self.snippets, self.by_name = extract_tutorials()
+        self.tutorial_notes = read_example_notes(
+            TUTORIALS, ('skip', 'xfail', 'code', 'expect', 'timeout',
+                        'covers', 'posix'))
         self.errors = []
         self.stats = {}
 
@@ -695,6 +885,105 @@ class Generator:
                                     'Module', 'System', 'Application'],
                        tests, helpers=helpers)
 
+    # -- tutorials.oz --------------------------------------------------------
+
+    def tutorial_note(self, s):
+        if s.key in self.tutorial_notes:
+            self.tutorial_notes[s.key]['used'] = True
+            return self.tutorial_notes[s.key]
+        for k, v in self.tutorial_notes.items():
+            if any(c in k for c in '*?[') and fnmatch.fnmatchcase(s.key, k):
+                v['used'] = True
+                return v
+        return {}
+
+    def expand(self, s, code, used, stack=()):
+        """Replace the <chunk.ref/Name/ of code (in the tutorial of s) by
+        the code of the snippets they name, recursively."""
+        def ref(m):
+            t = self.by_name.get((s.dir, m.group(1).strip()))
+            if t is None:
+                self.errors.append('%s: no snippet named %s' % (
+                    s.key, m.group(1)))
+                return ''
+            if t.key in stack:
+                self.errors.append('%s: recursive reference' % t.key)
+                return ''
+            used.add(t.key)
+            # A declare only makes sense in the OPI.
+            body = re.sub(r'^\s*declare\b', '', t.code)
+            return self.expand(t, body, used, stack + (t.key,))
+        return CHUNK_REF.sub(ref, code)
+
+    def tutorials_file(self):
+        tests = []
+        status = {}          # snippet key -> run | xfail | skip | None
+        for s in self.snippets:
+            note = self.tutorial_note(s)
+            self.count('tutorial snippet found')
+            if 'skip' in note:
+                used = set()
+                self.expand(s, s.code, used)
+                status.setdefault(s.key, 'skip')
+                for k in used:
+                    status.setdefault(k, 'skip')
+                continue
+            if 'code' not in note and 'expect' not in note:
+                if s.auto_skip:
+                    status[s.key] = 'auto: ' + s.auto_skip
+                elif PLACEHOLDER.search(s.code):
+                    status[s.key] = 'auto: schema with placeholders'
+                else:
+                    status.setdefault(s.key, None)
+                continue
+            used = {s.key}
+            code = self.expand(s, note.get('code', s.code), used)
+            for k in note.get('covers', '').split(','):
+                k = k.strip()
+                if not k:
+                    continue
+                if not any(t.key == k for t in self.snippets):
+                    self.errors.append('%s: covers: no snippet %s' % (
+                        s.key, k))
+                used.add(k)
+            outcome = 'xfail' if 'xfail' in note else 'run'
+            for k in used:
+                if status.get(k) in (None, 'skip') or outcome == 'run':
+                    status[k] = outcome
+            body = ('            {RunTutorial %s\n             %s}' % (
+                oz_string(code.strip('\n')),
+                oz_string(note.get('expect', '_'))))
+            if 'posix' in note:
+                body = ('            if {Not IsWindows} then\n%s\n'
+                        '            end' % body)
+            tests.append(test_record(
+                'tutorial ' + s.key, body, ['tutorial', s.dir],
+                xfail=note.get('xfail'),
+                timeout=int(note['timeout']) if 'timeout' in note else None))
+            self.count('tutorial test xfail' if 'xfail' in note
+                       else 'tutorial test')
+        for s in self.snippets:
+            st = status.get(s.key)
+            if st is None:
+                self.errors.append('%s: the snippet %s is neither tested nor '
+                                   'skipped' % (TUTORIALS, s.key))
+            elif st.startswith('auto: '):
+                self.count('tutorial snippet skipped (%s)' % st[6:])
+            else:
+                self.count('tutorial snippet ' + {'run': 'run',
+                                                  'xfail': 'xfailed',
+                                                  'skip': 'skipped'}[st])
+        for k, v in self.tutorial_notes.items():
+            if not v.get('used'):
+                self.errors.append('%s:%d: no snippet %s' % (
+                    TUTORIALS, v['line'], k))
+        helpers = TUTORIAL_HELPERS
+        return functor('tutorials', ['Compiler', 'OS', 'Open', 'Pickle',
+                                     'Property', 'Module', 'System',
+                                     'Application', 'Error', 'Resolve',
+                                     'URL'],
+                       tests, helpers=helpers)
+
     def outputs(self):
         out = {
             'api_surface.oz': self.api_file(
@@ -702,6 +991,7 @@ class Generator:
             'api_tk.oz': self.api_file('apiTk', lambda m: m in TK_MODULES),
             'properties.oz': self.properties_file(),
             'examples.oz': self.examples_file(),
+            'tutorials.oz': self.tutorials_file(),
         }
         for g in self.gaps:
             if not g.used and not re.match(r'^[A-Z]\w*$', g.item):
@@ -730,6 +1020,9 @@ def main():
         for ex in gen.examples:
             print('example  %-40s %s' % (ex.where,
                                          'yields' if ex.expect else ''))
+        for sn in gen.snippets:
+            print('snippet  %-7s %-60s %s' % (sn.kind, sn.key,
+                                             sn.auto_skip or ''))
         return 0
     out = gen.outputs()
     for err in gen.errors:

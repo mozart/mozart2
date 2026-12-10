@@ -457,11 +457,11 @@
 	  is a literal.
 	<P>
 	  For example,
-	  <<<{Record.waitOr a(_ b: 1)}>>
+	  <<<{Record.waitOr a(_ b: 1)}>>>
 	  returns&nbsp;<<b>> while
-	  <<<{Record.waitOr a(2 b: _)}>>
+	  <<<{Record.waitOr a(2 b: _)}>>>
 	  returns&nbsp;<<1>>, and
-	  <<<{Record.waitOr a(_ b: _)}>>
+	  <<<{Record.waitOr a(_ b: _)}>>>
 	  blocks.
       </List>
 

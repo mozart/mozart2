@@ -33,4 +33,5 @@ so that the files can still be compared with the upstream ones.
 
 ### Errata
 
-None yet.
+- `base/records.sgml`, `Record.waitOr`: the three examples opened with
+  `<<<` but closed with `>>`.

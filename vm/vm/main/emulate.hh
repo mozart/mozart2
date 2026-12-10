@@ -272,6 +272,16 @@ private:
                 StaticArray<StableNode>& kregs,
                 DebugEntry& debugEntry);
 
+  /* Thread::run() reads its frame state (abstraction, PC, yregCount, yregs,
+   * gregs, kregs, debugEntry) in the catch of its MOZART_TRY, after the
+   * longjmp of a Mozart exception, although the opcodes change them after
+   * the setjmp.  This only works because their addresses escape into the
+   * functions below: they then live in memory, and are reloaded after the
+   * second return of setjmp.  If they were promoted to registers, the
+   * catch would see their values at the time of the setjmp (as happened to
+   * the backup PC, which is volatile for that reason).  These functions
+   * must therefore never be inlined into run(). */
+  __attribute__((noinline))
   void call(RichNode target, size_t actualArity, bool isTailCall,
             VM vm, StableNode*& abstraction,
             ProgramCounter& PC, size_t& yregCount,
@@ -283,6 +293,7 @@ private:
             bool& preempted,
             std::ptrdiff_t opcodeArgCount = 2);
 
+  __attribute__((noinline))
   void sendMsg(RichNode target, RichNode labelOrArity, size_t width,
                bool isTailCall,
                VM vm, StableNode*& abstraction,
@@ -312,6 +323,7 @@ private:
                     StaticArray<StableNode>& kregs,
                     bool& preempted);
 
+  __attribute__((noinline))
   void applyFail(VM vm, RichNode info,
                  StableNode*& abstraction,
                  ProgramCounter& PC, size_t& yregCount,
@@ -321,6 +333,7 @@ private:
                  StaticArray<StableNode>& kregs,
                  DebugEntry&& debugEntry);
 
+  __attribute__((noinline))
   void applyWaitBefore(VM vm, RichNode waitee, bool isQuiet,
                        StableNode*& abstraction,
                        ProgramCounter& PC, size_t& yregCount,
@@ -330,6 +343,7 @@ private:
                        StaticArray<StableNode>& kregs,
                        DebugEntry&& debugEntry);
 
+  __attribute__((noinline))
   void applyRaise(VM vm, RichNode exception,
                   StableNode*& abstraction,
                   ProgramCounter& PC, size_t& yregCount,

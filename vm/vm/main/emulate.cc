@@ -313,6 +313,8 @@ void Thread::run() {
   XRegArray* const xregs = &this->xregs;
 
   // Where were we left?
+  // (These are read after a longjmp: see the comment of call() in
+  // emulate.hh before changing how they are passed around.)
 
   StableNode* abstraction;
   ProgramCounter PC;

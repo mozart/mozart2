@@ -79,9 +79,10 @@ add_custom_command(
   VERBATIM)
 
 
-# Use the cached files if they exist.
+# Use the cached files if they exist, unless asked to regenerate them
+# (-DMOZART_CACHED_BUILD=OFF, which needs LLVM and Clang development files).
 
-if(EXISTS ${GENERATED_BOOSTSOURCES_CACHED_DIR}/boostenv.gen)
+if(MOZART_CACHED_BUILD AND EXISTS ${GENERATED_BOOSTSOURCES_CACHED_DIR}/boostenv.gen)
     set(GENERATED_BOOSTSOURCES_DIR ${GENERATED_BOOSTSOURCES_CACHED_DIR})
 else()
     set(GENERATED_BOOSTSOURCES_DIR ${GENERATED_BOOSTSOURCES_BINARY_DIR})

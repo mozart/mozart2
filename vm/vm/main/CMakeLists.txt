@@ -56,9 +56,10 @@ add_custom_command(
   VERBATIM)
 
 
-# Use the cached files if they exist.
+# Use the cached files if they exist, unless asked to regenerate them
+# (-DMOZART_CACHED_BUILD=OFF, which needs LLVM and Clang development files).
 
-if(EXISTS ${GENERATED_SOURCES_CACHED_DIR}/mozart.gen)
+if(MOZART_CACHED_BUILD AND EXISTS ${GENERATED_SOURCES_CACHED_DIR}/mozart.gen)
     set(GENERATED_SOURCES_DIR ${GENERATED_SOURCES_CACHED_DIR})
 else()
     set(GENERATED_SOURCES_DIR ${GENERATED_SOURCES_BINARY_DIR})

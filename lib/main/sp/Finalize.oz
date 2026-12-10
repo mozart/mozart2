@@ -25,9 +25,6 @@
 
 functor
 
-import
-   System(postmortem)
-
 export
    register:   Register
    everyGC:    EveryGC
@@ -35,7 +32,29 @@ export
    postmortem: Postmortem
 
 define
-   Postmortem = System.postmortem
+   %% Mozart 2 has no System.postmortem builtin: it is built on a weak
+   %% dictionary.  The key of an entry is a fresh name that maps (strongly)
+   %% to the port and the value to send; the weakly held X triggers it.
+   local
+      PMTable
+      PMPending = {NewDictionary}
+   in
+      proc {Postmortem X P Y}
+         Key = {NewName}
+      in
+         {Dictionary.put PMPending Key P#Y}
+         {WeakDictionary.put PMTable Key X}
+      end
+      thread
+         {ForAll {NewWeakDictionary $ PMTable}
+          proc {$ Key#_}
+             PP#YY = {Dictionary.get PMPending Key}
+          in
+             {Dictionary.remove PMPending Key}
+             {Send PP YY}
+          end}
+      end
+   end
 
    proc {Guardian Finalizer ?Register}
       Table

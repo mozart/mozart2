@@ -12,13 +12,14 @@ define
       end
    end
 
-   % Checks for bugs 593 & 596
+   % Checks for bugs 593 & 596.  (Mozart 1 wrote WD.K:=V; a Mozart 2 weak
+   % dictionary is a chunk without that syntax, so WeakDictionary.put is used.)
    proc{Appear}
       S WD={NewWeakDictionary S}
       StopGC
    in
       thread {RunGC StopGC} end
-      WD.gc:={NewName}
+      {WeakDictionary.put WD gc {NewName}}
       case S of (gc#_)|_ then skip end
       StopGC=unit
    end
@@ -31,7 +32,7 @@ define
    in
       thread {RunGC StopGC} end
       D.Key:=proc{$} skip end
-      WD.Key:={NewName}
+      {WeakDictionary.put WD Key {NewName}}
       case S of (_#_)|_ then skip end
       StopGC=unit
    end

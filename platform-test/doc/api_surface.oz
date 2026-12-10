@@ -716,23 +716,19 @@ define
       'Finalize.everyGC'(proc {$}
             {CheckProc Base 'Finalize' [everyGC] [1]}  %% system/finalize.sgml:125
          end
-         keys:[api 'Finalize']
-         xfail:"lib/main/sp/Finalize.oz is not built")
+         keys:[api 'Finalize'])
       'Finalize.guardian'(proc {$}
             {CheckProc Base 'Finalize' [guardian] [2]}  %% system/finalize.sgml:92
          end
-         keys:[api 'Finalize']
-         xfail:"lib/main/sp/Finalize.oz is not built")
+         keys:[api 'Finalize'])
       'Finalize.postmortem'(proc {$}
             {CheckProc Base 'Finalize' [postmortem] [3]}  %% system/finalize.sgml:150
          end
-         keys:[api 'Finalize']
-         xfail:"lib/main/sp/Finalize.oz is not built")
+         keys:[api 'Finalize'])
       'Finalize.register'(proc {$}
             {CheckProc Base 'Finalize' [register] [2]}  %% system/finalize.sgml:118
          end
-         keys:[api 'Finalize']
-         xfail:"lib/main/sp/Finalize.oz is not built")
+         keys:[api 'Finalize'])
       'Float./'(proc {$}
             {CheckProc Base 'Float' ['/'] [3]}  %% base/numbers.sgml:181
          end

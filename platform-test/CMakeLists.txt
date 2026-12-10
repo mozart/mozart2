@@ -18,13 +18,10 @@ set(TEST_FOLDERS
 # One per line and sorted, so that branches that enable tests merge easily.
 # To enable a test, remove its line.
 set(DISABLED_TESTS
-    "base/finalize.oz"
     "base/gc.oz"
     "base/gc2.oz"
     "base/ofs.oz" # blocks at t1: X^foo=100 suspends
     "base/vm.oz" # the vm tests are buggy, see #313
-    "base/weakdictionary.oz"
-    "base/weakdictionaryGC.oz"
     "bench/bridge.oz"
     "bench/fd.oz"
     "bench/knights.oz"

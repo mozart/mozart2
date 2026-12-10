@@ -40,7 +40,6 @@ DPStatistics           unsupported-pending : distribution is not implemented
 Discovery              unsupported-pending : distribution is not implemented
 
 # Not built yet, but could work on top of WeakDictionary
-Finalize.*             missing : lib/main/sp/Finalize.oz is not built
 
 # ---------------------------------------------------------------------------
 # Procedures

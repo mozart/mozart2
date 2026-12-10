@@ -28,7 +28,7 @@ import
    Module
    Space
    System(show)
-   %% Browser(getsBoundB) at 'x-oz://boot/Browser'  % for the getsBound test
+   Browser(getsBoundB) at 'x-oz://boot/Browser'
 export
    Return
 
@@ -183,8 +183,8 @@ define
                     keys:[fixedBug object space])
 
          %% This test waits for dis (Combinator.dis is not implemented, and
-         %% raising inside the space crashes the VM with SIGSEGV in
-         %% Space::checkStability, so it cannot even be an xfail):
+         %% its notImplemented exception, raised in the thread of the guard,
+         %% is not caught and ends the VM, so it cannot even be an xfail):
 %%          bug(proc {$}
 %%                 cond Ele in
 %%                    Ele={Id a}
@@ -227,31 +227,27 @@ define
              keys:[fixedBug])
 
 
-         %% Not run: this test passes, but the space it leaves behind crashes the
-         %% VM (SIGSEGV in Space::checkStability, binding an already bound
-         %% status variable) a few tests later, killing the whole run; it
-         %% cannot be an xfail.
-%%          getsBound(proc {$}
-%%                       %% the getsBound bug: UVAR->SVAR invariant
-%%                       _={Space.new proc {$ _}
-%%                                       GB=Browser.getsBoundB
-%%                                       proc {P X}
-%%                                          thread Y in
-%%                                             thread {Wait Y} end
-%%                                             X=Y
-%%                                          end
-%%                                          {Wait {GB X}}
-%%                                          {System.show a}
-%%                                          if {IsFree X} then
-%%                                             {P X}
-%%                                          else skip
-%%                                          end
-%%                                       end
-%%                                    in
-%%                                       {P _}
-%%                                    end}
-%%                    end
-%%                    keys:[fixedBug getsBound])
+         getsBound(proc {$}
+                      %% the getsBound bug: UVAR->SVAR invariant
+                      _={Space.new proc {$ _}
+                                      GB=Browser.getsBoundB
+                                      proc {P X}
+                                         thread Y in
+                                            thread {Wait Y} end
+                                            X=Y
+                                         end
+                                         {Wait {GB X}}
+                                         {System.show a}
+                                         if {IsFree X} then
+                                            {P X}
+                                         else skip
+                                         end
+                                      end
+                                   in
+                                      {P _}
+                                   end}
+                   end
+                   keys:[fixedBug getsBound])
 
          unif(
 % non-terminating unification
@@ -263,24 +259,20 @@ define
               end
               keys:[fixedBug unification])
 
-         %% Not run: an exception injected into a thread that runs `or` makes the
-         %% space's thread terminate on an already bound status variable, and
-         %% the VM crashes (SIGSEGV in Space::checkStability) after the test
-         %% has returned; it cannot be an xfail.
-%%          'thread'(
-%% % First-class threads and actors tasks
-%%                 proc {$}
-%%                    T X
-%%                 in
-%%                    thread
-%%                       try
-%%                          T = {Thread.this}
-%%                          or X = 1 [] X = 2 end
-%%                       catch test then X = 1 end
-%%                    end
-%%                    {Thread.injectException T test}
-%%                 end
-%%                 keys:[fixedBug 'thread' exception])
+         'thread'(
+% First-class threads and actors tasks
+                proc {$}
+                   T X
+                in
+                   thread
+                      try
+                         T = {Thread.this}
+                         or X = 1 [] X = 2 end
+                      catch test then X = 1 end
+                   end
+                   {Thread.injectException T test}
+                end
+                keys:[fixedBug 'thread' exception])
 
          %% Not run: IsString on a cyclic list (X=1|X) loops forever in the VM
          %% (a busy loop inside the builtin: the runner cannot even time it

@@ -1,4 +1,5 @@
-%%% Behaviour of Space.inject, Space.waitStable and System.nbSusps
+%%% Behaviour of Space.inject, Space.waitStable, System.nbSusps, and of the
+%%% stability of spaces whose threads wait on global variables
 
 functor
 
@@ -21,6 +22,21 @@ define
 
    proc {WaitBlocked T}
       {WaitState T blocked}
+   end
+
+   proc {WaitEntailed S}
+      if {Space.askVerbose S} \= succeeded(entailed) then
+         {Thread.preempt {Thread.this}}
+         {WaitEntailed S}
+      end
+   end
+
+   %% Status of the space S once it no longer runs: suspended(_) or stable
+   fun {WaitSuspended S}
+      V={Space.askVerbose S}
+   in
+      {Wait V}
+      V
    end
 
    %% Label of the exception raised by P (of E in error(E ...)), or none
@@ -260,5 +276,142 @@ define
                                {System.nbSusps X} = 0
                             end
                             keys:[system nbSusps])
+
+          %% A thread that waits on a variable global to its space makes the
+          %% space suspended, not stable (as in Mozart 1)
+          globalWaitAsk(proc {$}
+                           G A
+                           S={Space.new proc {$ X} {Wait G} X=G end}
+                        in
+                           {Label {WaitSuspended S}} = suspended
+                           A = thread {Space.ask S} end
+                           {Delay 50}
+                           {IsFree A true}
+                           G=1
+                           {Wait A}
+                           A = succeeded
+                           {Space.askVerbose S} = succeeded(entailed)
+                           {Space.merge S} = 1
+                        end
+                        keys:[space ask stability])
+
+          globalWaitAskVerbose(proc {$}
+                                  G
+                                  S={Space.new proc {$ X} {Wait G} X=G end}
+                                  V
+                               in
+                                  suspended(V) = {WaitSuspended S}
+                                  {IsFree V true}
+                                  G=1
+                                  {Wait V}
+                                  V = succeeded(entailed)
+                                  {Space.askVerbose S} = succeeded(entailed)
+                                  {Space.merge S} = 1
+                               end
+                               keys:[space askVerbose stability])
+
+          %% The space does not report a status before it is suspended
+          globalWaitOldStatus(proc {$}
+                                 G
+                                 S={Space.new proc {$ X}
+                                                 {For 1 10000 1 proc {$ _} skip end}
+                                                 {Wait G}
+                                                 X=G
+                                              end}
+                                 V={Space.askVerbose S}
+                              in
+                                 {Wait V}
+                                 {Label V} = suspended
+                                 G=1
+                                 {Space.ask S} = succeeded
+                                 {Space.merge S} = 1
+                              end
+                              keys:[space askVerbose stability])
+
+          globalWaitMerge(proc {$}
+                             G
+                             S={Space.new proc {$ X} {Wait G} X=G end}
+                             X
+                          in
+                             {Label {WaitSuspended S}} = suspended
+                             X = {Space.merge S}
+                             {IsFree X true}
+                             G=1
+                             {Wait X}
+                             X = 1
+                          end
+                          keys:[space merge stability])
+
+          globalWaitNested(proc {$}
+                              G
+                              S={Space.new
+                                 proc {$ X}
+                                    C={Space.new proc {$ Y} {Wait G} Y=1 end}
+                                 in
+                                    X={Space.ask C}
+                                 end}
+                           in
+                              {Label {WaitSuspended S}} = suspended
+                              G=1
+                              {Space.ask S} = succeeded
+                              {Space.askVerbose S} = succeeded(entailed)
+                              {Space.merge S} = succeeded
+                           end
+                           keys:[space ask stability])
+
+          %% The variable stays global when a thread of the space waits on
+          %% it: binding it in the space is speculative
+          globalWaitThenBind(proc {$}
+                                G
+                                S={Space.new
+                                   proc {$ X}
+                                      thread {Wait G} end
+                                      {For 1 10000 1 proc {$ _} skip end}
+                                      G=1
+                                      X=done
+                                   end}
+                             in
+                                {Label {WaitSuspended S}} = suspended
+                                {IsFree G true}
+                                G=1
+                                {Space.askVerbose S} = succeeded(entailed)
+                                {Space.merge S} = done
+                             end
+                             keys:[space stability situatedness])
+
+          globalWaitStable(proc {$}
+                              G
+                              S={Space.new proc {$ X}
+                                              thread {Wait G} end
+                                              {Space.waitStable}
+                                              X=done
+                                           end}
+                           in
+                              {Label {WaitSuspended S}} = suspended
+                              G=1
+                              {Space.ask S} = succeeded
+                              {Space.merge S} = done
+                           end
+                           keys:[space waitStable stability])
+
+          %% A thread that waits on several global variables suspends on a
+          %% local control variable: the space is reported stuck (Mozart 1:
+          %% suspended), and reports its new status when one of them is
+          %% bound.
+          globalWaitOr(proc {$}
+                          G H
+                          S={Space.new proc {$ X} {WaitOr G H} X=done end}
+                          T
+                       in
+                          T = thread {Space.askVerbose S} end
+                          {Wait T}
+                          T = succeeded(stuck)
+                          G=1
+                          %% The space runs again: wait for its new status
+                          {WaitEntailed S}
+                          {Space.ask S} = succeeded
+                          {Space.merge S} = done
+                       end
+                       keys:[space stability])
          ])
 end

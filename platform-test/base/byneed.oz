@@ -93,5 +93,63 @@ define
                  keys:[byneed space]
                  xfail:"inter-space need: binding a by-need variable inside a space does not trigger it, so the space is never failed (Space.ask blocks)"
                  timeout:5000)
+
+           %% Equality tests and unifications wait on the variables they
+           %% meet in nested structures, which makes them needed.
+           eqNested(proc {$}
+                       fun {BN V} {ByNeed fun {$} V end} end
+                       fun {BF V} {ByNeedFuture fun {$} V end} end
+                    in
+                       true = (f(g(h({BN a}))) == f(g(h(a))))
+                       true = (f(g(h({BF a}))) == f(g(h(a))))
+                       true = (f({BF a} b {BN c}) == f(a b c))
+                       false = (f({BF a} b {BN c}) == f(a b d))
+                       true = ([1 2 {BF 3}] == [1 2 3])
+                       true = ({AdjoinAt a b {BF a}} == a(b:a))
+                       local X={BN a} in
+                          true = (f(X) == f(a))
+                          {IsNeeded X} = true
+                          X = a
+                       end
+                    end
+                    keys:[byneed future equality]
+                    timeout:5000)
+
+           neqNested(proc {$}
+                        fun {BN V} {ByNeed fun {$} V end} end
+                        fun {BF V} {ByNeedFuture fun {$} V end} end
+                     in
+                        false = (f(g({BN a})) \= f(g(a)))
+                        true = (f({BF a} x {BN c}) \= f(a b c))
+                        true = (f({BF a} b {BN c}) \= f(a b d))
+                        false = ([1 {BF 2} {BN 3}] \= [1 2 3])
+                     end
+                     keys:[byneed future equality]
+                     timeout:5000)
+
+           unifyNested(proc {$}
+                          fun {BN V} {ByNeed fun {$} V end} end
+                          fun {BF V} {ByNeedFuture fun {$} V end} end
+                       in
+                          local F={BF a} in
+                             f(F) = f(a)
+                             F = a
+                          end
+                          local F={BF a} in
+                             f(g(F) b) = f(g(a) b)
+                             F = a
+                          end
+                          local F={BF a} in
+                             try f(g(F)) = f(g(b)) fail
+                             catch failure(...) then skip end
+                             F = a
+                          end
+                          local X={BN a} in
+                             f(g(X) X) = f(g(a) a)
+                             X = a
+                          end
+                       end
+                       keys:[byneed future unify]
+                       timeout:5000)
           ])
 end

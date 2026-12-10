@@ -194,34 +194,9 @@ void mozartTry(VM vm, Body&& body, Handler&& handler);
 
 }
 
-#define MOZART_TRY(vm) \
-  do { \
-    ::mozart::ExceptionHandler __Mozart_exc_handler; \
-    if (MOZART_SETJMP(__Mozart_exc_handler.jumpBuffer) == 0) { \
-      (vm)->getGlobalExceptionMechanism().pushHandler(__Mozart_exc_handler);
-
-#define MOZART_CATCH(vm, kind, node) \
-      (vm)->getGlobalExceptionMechanism().popHandler(__Mozart_exc_handler); \
-    } else { \
-      auto __attribute__((unused)) kind = \
-        (vm)->getGlobalExceptionMechanism().getExceptionKind(); \
-      auto __attribute__((unused)) node = \
-        (vm)->getGlobalExceptionMechanism().getDataNode(); \
-
-#define MOZART_ENDTRY(vm) \
-    } \
-  } while (false)
-
 #define MOZART_RETHROW(vm) \
   do { \
     (vm)->getGlobalExceptionMechanism().rethrow(); \
-  } while (false)
-
-#define MOZART_RETURN_IN_TRY(vm, value) \
-  do { \
-    auto __Mozart_exc_value = (value); \
-    (vm)->getGlobalExceptionMechanism().popHandler(); \
-    return __Mozart_exc_value; \
   } while (false)
 
 #endif // MOZART_EXCEPTIONS_DECL_H

@@ -105,7 +105,8 @@ import
                    os:      OSFormatter
                    foreign: ForeignFormatter
                    url:     URLFormatter
-                   module:  ModuleFormatter)
+                   module:  ModuleFormatter
+                   notSupported: NotSupportedFormatter)
 
 export
    ExceptionToMessage
@@ -561,4 +562,5 @@ define
    {RegisterFormatter foreign ForeignFormatter}
    {RegisterFormatter url     URLFormatter}
    {RegisterFormatter module  ModuleFormatter}
+   {RegisterFormatter notSupported NotSupportedFormatter}
 end

@@ -91,9 +91,9 @@ define
                            Ms={Module.link ['x-oz://system/Search.ozf'] $}
                            {Wait Ms.1}
                            raise unexpected(noError) end
-                        catch system(module(notFound load Url)) then
-                           if Url \= 'x-oz://system/Search.ozf' then
-                              raise unexpected(Url) end
+                        catch error(notSupported(module:Mod ...) ...) then
+                           if Mod \= 'Search' then
+                              raise unexpected(Mod) end
                            end
                         end
                      end
@@ -352,9 +352,9 @@ define
                   Ms={Module.link ['x-oz://system/FD.ozf'] $}
                   {Wait Ms.1}
                   raise unexpected(noError) end
-               catch system(module(notFound load Url)) then
-                  if Url \= 'x-oz://system/FD.ozf' then
-                     raise unexpected(Url) end
+               catch error(notSupported(module:Mod ...) ...) then
+                  if Mod \= 'FD' then
+                     raise unexpected(Mod) end
                   end
                end
             end

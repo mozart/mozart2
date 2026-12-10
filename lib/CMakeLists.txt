@@ -51,12 +51,35 @@ foreach(FUNCTOR ${COMPILER_FUNCTORS_0})
   set(COMPILER_FUNCTORS ${COMPILER_FUNCTORS} "${MOZART_COMPILER_DIR}/${FUNCTOR}")
 endforeach()
 
+# Modules that Mozart2 deliberately does not implement.  Each one gets a stub
+# functor, generated from one template, that raises a notSupported error.
+set(UNSUPPORTED_MODULES
+    "FD:finite domain constraints are not implemented"
+    "FS:finite set constraints are not implemented"
+    "Schedule:scheduling constraints are not implemented"
+    "Search:search engines are not implemented"
+    "DP:distribution is not implemented"
+    "Connection:distribution is not implemented"
+    "Remote:distribution is not implemented"
+    "Fault:distribution is not implemented"
+    "DPStatistics:distribution is not implemented"
+    "Discovery:distribution is not implemented")
+
+foreach(ENTRY ${UNSUPPORTED_MODULES})
+  string(REGEX REPLACE ":.*$" "" MODULE "${ENTRY}")
+  string(REGEX REPLACE "^[^:]*:" "" REASON "${ENTRY}")
+  set(STUB "${CMAKE_CURRENT_BINARY_DIR}/unsupported/${MODULE}.oz")
+  configure_file("${MOZART_LIB_DIR}/unsupported/Unsupported.oz.in" "${STUB}" @ONLY)
+  list(APPEND UNSUPPORTED_FUNCTORS "${STUB}")
+endforeach()
+
 set(OTHER_LIBRARY_FUNCTORS
     "${MOZART_LIB_DIR}/wp/TkBoot.oz"
     "${MOZART_LIB_DIR}/wp/Tk.oz"
     "${MOZART_LIB_DIR}/wp/TkTools.oz"
     "${MOZART_LIB_DIR}/wp/Tix.oz"
-    "${MOZART_DIR}/vm/boostenv/lib/VM.oz")
+    "${MOZART_DIR}/vm/boostenv/lib/VM.oz"
+    ${UNSUPPORTED_FUNCTORS})
 
 # ---------------------------------------------------------------------------- #
 # Stage 0: boot-compile the functors used by the compiler                      #

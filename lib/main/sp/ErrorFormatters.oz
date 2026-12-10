@@ -43,6 +43,7 @@ export
    foreign: ForeignFormatter
    url:     URLFormatter
    module:  ModuleFormatter
+   notSupported: NotSupportedFormatter
 
 prepare
    BugReport = 'Please send bug report to bugs@mozart-oz.org'
@@ -786,6 +787,21 @@ define
                items: [hint(l:'URL' m:Url)])
       else
          error(kind: T
+               items: [line(oz(E))])
+      end
+   end
+
+   %%
+   %% modules that Mozart2 does not implement
+   %%
+
+   fun {NotSupportedFormatter E}
+      case E
+      of notSupported(module:M reason:R) then
+         error(kind: 'Error: unsupported module'
+               msg: 'Module ' # M # ' is not supported by Mozart2: ' # R)
+      else
+         error(kind: 'Error: unsupported module'
                items: [line(oz(E))])
       end
    end

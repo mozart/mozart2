@@ -29,7 +29,7 @@ export
 define
    Return = unix([
                   write1(Write1 keys:[module io write]
-                        xfail:"Remote (distribution) is not implemented: linking x-oz://system/Remote.ozf fails with module(notFound load)"
+                        xfail:"Remote (distribution) is not implemented: linking x-oz://system/Remote.ozf raises notSupported"
                         timeout:10000)
                  ])
 

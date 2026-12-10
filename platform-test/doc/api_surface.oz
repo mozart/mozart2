@@ -113,53 +113,43 @@ define
       'module Connection'(proc {$}
             {CheckUnsupported 'Connection'}
          end
-         keys:[api unsupported]
-         xfail:"distribution is not implemented")
+         keys:[api unsupported])
       'module DP'(proc {$}
             {CheckUnsupported 'DP'}
          end
-         keys:[api unsupported]
-         xfail:"distribution is not implemented")
+         keys:[api unsupported])
       'module DPStatistics'(proc {$}
             {CheckUnsupported 'DPStatistics'}
          end
-         keys:[api unsupported]
-         xfail:"distribution is not implemented")
+         keys:[api unsupported])
       'module Discovery'(proc {$}
             {CheckUnsupported 'Discovery'}
          end
-         keys:[api unsupported]
-         xfail:"distribution is not implemented")
+         keys:[api unsupported])
       'module FD'(proc {$}
             {CheckUnsupported 'FD'}
          end
-         keys:[api unsupported]
-         xfail:"finite domain constraints are not implemented")
+         keys:[api unsupported])
       'module FS'(proc {$}
             {CheckUnsupported 'FS'}
          end
-         keys:[api unsupported]
-         xfail:"finite set constraints are not implemented")
+         keys:[api unsupported])
       'module Fault'(proc {$}
             {CheckUnsupported 'Fault'}
          end
-         keys:[api unsupported]
-         xfail:"distribution is not implemented")
+         keys:[api unsupported])
       'module Remote'(proc {$}
             {CheckUnsupported 'Remote'}
          end
-         keys:[api unsupported]
-         xfail:"distribution is not implemented")
+         keys:[api unsupported])
       'module Schedule'(proc {$}
             {CheckUnsupported 'Schedule'}
          end
-         keys:[api unsupported]
-         xfail:"scheduling constraints are not implemented")
+         keys:[api unsupported])
       'module Search'(proc {$}
             {CheckUnsupported 'Search'}
          end
-         keys:[api unsupported]
-         xfail:"search engines are not implemented")
+         keys:[api unsupported])
       'Application.exit'(proc {$}
             {CheckProc Base 'Application' [exit] [1]}  %% system/application.sgml:97
          end

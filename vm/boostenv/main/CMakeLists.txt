@@ -12,8 +12,10 @@ set(MOZART_GENERATOR_FLAGS "${MOZART_GENERATOR_FLAGS}" "${SPLIT_CXX_FLAGS}")
 include(FindGMP)
 if(GMP_FOUND)
   include_directories(${GMP_INCLUDE_DIR})
-  add_definitions(-DUSE_GMP)
-  set(MOZART_GENERATOR_FLAGS "${MOZART_GENERATOR_FLAGS}" -DUSE_GMP)
+  # FindGMP finds the static library: tell gmp.h, or it declares the
+  # functions as imported from a DLL on Windows (MSYS2's GMP since 6.3.0-3)
+  add_definitions(-DUSE_GMP -DGMP_STATICLIB)
+  set(MOZART_GENERATOR_FLAGS "${MOZART_GENERATOR_FLAGS}" -DUSE_GMP -DGMP_STATICLIB)
 endif()
 
 if(WIN32)

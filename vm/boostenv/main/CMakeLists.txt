@@ -35,6 +35,10 @@ set(GENERATED_BOOSTSOURCES_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/)
 # Generate sources
 find_program(clang_bin clang++)
 
+# See vm/vm/main/CMakeLists.txt: IMPLICIT_DEPENDS is ignored by Ninja.
+file(GLOB BOOSTENV_GENERATOR_INPUT_HEADERS CONFIGURE_DEPENDS
+  ${CMAKE_CURRENT_SOURCE_DIR}/*.hh)
+
 add_custom_command(
   OUTPUT ${GENERATED_BOOSTSOURCES_BINARY_DIR}/boostenv.gen
 
@@ -72,7 +76,7 @@ add_custom_command(
   # Tag
   COMMAND ${CMAKE_COMMAND} -E touch ${GENERATED_BOOSTSOURCES_BINARY_DIR}/boostenv.gen
 
-  DEPENDS generator gensources
+  DEPENDS generator gensources ${BOOSTENV_GENERATOR_INPUT_HEADERS}
   IMPLICIT_DEPENDS CXX "${CMAKE_CURRENT_SOURCE_DIR}/boostenvmodules.hh"
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   COMMENT "Generate sources for boostenv"

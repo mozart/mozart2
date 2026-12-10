@@ -17,6 +17,11 @@ set(GENERATED_SOURCES_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/)
 
 find_program(clang_bin clang++)
 
+# IMPLICIT_DEPENDS below only works with Makefile generators; list the headers
+# the generator reads explicitly so that Ninja regenerates when they change.
+file(GLOB GENERATOR_INPUT_HEADERS CONFIGURE_DEPENDS
+  ${CMAKE_CURRENT_SOURCE_DIR}/*.hh ${CMAKE_CURRENT_SOURCE_DIR}/modules/*.hh)
+
 add_custom_command(
   OUTPUT ${GENERATED_SOURCES_BINARY_DIR}/mozart.gen
 
@@ -49,7 +54,7 @@ add_custom_command(
   # Tag
   COMMAND ${CMAKE_COMMAND} -E touch ${GENERATED_SOURCES_BINARY_DIR}/mozart.gen
 
-  DEPENDS generator
+  DEPENDS generator ${GENERATOR_INPUT_HEADERS}
   IMPLICIT_DEPENDS CXX "${CMAKE_CURRENT_SOURCE_DIR}/coremodules.hh"
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   COMMENT "Generate sources for mozart"

@@ -193,7 +193,8 @@ def parse_properties(rel, txt):
     for r in re.finditer(r'<Tr>\s*<Td/<<([A-Za-z.]+)>>/', txt):
         group = [g for (o, g) in titles if o < r.start()][-1]
         key = r.group(1)
-        if '.' not in key and group and group != 'Property':
+        if group and group != 'Property' and ('.' not in key or
+                                              group == 'limits'):
             key = group + '.' + key
         out.append((key, '%s:%d' % (rel, lineno(txt, r.start()))))
     return out

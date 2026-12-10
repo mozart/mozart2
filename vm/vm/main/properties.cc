@@ -35,6 +35,9 @@ PropertyRegistry::PropertyRegistry(VirtualMachineOptions options) {
 
   config.printDepth = 10;
   config.printWidth = 20;
+  config.printVerbose = false;
+  config.printScientificFloats = false;
+  config.printFloatPrecision = 5;
 
   // Errors
 
@@ -64,6 +67,9 @@ void PropertyRegistry::registerPredefined(VM vm) {
   // Initialize value properties only now since they need the heap
   config.defaultExceptionHandler = new (vm) StableNode(vm, buildNil(vm));
   config.errorPrefix = new (vm) StableNode(vm, buildNil(vm));
+  // The actual default procedures are installed by lib/main/init/Init.oz
+  config.errorsToplevel = new (vm) StableNode(vm, buildNil(vm));
+  config.errorsSubordinate = new (vm) StableNode(vm, buildNil(vm));
 
   // Threads
 
@@ -78,6 +84,10 @@ void PropertyRegistry::registerPredefined(VM vm) {
 
   registerReadWriteProp(vm, "print.depth", config.printDepth);
   registerReadWriteProp(vm, "print.width", config.printWidth);
+  registerReadWriteProp(vm, "print.verbose", config.printVerbose);
+  registerReadWriteProp(vm, "print.scientificFloats",
+                        config.printScientificFloats);
+  registerReadWriteProp(vm, "print.floatPrecision", config.printFloatPrecision);
 
   // Errors
 
@@ -96,6 +106,24 @@ void PropertyRegistry::registerPredefined(VM vm) {
     },
     [this] (VM vm, RichNode value) {
       config.errorPrefix = value.getStableRef(vm);
+    }
+  );
+
+  registerProp(vm, "errors.toplevel",
+    [this] (VM vm) -> UnstableNode {
+      return { vm, *config.errorsToplevel };
+    },
+    [this] (VM vm, RichNode value) {
+      config.errorsToplevel = value.getStableRef(vm);
+    }
+  );
+
+  registerProp(vm, "errors.subordinate",
+    [this] (VM vm) -> UnstableNode {
+      return { vm, *config.errorsSubordinate };
+    },
+    [this] (VM vm, RichNode value) {
+      config.errorsSubordinate = value.getStableRef(vm);
     }
   );
 
@@ -177,6 +205,12 @@ void PropertyRegistry::registerPredefined(VM vm) {
   registerConstantProp(vm, "limits.int.max", SmallInt::max());
   registerConstantProp(vm, "limits.bytecode.xregisters",
                        std::numeric_limits<ByteCode>::max());
+
+  // Marshaler: Mozart 2 has its own pickle format, which has no version
+  // number; this is a nominal value, for the benefit of programs that read it
+
+  registerConstantProp(vm, "marshaler.version",
+                       buildTuple(vm, vm->coreatoms.sharp, 1, 0));
 
   // Time
 

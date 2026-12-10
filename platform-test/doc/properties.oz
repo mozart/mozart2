@@ -154,13 +154,11 @@ define
       'property errors.toplevel'(proc {$}
             if {Property.condGet 'errors.toplevel' Missing} == Missing then {Fail 'property errors.toplevel is missing'} end  %% system/property.sgml:398
          end
-         keys:[property]
-         xfail:"missing")
+         keys:[property])
       'property errors.subordinate'(proc {$}
             if {Property.condGet 'errors.subordinate' Missing} == Missing then {Fail 'property errors.subordinate is missing'} end  %% system/property.sgml:405
          end
-         keys:[property]
-         xfail:"missing")
+         keys:[property])
       'property fd.variables'(proc {$}
             if {Property.condGet 'fd.variables' Missing} == Missing then {Fail 'property fd.variables is missing'} end  %% system/property.sgml:424
          end
@@ -209,26 +207,22 @@ define
             if {Property.condGet 'gc.codeCycles' Missing} == Missing then {Fail 'property gc.codeCycles is missing'} end  %% system/property.sgml:508
          end
          keys:[property])
-      'property int.min'(proc {$}
-            if {Property.condGet 'int.min' Missing} == Missing then {Fail 'property int.min is missing'} end  %% system/property.sgml:528
+      'property limits.int.min'(proc {$}
+            if {Property.condGet 'limits.int.min' Missing} == Missing then {Fail 'property limits.int.min is missing'} end  %% system/property.sgml:528
          end
-         keys:[property]
-         xfail:"missing")
-      'property int.max'(proc {$}
-            if {Property.condGet 'int.max' Missing} == Missing then {Fail 'property int.max is missing'} end  %% system/property.sgml:536
+         keys:[property])
+      'property limits.int.max'(proc {$}
+            if {Property.condGet 'limits.int.max' Missing} == Missing then {Fail 'property limits.int.max is missing'} end  %% system/property.sgml:536
          end
-         keys:[property]
-         xfail:"missing")
-      'property bytecode.xregisters'(proc {$}
-            if {Property.condGet 'bytecode.xregisters' Missing} == Missing then {Fail 'property bytecode.xregisters is missing'} end  %% system/property.sgml:544
+         keys:[property])
+      'property limits.bytecode.xregisters'(proc {$}
+            if {Property.condGet 'limits.bytecode.xregisters' Missing} == Missing then {Fail 'property limits.bytecode.xregisters is missing'} end  %% system/property.sgml:544
          end
-         keys:[property]
-         xfail:"missing")
+         keys:[property])
       'property marshaler.version'(proc {$}
             if {Property.condGet 'marshaler.version' Missing} == Missing then {Fail 'property marshaler.version is missing'} end  %% system/property.sgml:563
          end
-         keys:[property]
-         xfail:"missing")
+         keys:[property])
       'property memory.atoms'(proc {$}
             if {Property.condGet 'memory.atoms' Missing} == Missing then {Fail 'property memory.atoms is missing'} end  %% system/property.sgml:581
          end
@@ -272,8 +266,7 @@ define
       'property print.verbose'(proc {$}
             if {Property.condGet 'print.verbose' Missing} == Missing then {Fail 'property print.verbose is missing'} end  %% system/property.sgml:712
          end
-         keys:[property]
-         xfail:"missing")
+         keys:[property])
       'property print.width'(proc {$}
             if {Property.condGet 'print.width' Missing} == Missing then {Fail 'property print.width is missing'} end  %% system/property.sgml:719
          end
@@ -285,13 +278,11 @@ define
       'property print.scientificFloats'(proc {$}
             if {Property.condGet 'print.scientificFloats' Missing} == Missing then {Fail 'property print.scientificFloats is missing'} end  %% system/property.sgml:733
          end
-         keys:[property]
-         xfail:"missing")
+         keys:[property])
       'property print.floatPrecision'(proc {$}
             if {Property.condGet 'print.floatPrecision' Missing} == Missing then {Fail 'property print.floatPrecision is missing'} end  %% system/property.sgml:744
          end
-         keys:[property]
-         xfail:"missing")
+         keys:[property])
       'property priorities.high'(proc {$}
             if {Property.condGet 'priorities.high' Missing} == Missing then {Fail 'property priorities.high is missing'} end  %% system/property.sgml:762
          end

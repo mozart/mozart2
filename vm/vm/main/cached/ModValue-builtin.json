@@ -351,6 +351,38 @@
       ]
     },
     {
+      "fullCppName": "mozart::builtins::ModValue::IsProperList",
+      "fullCppGetter": "mozart::builtins::biref::ModValue::IsProperList::get",
+      "name": "isProperList",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "list",
+          "kind": "In"
+        },
+        {
+          "name": "result",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::builtins::ModValue::ListLength",
+      "fullCppGetter": "mozart::builtins::biref::ModValue::ListLength::get",
+      "name": "listLength",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "list",
+          "kind": "In"
+        },
+        {
+          "name": "result",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::builtins::ModValue::Status",
       "fullCppGetter": "mozart::builtins::biref::ModValue::Status::get",
       "name": "status",

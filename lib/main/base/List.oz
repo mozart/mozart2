@@ -27,9 +27,8 @@ fun {MakeList N}
    if N>0 then _|{MakeList N-1} else nil end
 end
 
-fun {IsList Xs}
-   case Xs of _|Xr then {IsList Xr} [] nil then true else false end
-end
+%% A cyclic list is not a list: the builtin detects cycles
+IsList = Boot_Value.isProperList
 
 fun {Append Xs Ys}
    case Xs of nil then Ys
@@ -43,15 +42,8 @@ fun {Member X Ys}
    end
 end
 
-local
-   fun {DoLength Xs N}
-      case Xs of nil  then N
-      [] _|Xr then {DoLength Xr N+1}
-      end
-   end
-in
-   fun {Length Xs} {DoLength Xs 0} end
-end
+%% Raises a type error on an improper or cyclic list
+Length = Boot_Value.listLength
 
 local
    fun {DoNth Xs N}

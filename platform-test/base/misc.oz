@@ -274,30 +274,60 @@ define
                 end
                 keys:[fixedBug 'thread' exception])
 
-         %% Not run: IsString on a cyclic list (X=1|X) loops forever in the VM
-         %% (a busy loop inside the builtin: the runner cannot even time it
-         %% out), so it cannot be an xfail either.
-%%          stringIsFinite(
-%%                 proc {$}
-%%                    X=1|X
-%%                 in
-%%                    if {IsString X} then fail else skip end
-%%                 end
-%%                 keys:[fixedBug string])
+         stringIsFinite(
+                proc {$}
+                   X=1|X
+                in
+                   if {IsString X} then fail else skip end
+                end
+                keys:[fixedBug string])
 
+         adjoinList(
+                    proc {$}
+                       X=a#1|X
+                    in
+                       try {Record.adjoinList f X _}
+                       catch error(kernel(type ...) ...) then skip
+                       end
+                    end
+                    keys:[fixedBug adjoin record])
 
+         cyclicListLength(
+                    proc {$}
+                       X=1|X
+                    in
+                       try {Length X _} fail
+                       catch error(kernel(type ...) ...) then skip
+                       end
+                    end
+                    keys:[fixedBug list])
 
-         %% Not run: Record.adjoinList on a cyclic list crashes the VM (same
-         %% family as stringIsFinite above); it cannot be an xfail.
-%%          adjoinList(
-%%                     proc {$}
-%%                        X=a#1|X
-%%                     in
-%%                        try {Record.adjoinList f X _}
-%%                        catch error(kernel(type ...) ...) then skip
-%%                        end
-%%                     end
-%%                     keys:[fixedBug adjoin record])
+         cyclicListIsList(
+                    proc {$}
+                       X=1|2|3|X Y=a|b|Y
+                    in
+                       if {IsList X} orelse {IsList Y} orelse {IsString X}
+                       then fail else skip end
+                       %% finite lists still work
+                       if {IsList [1 2 3]} andthen {IsString "abc"}
+                          andthen {Length [a b c d]} == 4
+                          andthen {IsList nil} andthen {Length nil} == 0
+                          andthen {Not {IsList 1|2}}
+                          andthen {Not {IsString [a]}}
+                       then skip else fail end
+                    end
+                    keys:[fixedBug list string])
+
+         cyclicListVS(
+                    proc {$}
+                       X=&a|X
+                    in
+                       try {VirtualString.toAtom X _} fail
+                       catch error(...) then skip
+                       end
+                    end
+                    keys:[fixedBug virtualString])
+
 \ifdef COMPILER_SHOULD_RAISE_ERROR
          arityCheck(
                     proc {$}

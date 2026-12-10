@@ -280,6 +280,28 @@ public:
     }
   };
 
+  class IsProperList: public Builtin<IsProperList> {
+  public:
+    IsProperList(): Builtin("isProperList") {}
+
+    /** True for a finite nil-terminated list, false for anything else,
+     *  including a cyclic list. */
+    static void call(VM vm, In list, Out result) {
+      result = build(vm, ::mozart::internal::ozListForEachNoRaise(
+        vm, list, [](RichNode) {}));
+    }
+  };
+
+  class ListLength: public Builtin<ListLength> {
+  public:
+    ListLength(): Builtin("listLength") {}
+
+    /** Length of a finite list; a type error for an improper or cyclic list. */
+    static void call(VM vm, In list, Out result) {
+      result = build(vm, (nativeint) ozListLength(vm, list));
+    }
+  };
+
   class Status: public Builtin<Status> {
   public:
     Status(): Builtin("status") {}

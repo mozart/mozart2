@@ -117,6 +117,8 @@ in
    end
 
    fun {AdjoinList R Ts}
+      %% Raises a type error on an improper or cyclic list
+      _ = {Boot_Value.listLength Ts}
       {FoldL Ts
        fun {$ R T}
           {AdjoinAt R T.1 T.2}

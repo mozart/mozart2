@@ -26,14 +26,17 @@
 %% Module
 %%
 
-fun {IsString Is}
-   case Is
-   of I|Ir then
-      {IsChar I} andthen {IsString Ir}
-   [] nil then
-      true
-   else
-      false
+local
+   fun {AllChars Is}
+      case Is
+      of I|Ir then {IsChar I} andthen {AllChars Ir}
+      else true
+      end
+   end
+in
+   %% The list must be finite (Boot_Value.isProperList detects cycles)
+   fun {IsString Is}
+      {Boot_Value.isProperList Is} andthen {AllChars Is}
    end
 end
 

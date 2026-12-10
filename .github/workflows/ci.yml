@@ -73,6 +73,17 @@ jobs:
       - name: Configure
         run: cmake -S . -B build $CMAKE_COMMON
 
+      # Without a cache hit, sbt downloads from Maven Central, which fails
+      # now and then: build the bootcompiler first, retrying.
+      - name: Build the bootcompiler
+        run: |
+          for attempt in 1 2 3; do
+            cmake --build build --target bootcompiler && exit 0
+            echo "::warning::Building the bootcompiler failed (attempt $attempt)"
+            sleep 30
+          done
+          exit 1
+
       - name: Build
         run: cmake --build build
 

@@ -67,7 +67,7 @@ define
       %% _::0#1   % waits for FD (unsupported), see the fsAndFd test
       {New BaseObject noop}
      ]
-   %% In Mozart 1 these are resources too; Mozart2 pickles them.
+   %% Sited entities are resources, like in Mozart 1.
    SitedNogoods =
      [proc sited {$} skip end
       class $ prop sited end
@@ -188,13 +188,11 @@ define
                       in
                          {All SitedNogoods fun {$ X} {TrySave X Tmp}==[X] end}=true
                       end
-                      keys:[pickle]
-                      xfail:"Mozart2 pickles sited procedures, sited classes and builtins (Pickle.save) instead of raising pickle:resources")
+                      keys:[pickle])
             sitedPack(proc {$}
                          {All SitedNogoods fun {$ X} {TryPack X}==[X] end}=true
                       end
-                      keys:[pickle]
-                      xfail:"Mozart2 packs sited procedures, sited classes and builtins (Pickle.save) instead of raising pickle:resources")
+                      keys:[pickle])
             %% The original Nogoods and Goods also contain a finite domain
             %% variable (_::0#1) and a finite set value ({FS.value.make
             %% [1 4 6]}), commented out above.  What Mozart2 does today:

@@ -51,26 +51,28 @@ define
 
    % HeaderMagic = [0x56 0xb4 0x8c 0x48]
 
+   %% The procedures of this module are sited, like the builtins of Mozart 1
+   %% they replace: they cannot be pickled (they are resources).
    %%
    %% Save and its variants
    %%
 
-   fun {Save URL}
+   fun sited {Save URL}
       {BootPickle.save URL nil}
    end
 
-   proc {SaveCompressed Value FileName Level}
+   proc sited {SaveCompressed Value FileName Level}
       {Save Value FileName}
    end
 
-   proc {SaveWithHeader Value FileName Header Level}
+   proc sited {SaveWithHeader Value FileName Header Level}
       % TODO Actually write the header
       %{Sink write(Header)}
       %{Sink write(HeaderMagic)}
       {Save Value FileName}
    end
 
-   proc {SaveWithCells Value FileName Header Level}
+   proc sited {SaveWithCells Value FileName Header Level}
       {SaveWithHeader Value FileName Header Level}
    end
 
@@ -80,7 +82,7 @@ define
 
    Load = BootPickle.load
 
-   fun {LoadWithHeader URL}
+   fun sited {LoadWithHeader URL}
       % TODO Read the header
       Header = nil
       Value = {Load URL}
@@ -96,7 +98,7 @@ define
    %%%
    %%% Serialize an object into a ByteString. May throw an exception if the
    %%% object contains non-serializable components (e.g. cells, unbound variables)
-   fun {Pack Value}
+   fun sited {Pack Value}
       {BootPickle.pack Value nil}
    end
 
@@ -109,7 +111,7 @@ define
    %%% after calling PackWithReplacements.
    PackWithReplacements = BootPickle.pack
 
-   fun {PackWithCells Value}
+   fun sited {PackWithCells Value}
       {Pack Value}
    end
 

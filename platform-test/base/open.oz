@@ -59,25 +59,29 @@ define
          end
          keys:[open socket tcp])
 
-      %% A file whose name is not ASCII.  The file stays in the current
-      %% directory: the OS module cannot remove files.
+      %% A file whose name is not ASCII, in the current directory.
       fileWithNonASCIIName(
          proc {$}
             Name = "open-test-été-Привет-🚀.txt"
             Content = "Hello from a file whose name is not ASCII"
-            Out = {New Open.file init(name:Name flags:[write create truncate])}
-            In
          in
-            {Out write(vs:Content)}
-            {Out close}
-            In = {New Open.file init(name:Name flags:[read])}
-            {In read(list:$ size:all)} = Content
-            {In close}
-            %% On Windows, OS.fopen does not use Unicode file names yet, so
-            %% the name of the file is wrong (but it opens with the same
-            %% name, as above).
-            if {Property.get 'platform.os'} \= win32 then
-               {Member Name {OS.getDir '.'}} = true
+            try
+               Out = {New Open.file init(name:Name flags:[write create truncate])}
+               In
+            in
+               {Out write(vs:Content)}
+               {Out close}
+               In = {New Open.file init(name:Name flags:[read])}
+               {In read(list:$ size:all)} = Content
+               {In close}
+               %% On Windows, OS.fopen does not use Unicode file names yet, so
+               %% the name of the file is wrong (but it opens with the same
+               %% name, as above).
+               if {Property.get 'platform.os'} \= win32 then
+                  {Member Name {OS.getDir '.'}} = true
+               end
+            finally
+               try {OS.unlink Name} catch _ then skip end
             end
          end
          keys:[open file unicode])

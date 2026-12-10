@@ -183,6 +183,21 @@ define
                end
                keys:[pickle])
 
+           pickleExecutableHeader(
+               proc {$}
+                   Name = {OS.tmpnam}
+                   H = "#!/bin/sh\nexec ozengine \"$0\" \"$@\"\n"
+                   Header Value
+               in
+                   {SaveWithHeader foo(bar) Name H 0}
+                   %% The native loader skips the header
+                   foo(bar) = {Load Name}
+                   Header#Value = {LoadWithHeader Name}
+                   foo(bar) = Value
+                   H = {VirtualString.toString Header}
+               end
+               keys:[pickle])
+
            pickleWithEmptyHeader(
                proc {$}
                    Name = {OS.tmpnam}

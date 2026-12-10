@@ -153,8 +153,8 @@ define
 
    proc {SaveWithHeader Value FileName Header Level}
       if {VirtualString.length Header} == 0 then
-         %% No header: write a plain pickle, which the emulator itself can
-         %% load (the compiler saves its .ozf files this way).
+         %% No header: write a plain pickle (the compiler saves its .ozf
+         %% files this way).
          {Save Value FileName}
       else
          %% Pickle first, so that a value that cannot be pickled does not
@@ -177,12 +177,8 @@ define
    %% Load and its variants
    %%
 
-   %% Pickle.load also reads files saved with a header, ignoring the header.
-   fun {Load URL}
-      case {ReadHeader URL} of none then {BootPickle.load URL}
-      [] _#PickleBytes then {BootPickle.unpack {ByteString.make PickleBytes}}
-      end
-   end
+   %% The native loader skips the header of a file saved with a header.
+   Load = BootPickle.load
 
    fun {LoadWithHeader URL}
       case {ReadHeader URL} of none then nil#{BootPickle.load URL}

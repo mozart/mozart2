@@ -511,8 +511,10 @@ public:
       if ((intIPVersion != 4) && (intIPVersion != 6))
         raiseTypeError(vm, "4 or 6", ipVersion);
 
+      // Port 0 lets the operating system choose a free port: see
+      // tcpAcceptorPort to find out which.
       auto intPort = getArgument<nativeint>(vm, port, "valid port number");
-      if ((intPort <= 0) ||
+      if ((intPort < 0) ||
           (intPort > std::numeric_limits<unsigned short>::max()))
         raiseTypeError(vm, "valid port number", port);
 
@@ -528,6 +530,22 @@ public:
       } catch (const boost::system::system_error& error) {
         raiseOSError(vm, "tcpAcceptorCreate", error);
       }
+    }
+  };
+
+  class TCPAcceptorPort: public Builtin<TCPAcceptorPort> {
+  public:
+    TCPAcceptorPort(): Builtin("tcpAcceptorPort") {}
+
+    static void call(VM vm, In acceptor, Out result) {
+      auto tcpAcceptor = getTCPAcceptorArg(vm, acceptor);
+
+      boost::system::error_code error;
+      auto endpoint = tcpAcceptor->acceptor().local_endpoint(error);
+      if (error)
+        raiseOSError(vm, "tcpAcceptorPort", error);
+
+      result = build(vm, (nativeint) endpoint.port());
     }
   };
 

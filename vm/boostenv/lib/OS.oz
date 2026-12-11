@@ -66,6 +66,7 @@ export
 
    % Sockets
    tcpAcceptorCreate: TCPAcceptorCreate
+   tcpAcceptorPort: TCPAcceptorPort
    tcpAccept: TCPAccept
    tcpCancelAccept: TCPCancelAccept
    tcpAcceptorClose: TCPAcceptorClose
@@ -170,6 +171,7 @@ define
    end
 
    TCPAcceptorCreate = Boot_OS.tcpAcceptorCreate
+   TCPAcceptorPort = Boot_OS.tcpAcceptorPort
 
    fun {TCPAccept Acceptor}
       {WaitResult {Boot_OS.tcpAccept Acceptor}}
@@ -406,22 +408,18 @@ define
          mode := init
       end
 
+      % Binds at once, as POSIX does: the port is then known (getSockName),
+      % and taken.  Port 0 lets the operating system choose a free port.
       meth bind(Port)
          true = @mode == init
-         if Port \= 0 then
-            bindPort := Port
-         else
-            % Generate a random port - let's do something stupid for now
-            bindPort := {Rand} mod 100 + 1234
-         end
+         acceptor := {TCPAcceptorCreate 4 Port}
+         bindPort := {TCPAcceptorPort @acceptor}
          mode := bound
       end
 
       meth listen(BackLog)
          true = @mode == bound
          backLog := BackLog
-
-         acceptor := {TCPAcceptorCreate 4 @bindPort}
          mode := acceptor
       end
 
@@ -447,7 +445,7 @@ define
       meth close()
          CompatSocketClass, close()
 
-         if @mode == acceptor then
+         if @mode == bound orelse @mode == acceptor then
             {TCPAcceptorClose @acceptor}
          elseif @mode == connected then
             {@connector close}

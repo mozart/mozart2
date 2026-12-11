@@ -20,7 +20,10 @@ pipeline builds it only once:
    not rebuild the `.ozf` files.
 
 Each job uploads its packages as artifacts named after the files, e.g.
-`mozart2-2.0.2-aarch64-darwin.tar.gz`. On every run, the *Release files* job
+`mozart2-2.0.2-aarch64-darwin.tar.gz`. The Linux x86_64 job also uploads the
+bootcompiler it built, `mozart2-<version>-bootcompiler.jar`: it does not depend
+on the platform, and lets one build Mozart from source without sbt (copy it to
+`bootcompiler/bootcompiler.jar` in the build directory). On every run, the *Release files* job
 gathers them, checks that each platform produced its packages, and uploads a
 `SHA256SUMS` file. Pushing a `v*` tag then creates a draft GitHub release
 with these files, to be reviewed and published by hand.

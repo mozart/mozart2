@@ -673,8 +673,12 @@ private:
 
     using socket = typename BaseSocketConnection<T, P>::protocol::socket;
 
+    // Shutting down fails when the peer has already closed the connection,
+    // on macOS (ENOTCONN): this is not an error when closing.
+    boost::system::error_code ignored;
+    connection->socket().shutdown(socket::shutdown_both, ignored);
+
     try {
-      connection->socket().shutdown(socket::shutdown_both);
       connection->socket().close();
     } catch (const boost::system::system_error& error) {
       raiseOSError(vm, "close", error);

@@ -96,7 +96,8 @@ void BaseSocketConnection<T, P>::readHandler(
 
   pointer self = this->shared_from_this();
   env.postVMEvent(vm, [=] (BoostVM& boostVM) {
-    if (!error) {
+    // At the end of the stream, read 0 bytes, as Open expects.
+    if (!error || error == boost::asio::error::eof) {
       VM vm = boostVM.vm;
 
       UnstableNode head(vm, *tailNode);

@@ -28,6 +28,8 @@
 #include <mozart.hh>
 
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
 
 #include <boost/thread.hpp>
 
@@ -35,16 +37,9 @@
 #include <boost/uuid/random_generator.hpp>
 
 #include <boost/asio.hpp>
-#include <boost/asio/system_timer.hpp>
 #include <boost/random/mersenne_twister.hpp>
 
 namespace mozart { namespace boostenv {
-
-// Expiry time of the preemption timer while it is stopped.
-inline
-boost::asio::system_timer::time_point stoppedTimerTime() {
-  return boost::asio::system_timer::time_point::min();
-}
 
 // Keeps the io_context running while a VM is alive.
 typedef boost::asio::executor_work_guard<boost::asio::io_context::executor_type>
@@ -74,7 +69,6 @@ public:
   void run();
 private:
   void start(std::string* app, bool isURL);
-  void onPreemptionTimerExpire(const boost::system::error_code& error);
 
 // UUID generation
 public:
@@ -174,13 +168,8 @@ private:
 
 // Synchronization condition variable telling there is work to do in the VM
 private:
-  boost::condition_variable _conditionWorkToDoInVM;
-  boost::mutex _conditionWorkToDoInVMMutex;
-
-// Preemption and alarms
-private:
-  boost::asio::system_timer* preemptionTimer;
-  boost::asio::system_timer alarmTimer;
+  std::condition_variable _conditionWorkToDoInVM;
+  std::mutex _conditionWorkToDoInVMMutex;
 
 // IO-driven events that must work with the VM store
 private:

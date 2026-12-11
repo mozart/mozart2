@@ -31,6 +31,9 @@ namespace mozart {
 ////////////////////
 
 VirtualMachine::run_return_type VirtualMachine::run() {
+  // The time slice of the first thread starts now
+  _timeSliceSeen = _timeSliceCounter->load(std::memory_order_relaxed);
+
   while (!(testAndClearExitRunRequested() ||
       (_envUseDynamicPreemption && environment.testDynamicExitRun()))) {
 

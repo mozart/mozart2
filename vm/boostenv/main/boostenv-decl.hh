@@ -36,6 +36,9 @@
 
 #include <boost/asio.hpp>
 #include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 
 #include "boostvm-decl.hh"
 #include "boostenvbigint-decl.hh"
@@ -62,6 +65,9 @@ public:
 public:
   inline
   BoostEnvironment(const VMStarter& vmStarter);
+
+  inline
+  ~BoostEnvironment();
 
 // VM Management
 // All public functions may be called by any thread!
@@ -115,8 +121,50 @@ public:
   inline
   int runIO();
 
-// Time
+// Time slices
+//
+// A thread of its own ends a time slice every millisecond, while a VM runs
+// Oz code.  It only touches the counter of VirtualMachineEnvironment: each
+// VM reads it, so this thread never refers to a VM.
 
+public:
+  // Held by a VM thread during each VirtualMachine::run()
+  class VMRunScope {
+  public:
+    explicit VMRunScope(BoostEnvironment& env): _env(env) {
+      _env.enterVMRun();
+    }
+    ~VMRunScope() {
+      _env.leaveVMRun();
+    }
+    VMRunScope(const VMRunScope&) = delete;
+    VMRunScope& operator=(const VMRunScope&) = delete;
+  private:
+    BoostEnvironment& _env;
+  };
+
+  void onTimeSliceEnd(VM vm) {
+    vm->setReferenceTime(getReferenceTime());
+  }
+
+private:
+  inline
+  void enterVMRun();
+
+  inline
+  void leaveVMRun();
+
+  inline
+  void runTicker();
+
+  std::atomic<unsigned int> _runningVMs{0};
+  std::mutex _tickerMutex;
+  std::condition_variable _tickerCondition;
+  bool _tickerStopRequested = false;
+  std::thread _ticker;
+
+// Time
+public:
   // The reference time is in milliseconds since the Unix epoch, which is
   // also the epoch of std::chrono::system_clock.
 

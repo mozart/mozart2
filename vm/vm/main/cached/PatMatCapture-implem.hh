@@ -36,7 +36,7 @@ nativeint  TypedRichNode<PatMatCapture>::index() {
 }
 
 inline
-bool  TypedRichNode<PatMatCapture>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<PatMatCapture>::equals(VM vm, RichNode right) {
   return _self.access<PatMatCapture>().equals(vm, right);
 }
 
@@ -46,6 +46,6 @@ void  TypedRichNode<PatMatCapture>::printReprToStream(VM vm, std::ostream & out,
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<PatMatCapture>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<PatMatCapture>::serialize(VM vm, SE se) {
   return _self.access<PatMatCapture>().serialize(vm, se);
 }

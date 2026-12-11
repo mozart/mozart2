@@ -34,11 +34,11 @@ size_t TypedRichNode<Tuple>::getArraySize() {
   return _self.access<Tuple>().getArraySize();
 }
 
-StaticArray<class mozart::StableNode> TypedRichNode<Tuple>::getElementsArray() {
+StaticArray<StableNode> TypedRichNode<Tuple>::getElementsArray() {
   return _self.access<Tuple>().getElementsArray();
 }
 
-class mozart::StableNode& TypedRichNode<Tuple>::getElements(size_t i) {
+StableNode& TypedRichNode<Tuple>::getElements(size_t i) {
   return _self.access<Tuple>().getElements(i);
 }
 
@@ -53,7 +53,7 @@ size_t  TypedRichNode<Tuple>::getWidth() {
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Tuple>::getElement(size_t index) {
+StableNode *  TypedRichNode<Tuple>::getElement(size_t index) {
   return _self.access<Tuple>().getElement(index);
 }
 
@@ -68,32 +68,32 @@ size_t  TypedRichNode<Tuple>::width(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Tuple>::arityList(VM vm) {
+UnstableNode  TypedRichNode<Tuple>::arityList(VM vm) {
   return _self.access<Tuple>().arityList(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Tuple>::waitOr(VM vm) {
+UnstableNode  TypedRichNode<Tuple>::waitOr(VM vm) {
   return _self.access<Tuple>().waitOr(vm);
 }
 
 inline
-bool  TypedRichNode<Tuple>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Tuple>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<Tuple>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<Tuple>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Tuple>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<Tuple>().lookupFeature(vm, feature, value);
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Tuple>::getLabel() {
+StableNode *  TypedRichNode<Tuple>::getLabel() {
   return _self.access<Tuple>().getLabel();
 }
 
 inline
-bool  TypedRichNode<Tuple>::equals(VM vm, class mozart::RichNode right, class mozart::WalkStack & stack) {
+bool  TypedRichNode<Tuple>::equals(VM vm, RichNode right, WalkStack & stack) {
   return _self.access<Tuple>().equals(vm, right, stack);
 }
 
@@ -103,27 +103,27 @@ bool  TypedRichNode<Tuple>::isTuple(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Tuple>::label(VM vm) {
+UnstableNode  TypedRichNode<Tuple>::label(VM vm) {
   return _self.access<Tuple>().label(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Tuple>::clone(VM vm) {
+UnstableNode  TypedRichNode<Tuple>::clone(VM vm) {
   return _self.access<Tuple>().clone(vm);
 }
 
 inline
-bool  TypedRichNode<Tuple>::testRecord(VM vm, class mozart::RichNode arity) {
+bool  TypedRichNode<Tuple>::testRecord(VM vm, RichNode arity) {
   return _self.access<Tuple>().testRecord(vm, arity);
 }
 
 inline
-bool  TypedRichNode<Tuple>::testTuple(VM vm, class mozart::RichNode label, size_t width) {
+bool  TypedRichNode<Tuple>::testTuple(VM vm, RichNode label, size_t width) {
   return _self.access<Tuple>().testTuple(vm, label, width);
 }
 
 inline
-bool  TypedRichNode<Tuple>::testLabel(VM vm, class mozart::RichNode label) {
+bool  TypedRichNode<Tuple>::testLabel(VM vm, RichNode label) {
   return _self.access<Tuple>().testLabel(vm, label);
 }
 
@@ -138,6 +138,6 @@ bool  TypedRichNode<Tuple>::hasSharpRepr(VM vm, int depth) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Tuple>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<Tuple>::serialize(VM vm, SE se) {
   return _self.access<Tuple>().serialize(vm, se);
 }

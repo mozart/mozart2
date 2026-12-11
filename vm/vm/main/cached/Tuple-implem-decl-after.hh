@@ -48,10 +48,10 @@ public:
   size_t getArraySize();
 
   inline
-  StaticArray<class mozart::StableNode> getElementsArray();
+  StaticArray<StableNode> getElementsArray();
 
   inline
-  class mozart::StableNode& getElements(size_t i);
+  StableNode& getElements(size_t i);
 
   inline
   size_t getArraySizeImpl();
@@ -60,7 +60,7 @@ public:
   size_t getWidth();
 
   inline
-  class mozart::StableNode * getElement(size_t index);
+  StableNode * getElement(size_t index);
 
   inline
   bool isRecord(VM vm);
@@ -69,40 +69,40 @@ public:
   size_t width(VM vm);
 
   inline
-  class mozart::UnstableNode arityList(VM vm);
+  UnstableNode arityList(VM vm);
 
   inline
-  class mozart::UnstableNode waitOr(VM vm);
+  UnstableNode waitOr(VM vm);
 
   inline
-  bool lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value);
 
   inline
-  bool lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value);
 
   inline
-  class mozart::StableNode * getLabel();
+  StableNode * getLabel();
 
   inline
-  bool equals(VM vm, class mozart::RichNode right, class mozart::WalkStack & stack);
+  bool equals(VM vm, RichNode right, WalkStack & stack);
 
   inline
   bool isTuple(VM vm);
 
   inline
-  class mozart::UnstableNode label(VM vm);
+  UnstableNode label(VM vm);
 
   inline
-  class mozart::UnstableNode clone(VM vm);
+  UnstableNode clone(VM vm);
 
   inline
-  bool testRecord(VM vm, class mozart::RichNode arity);
+  bool testRecord(VM vm, RichNode arity);
 
   inline
-  bool testTuple(VM vm, class mozart::RichNode label, size_t width);
+  bool testTuple(VM vm, RichNode label, size_t width);
 
   inline
-  bool testLabel(VM vm, class mozart::RichNode label);
+  bool testLabel(VM vm, RichNode label);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);
@@ -111,5 +111,5 @@ public:
   bool hasSharpRepr(VM vm, int depth);
 
   inline
-  class mozart::UnstableNode serialize(VM vm, SE se);
+  UnstableNode serialize(VM vm, SE se);
 };

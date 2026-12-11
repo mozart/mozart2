@@ -42,19 +42,19 @@ public:
   explicit TypedRichNode(RichNode self) : BaseTypedRichNode(self) {}
 
   inline
-  class mozart::Space * home();
+  Space * home();
 
   inline
   bool isCell(VM vm);
 
   inline
-  class mozart::UnstableNode exchange(VM vm, class mozart::RichNode newValue);
+  UnstableNode exchange(VM vm, RichNode newValue);
 
   inline
-  class mozart::UnstableNode access(VM vm);
+  UnstableNode access(VM vm);
 
   inline
-  void assign(VM vm, class mozart::RichNode newValue);
+  void assign(VM vm, RichNode newValue);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

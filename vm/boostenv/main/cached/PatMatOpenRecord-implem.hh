@@ -34,11 +34,11 @@ size_t TypedRichNode<PatMatOpenRecord>::getArraySize() {
   return _self.access<PatMatOpenRecord>().getArraySize();
 }
 
-StaticArray<class mozart::StableNode> TypedRichNode<PatMatOpenRecord>::getElementsArray() {
+StaticArray<StableNode> TypedRichNode<PatMatOpenRecord>::getElementsArray() {
   return _self.access<PatMatOpenRecord>().getElementsArray();
 }
 
-class mozart::StableNode& TypedRichNode<PatMatOpenRecord>::getElements(size_t i) {
+StableNode& TypedRichNode<PatMatOpenRecord>::getElements(size_t i) {
   return _self.access<PatMatOpenRecord>().getElements(i);
 }
 
@@ -48,12 +48,12 @@ size_t  TypedRichNode<PatMatOpenRecord>::getArraySizeImpl() {
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<PatMatOpenRecord>::getElement(size_t index) {
+StableNode *  TypedRichNode<PatMatOpenRecord>::getElement(size_t index) {
   return _self.access<PatMatOpenRecord>().getElement(index);
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<PatMatOpenRecord>::getArity() {
+StableNode *  TypedRichNode<PatMatOpenRecord>::getArity() {
   return _self.access<PatMatOpenRecord>().getArity();
 }
 
@@ -63,6 +63,6 @@ void  TypedRichNode<PatMatOpenRecord>::printReprToStream(VM vm, std::ostream & o
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<PatMatOpenRecord>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<PatMatOpenRecord>::serialize(VM vm, SE se) {
   return _self.access<PatMatOpenRecord>().serialize(vm, se);
 }

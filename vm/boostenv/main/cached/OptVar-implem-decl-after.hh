@@ -38,10 +38,10 @@ public:
   explicit TypedRichNode(RichNode self) : BaseTypedRichNode(self) {}
 
   inline
-  class mozart::Space * home();
+  Space * home();
 
   inline
-  void addToSuspendList(VM vm, class mozart::RichNode variable);
+  void addToSuspendList(VM vm, RichNode variable);
 
   inline
   bool isNeeded(VM vm);
@@ -50,10 +50,10 @@ public:
   void markNeeded(VM vm);
 
   inline
-  void bind(VM vm, class mozart::UnstableNode && src);
+  void bind(VM vm, UnstableNode && src);
 
   inline
-  void bind(VM vm, class mozart::RichNode src);
+  void bind(VM vm, RichNode src);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

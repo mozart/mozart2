@@ -22,7 +22,7 @@ public:
     }
   }
 
-  void send(VM vm, class mozart::RichNode value) {
+  void send(VM vm, RichNode value) {
     if (_self.is<Port>()) {
       return _self.as<Port>().send(vm, value);
     } else if (_self.is<VMPort>()) {
@@ -39,7 +39,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode sendReceive(VM vm, class mozart::RichNode value) {
+  UnstableNode sendReceive(VM vm, RichNode value) {
     if (_self.is<Port>()) {
       return _self.as<Port>().sendReceive(vm, value);
     } else if (_self.is<VMPort>()) {
@@ -49,7 +49,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::PortLike::sendReceive", "sendReceive", value, ::mozart::ozcalls::out(_result)))
           return _result;
       }

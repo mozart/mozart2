@@ -36,7 +36,7 @@ public:
     }
   }
 
-  bool dictMember(VM vm, class mozart::RichNode feature) {
+  bool dictMember(VM vm, RichNode feature) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictMember(vm, feature);
     } else if (_self.isTransient()) {
@@ -52,7 +52,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode dictGet(VM vm, class mozart::RichNode feature) {
+  UnstableNode dictGet(VM vm, RichNode feature) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictGet(vm, feature);
     } else if (_self.isTransient()) {
@@ -60,7 +60,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::DictionaryLike::dictGet", "dictGet", feature, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -68,7 +68,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode dictCondGet(VM vm, class mozart::RichNode feature, class mozart::RichNode defaultValue) {
+  UnstableNode dictCondGet(VM vm, RichNode feature, RichNode defaultValue) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictCondGet(vm, feature, defaultValue);
     } else if (_self.isTransient()) {
@@ -76,7 +76,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::DictionaryLike::dictCondGet", "dictCondGet", feature, defaultValue, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -84,7 +84,7 @@ public:
     }
   }
 
-  void dictPut(VM vm, class mozart::RichNode feature, class mozart::RichNode newValue) {
+  void dictPut(VM vm, RichNode feature, RichNode newValue) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictPut(vm, feature, newValue);
     } else if (_self.isTransient()) {
@@ -99,7 +99,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode dictExchange(VM vm, class mozart::RichNode feature, class mozart::RichNode newValue) {
+  UnstableNode dictExchange(VM vm, RichNode feature, RichNode newValue) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictExchange(vm, feature, newValue);
     } else if (_self.isTransient()) {
@@ -107,7 +107,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::DictionaryLike::dictExchange", "dictExchange", feature, newValue, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -115,7 +115,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode dictCondExchange(VM vm, class mozart::RichNode feature, class mozart::RichNode defaultValue, class mozart::RichNode newValue) {
+  UnstableNode dictCondExchange(VM vm, RichNode feature, RichNode defaultValue, RichNode newValue) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictCondExchange(vm, feature, defaultValue, newValue);
     } else if (_self.isTransient()) {
@@ -123,7 +123,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::DictionaryLike::dictCondExchange", "dictCondExchange", feature, defaultValue, newValue, ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -131,7 +131,7 @@ public:
     }
   }
 
-  void dictRemove(VM vm, class mozart::RichNode feature) {
+  void dictRemove(VM vm, RichNode feature) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictRemove(vm, feature);
     } else if (_self.isTransient()) {
@@ -161,7 +161,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode dictKeys(VM vm) {
+  UnstableNode dictKeys(VM vm) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictKeys(vm);
     } else if (_self.isTransient()) {
@@ -169,7 +169,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::DictionaryLike::dictKeys", "dictKeys", ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -177,7 +177,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode dictEntries(VM vm) {
+  UnstableNode dictEntries(VM vm) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictEntries(vm);
     } else if (_self.isTransient()) {
@@ -185,7 +185,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::DictionaryLike::dictEntries", "dictEntries", ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -193,7 +193,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode dictItems(VM vm) {
+  UnstableNode dictItems(VM vm) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictItems(vm);
     } else if (_self.isTransient()) {
@@ -201,7 +201,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::DictionaryLike::dictItems", "dictItems", ::mozart::ozcalls::out(_result)))
           return _result;
       }
@@ -209,7 +209,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode dictClone(VM vm) {
+  UnstableNode dictClone(VM vm) {
     if (_self.is<Dictionary>()) {
       return _self.as<Dictionary>().dictClone(vm);
     } else if (_self.isTransient()) {
@@ -217,7 +217,7 @@ public:
       throw std::exception(); // not reachable
     } else {
       if (_self.is< ::mozart::ReflectiveEntity>()) {
-        class mozart::UnstableNode _result;
+        UnstableNode _result;
         if (_self.as< ::mozart::ReflectiveEntity>().reflectiveCall(vm, "$intf$::DictionaryLike::dictClone", "dictClone", ::mozart::ozcalls::out(_result)))
           return _result;
       }

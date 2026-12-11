@@ -4,7 +4,7 @@ public:
   DataflowVariable(UnstableNode& self) : _self(self) {}
   DataflowVariable(StableNode& self) : _self(self) {}
 
-  void addToSuspendList(VM vm, class mozart::RichNode variable) {
+  void addToSuspendList(VM vm, RichNode variable) {
     if (_self.is<OptVar>()) {
       return _self.as<OptVar>().addToSuspendList(vm, variable);
     } else if (_self.is<Variable>()) {
@@ -58,7 +58,7 @@ public:
     }
   }
 
-  void bind(VM vm, class mozart::RichNode src) {
+  void bind(VM vm, RichNode src) {
     if (_self.is<OptVar>()) {
       return _self.as<OptVar>().bind(vm, src);
     } else if (_self.is<Variable>()) {

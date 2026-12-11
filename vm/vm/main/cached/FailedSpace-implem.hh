@@ -25,27 +25,27 @@ bool  TypedRichNode<FailedSpace>::isSpace(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<FailedSpace>::askSpace(VM vm) {
+UnstableNode  TypedRichNode<FailedSpace>::askSpace(VM vm) {
   return _self.access<FailedSpace>().askSpace(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<FailedSpace>::askVerboseSpace(VM vm) {
+UnstableNode  TypedRichNode<FailedSpace>::askVerboseSpace(VM vm) {
   return _self.access<FailedSpace>().askVerboseSpace(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<FailedSpace>::mergeSpace(VM vm) {
+UnstableNode  TypedRichNode<FailedSpace>::mergeSpace(VM vm) {
   return _self.access<FailedSpace>().mergeSpace(vm);
 }
 
 inline
-void  TypedRichNode<FailedSpace>::commitSpace(VM vm, class mozart::RichNode value) {
+void  TypedRichNode<FailedSpace>::commitSpace(VM vm, RichNode value) {
   _self.access<FailedSpace>().commitSpace(vm, value);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<FailedSpace>::cloneSpace(VM vm) {
+UnstableNode  TypedRichNode<FailedSpace>::cloneSpace(VM vm) {
   return _self.access<FailedSpace>().cloneSpace(vm);
 }
 

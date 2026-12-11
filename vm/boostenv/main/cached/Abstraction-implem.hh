@@ -47,16 +47,16 @@ size_t TypedRichNode<Abstraction>::getArraySize() {
   return _self.access<Abstraction>().getArraySize();
 }
 
-StaticArray<class mozart::StableNode> TypedRichNode<Abstraction>::getElementsArray() {
+StaticArray<StableNode> TypedRichNode<Abstraction>::getElementsArray() {
   return _self.access<Abstraction>().getElementsArray();
 }
 
-class mozart::StableNode& TypedRichNode<Abstraction>::getElements(size_t i) {
+StableNode& TypedRichNode<Abstraction>::getElements(size_t i) {
   return _self.access<Abstraction>().getElements(i);
 }
 
 inline
-class mozart::Space *  TypedRichNode<Abstraction>::home() {
+Space *  TypedRichNode<Abstraction>::home() {
   return _self.access<Abstraction>().home();
 }
 
@@ -86,12 +86,12 @@ size_t  TypedRichNode<Abstraction>::procedureArity(VM vm) {
 }
 
 inline
-void  TypedRichNode<Abstraction>::getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Gs, StaticArray<class mozart::StableNode> & Ks) {
+void  TypedRichNode<Abstraction>::getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Gs, StaticArray<StableNode> & Ks) {
   _self.access<Abstraction>().getCallInfo(vm, arity, start, Xcount, Gs, Ks);
 }
 
 inline
-void  TypedRichNode<Abstraction>::getDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData) {
+void  TypedRichNode<Abstraction>::getDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData) {
   _self.access<Abstraction>().getDebugInfo(vm, printName, debugData);
 }
 
@@ -101,16 +101,16 @@ void  TypedRichNode<Abstraction>::printReprToStream(VM vm, std::ostream & out, i
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Abstraction>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<Abstraction>::serialize(VM vm, SE se) {
   return _self.access<Abstraction>().serialize(vm, se);
 }
 
 inline
-class mozart::GlobalNode *  TypedRichNode<Abstraction>::globalize(VM vm) {
+GlobalNode *  TypedRichNode<Abstraction>::globalize(VM vm) {
   return _self.access<Abstraction>().globalize(_self, vm);
 }
 
 inline
-void  TypedRichNode<Abstraction>::setUUID(VM vm, const struct mozart::UUID & uuid) {
+void  TypedRichNode<Abstraction>::setUUID(VM vm, const UUID & uuid) {
   _self.access<Abstraction>().setUUID(_self, vm, uuid);
 }

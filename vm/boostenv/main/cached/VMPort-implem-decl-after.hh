@@ -45,16 +45,16 @@ public:
   VMIdentifier value();
 
   inline
-  bool equals(VM vm, class mozart::RichNode right);
+  bool equals(VM vm, RichNode right);
 
   inline
   bool isPort(VM vm);
 
   inline
-  void send(VM vm, class mozart::RichNode value);
+  void send(VM vm, RichNode value);
 
   inline
-  class mozart::UnstableNode sendReceive(VM vm, class mozart::RichNode value);
+  UnstableNode sendReceive(VM vm, RichNode value);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

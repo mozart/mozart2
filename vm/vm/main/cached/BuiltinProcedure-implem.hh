@@ -41,7 +41,7 @@ size_t  TypedRichNode<BuiltinProcedure>::getArity() {
 }
 
 inline
-bool  TypedRichNode<BuiltinProcedure>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<BuiltinProcedure>::equals(VM vm, RichNode right) {
   return _self.access<BuiltinProcedure>().equals(vm, right);
 }
 
@@ -56,7 +56,7 @@ bool  TypedRichNode<BuiltinProcedure>::isBuiltin(VM vm) {
 }
 
 inline
-void  TypedRichNode<BuiltinProcedure>::callBuiltin(VM vm, size_t argc, class mozart::UnstableNode ** args) {
+void  TypedRichNode<BuiltinProcedure>::callBuiltin(VM vm, size_t argc, UnstableNode ** args) {
   _self.access<BuiltinProcedure>().callBuiltin(vm, argc, args);
 }
 
@@ -87,17 +87,17 @@ size_t  TypedRichNode<BuiltinProcedure>::procedureArity(VM vm) {
 }
 
 inline
-void  TypedRichNode<BuiltinProcedure>::getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Gs, StaticArray<class mozart::StableNode> & Ks) {
+void  TypedRichNode<BuiltinProcedure>::getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Gs, StaticArray<StableNode> & Ks) {
   _self.access<BuiltinProcedure>().getCallInfo(_self, vm, arity, start, Xcount, Gs, Ks);
 }
 
 inline
-void  TypedRichNode<BuiltinProcedure>::getDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData) {
+void  TypedRichNode<BuiltinProcedure>::getDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData) {
   _self.access<BuiltinProcedure>().getDebugInfo(_self, vm, printName, debugData);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BuiltinProcedure>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<BuiltinProcedure>::serialize(VM vm, SE se) {
   return _self.access<BuiltinProcedure>().serialize(vm, se);
 }
 

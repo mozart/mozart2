@@ -36,17 +36,17 @@ std::shared_ptr<BigIntImplem>  TypedRichNode<BigInt>::value() {
 }
 
 inline
-bool  TypedRichNode<BigInt>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<BigInt>::equals(VM vm, RichNode right) {
   return _self.access<BigInt>().equals(vm, right);
 }
 
 inline
-int  TypedRichNode<BigInt>::compareFeatures(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<BigInt>::compareFeatures(VM vm, RichNode right) {
   return _self.access<BigInt>().compareFeatures(vm, right);
 }
 
 inline
-int  TypedRichNode<BigInt>::compare(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<BigInt>::compare(VM vm, RichNode right) {
   return _self.access<BigInt>().compare(vm, right);
 }
 
@@ -66,42 +66,42 @@ bool  TypedRichNode<BigInt>::isFloat(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BigInt>::opposite(VM vm) {
+UnstableNode  TypedRichNode<BigInt>::opposite(VM vm) {
   return _self.access<BigInt>().opposite(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BigInt>::add(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<BigInt>::add(VM vm, RichNode right) {
   return _self.access<BigInt>().add(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BigInt>::add(VM vm, nativeint b) {
+UnstableNode  TypedRichNode<BigInt>::add(VM vm, nativeint b) {
   return _self.access<BigInt>().add(vm, b);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BigInt>::subtract(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<BigInt>::subtract(VM vm, RichNode right) {
   return _self.access<BigInt>().subtract(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BigInt>::multiply(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<BigInt>::multiply(VM vm, RichNode right) {
   return _self.access<BigInt>().multiply(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BigInt>::div(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<BigInt>::div(VM vm, RichNode right) {
   return _self.access<BigInt>().div(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BigInt>::mod(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<BigInt>::mod(VM vm, RichNode right) {
   return _self.access<BigInt>().mod(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<BigInt>::abs(VM vm) {
+UnstableNode  TypedRichNode<BigInt>::abs(VM vm) {
   return _self.access<BigInt>().abs(_self, vm);
 }
 

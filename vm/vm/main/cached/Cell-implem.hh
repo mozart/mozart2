@@ -34,7 +34,7 @@ void TypeInfoOf<Cell>::sClone(SC sc, RichNode from, UnstableNode& to) const {
 }
 
 inline
-class mozart::Space *  TypedRichNode<Cell>::home() {
+Space *  TypedRichNode<Cell>::home() {
   return _self.access<Cell>().home();
 }
 
@@ -44,17 +44,17 @@ bool  TypedRichNode<Cell>::isCell(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Cell>::exchange(VM vm, class mozart::RichNode newValue) {
+UnstableNode  TypedRichNode<Cell>::exchange(VM vm, RichNode newValue) {
   return _self.access<Cell>().exchange(vm, newValue);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Cell>::access(VM vm) {
+UnstableNode  TypedRichNode<Cell>::access(VM vm) {
   return _self.access<Cell>().access(vm);
 }
 
 inline
-void  TypedRichNode<Cell>::assign(VM vm, class mozart::RichNode newValue) {
+void  TypedRichNode<Cell>::assign(VM vm, RichNode newValue) {
   _self.access<Cell>().assign(vm, newValue);
 }
 

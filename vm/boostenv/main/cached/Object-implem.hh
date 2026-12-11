@@ -37,16 +37,16 @@ size_t TypedRichNode<Object>::getArraySize() {
   return _self.access<Object>().getArraySize();
 }
 
-StaticArray<class mozart::UnstableNode> TypedRichNode<Object>::getElementsArray() {
+StaticArray<UnstableNode> TypedRichNode<Object>::getElementsArray() {
   return _self.access<Object>().getElementsArray();
 }
 
-class mozart::UnstableNode& TypedRichNode<Object>::getElements(size_t i) {
+UnstableNode& TypedRichNode<Object>::getElements(size_t i) {
   return _self.access<Object>().getElements(i);
 }
 
 inline
-class mozart::Space *  TypedRichNode<Object>::home() {
+Space *  TypedRichNode<Object>::home() {
   return _self.access<Object>().home();
 }
 
@@ -56,17 +56,17 @@ size_t  TypedRichNode<Object>::getArraySizeImpl() {
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Object>::getFeaturesRecord() {
+StableNode *  TypedRichNode<Object>::getFeaturesRecord() {
   return _self.access<Object>().getFeaturesRecord();
 }
 
 inline
-bool  TypedRichNode<Object>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Object>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<Object>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<Object>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Object>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<Object>().lookupFeature(vm, feature, value);
 }
 
@@ -81,22 +81,22 @@ bool  TypedRichNode<Object>::isObject(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Object>::getClass(VM vm) {
+UnstableNode  TypedRichNode<Object>::getClass(VM vm) {
   return _self.access<Object>().getClass(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Object>::attrGet(VM vm, class mozart::RichNode attribute) {
+UnstableNode  TypedRichNode<Object>::attrGet(VM vm, RichNode attribute) {
   return _self.access<Object>().attrGet(_self, vm, attribute);
 }
 
 inline
-void  TypedRichNode<Object>::attrPut(VM vm, class mozart::RichNode attribute, class mozart::RichNode value) {
+void  TypedRichNode<Object>::attrPut(VM vm, RichNode attribute, RichNode value) {
   _self.access<Object>().attrPut(_self, vm, attribute, value);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Object>::attrExchange(VM vm, class mozart::RichNode attribute, class mozart::RichNode newValue) {
+UnstableNode  TypedRichNode<Object>::attrExchange(VM vm, RichNode attribute, RichNode newValue) {
   return _self.access<Object>().attrExchange(_self, vm, attribute, newValue);
 }
 
@@ -116,12 +116,12 @@ size_t  TypedRichNode<Object>::procedureArity(VM vm) {
 }
 
 inline
-void  TypedRichNode<Object>::getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Gs, StaticArray<class mozart::StableNode> & Ks) {
+void  TypedRichNode<Object>::getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Gs, StaticArray<StableNode> & Ks) {
   _self.access<Object>().getCallInfo(_self, vm, arity, start, Xcount, Gs, Ks);
 }
 
 inline
-void  TypedRichNode<Object>::getDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData) {
+void  TypedRichNode<Object>::getDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData) {
   _self.access<Object>().getDebugInfo(vm, printName, debugData);
 }
 

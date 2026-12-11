@@ -51,10 +51,10 @@ public:
   size_t getArraySize();
 
   inline
-  StaticArray<class mozart::StableNode> getElementsArray();
+  StaticArray<StableNode> getElementsArray();
 
   inline
-  class mozart::StableNode& getElements(size_t i);
+  StableNode& getElements(size_t i);
 
   inline
   size_t getArraySizeImpl();
@@ -63,20 +63,20 @@ public:
   bool isCodeAreaProvider(VM vm);
 
   inline
-  void getCodeAreaInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Ks);
+  void getCodeAreaInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Ks);
 
   inline
-  void getCodeAreaDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData);
+  void getCodeAreaDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);
 
   inline
-  class mozart::UnstableNode serialize(VM vm, SE se);
+  UnstableNode serialize(VM vm, SE se);
 
   inline
-  class mozart::GlobalNode * globalize(VM vm);
+  GlobalNode * globalize(VM vm);
 
   inline
-  void setUUID(VM vm, const struct mozart::UUID & uuid);
+  void setUUID(VM vm, const UUID & uuid);
 };

@@ -26,12 +26,12 @@ void TypeInfoOf<ReadOnlyVariable>::sClone(SC sc, RichNode from, UnstableNode& to
 }
 
 inline
-class mozart::Space *  TypedRichNode<ReadOnlyVariable>::home() {
+Space *  TypedRichNode<ReadOnlyVariable>::home() {
   return _self.access<ReadOnlyVariable>().home();
 }
 
 inline
-void  TypedRichNode<ReadOnlyVariable>::addToSuspendList(VM vm, class mozart::RichNode variable) {
+void  TypedRichNode<ReadOnlyVariable>::addToSuspendList(VM vm, RichNode variable) {
   _self.access<ReadOnlyVariable>().addToSuspendList(vm, variable);
 }
 
@@ -46,12 +46,12 @@ void  TypedRichNode<ReadOnlyVariable>::markNeeded(VM vm) {
 }
 
 inline
-void  TypedRichNode<ReadOnlyVariable>::bind(VM vm, class mozart::RichNode src) {
+void  TypedRichNode<ReadOnlyVariable>::bind(VM vm, RichNode src) {
   _self.access<ReadOnlyVariable>().bind(_self, vm, src);
 }
 
 inline
-void  TypedRichNode<ReadOnlyVariable>::bindReadOnly(VM vm, class mozart::RichNode src) {
+void  TypedRichNode<ReadOnlyVariable>::bindReadOnly(VM vm, RichNode src) {
   _self.access<ReadOnlyVariable>().bindReadOnly(_self, vm, src);
 }
 

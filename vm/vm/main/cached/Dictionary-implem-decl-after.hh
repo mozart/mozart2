@@ -42,19 +42,19 @@ public:
   explicit TypedRichNode(RichNode self) : BaseTypedRichNode(self) {}
 
   inline
-  class mozart::Space * home();
+  Space * home();
 
   inline
-  bool lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value);
 
   inline
-  bool lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value);
 
   inline
-  void dotAssign(VM vm, class mozart::RichNode feature, class mozart::RichNode newValue);
+  void dotAssign(VM vm, RichNode feature, RichNode newValue);
 
   inline
-  class mozart::UnstableNode dotExchange(VM vm, class mozart::RichNode feature, class mozart::RichNode newValue);
+  UnstableNode dotExchange(VM vm, RichNode feature, RichNode newValue);
 
   inline
   bool isDictionary(VM vm);
@@ -63,44 +63,44 @@ public:
   bool dictIsEmpty(VM vm);
 
   inline
-  bool dictMember(VM vm, class mozart::RichNode feature);
+  bool dictMember(VM vm, RichNode feature);
 
   inline
-  class mozart::UnstableNode dictGet(VM vm, class mozart::RichNode feature);
+  UnstableNode dictGet(VM vm, RichNode feature);
 
   inline
-  class mozart::UnstableNode dictCondGet(VM vm, class mozart::RichNode feature, class mozart::RichNode defaultValue);
+  UnstableNode dictCondGet(VM vm, RichNode feature, RichNode defaultValue);
 
   inline
-  void dictPut(VM vm, class mozart::RichNode feature, class mozart::RichNode newValue);
+  void dictPut(VM vm, RichNode feature, RichNode newValue);
 
   inline
-  class mozart::UnstableNode dictExchange(VM vm, class mozart::RichNode feature, class mozart::RichNode newValue);
+  UnstableNode dictExchange(VM vm, RichNode feature, RichNode newValue);
 
   inline
-  class mozart::UnstableNode dictCondExchange(VM vm, class mozart::RichNode feature, class mozart::RichNode defaultValue, class mozart::RichNode newValue);
+  UnstableNode dictCondExchange(VM vm, RichNode feature, RichNode defaultValue, RichNode newValue);
 
   inline
-  void dictRemove(VM vm, class mozart::RichNode feature);
+  void dictRemove(VM vm, RichNode feature);
 
   inline
   void dictRemoveAll(VM vm);
 
   inline
-  class mozart::UnstableNode dictKeys(VM vm);
+  UnstableNode dictKeys(VM vm);
 
   inline
-  class mozart::UnstableNode dictEntries(VM vm);
+  UnstableNode dictEntries(VM vm);
 
   inline
-  class mozart::UnstableNode dictItems(VM vm);
+  UnstableNode dictItems(VM vm);
 
   inline
-  class mozart::UnstableNode dictClone(VM vm);
+  UnstableNode dictClone(VM vm);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);
 
   inline
-  class mozart::NodeDictionary & getDict();
+  NodeDictionary & getDict();
 };

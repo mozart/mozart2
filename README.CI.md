@@ -1,7 +1,9 @@
 # Mozart2 Continuous Integration
 
 CI runs on GitHub Actions, see [.github/workflows/ci.yml](.github/workflows/ci.yml).
-It runs on every push, on pull requests, and on tags.
+It runs on pull requests, on pushes to `master`, and on `v*` tags. Other branches
+can be run by hand (*Run workflow* in the Actions tab, or `gh workflow run CI
+--ref <branch>`).
 
 Compiled Oz code (`.ozf` files) does not depend on the platform, so the
 pipeline builds it only once:

@@ -10,17 +10,21 @@ name: CI
 # Security:
 # - Pull requests run with the `pull_request` event, never
 #   `pull_request_target`: code from forks gets a read-only token and no
-#   secrets.  Runs for outside contributors must also be approved in the
-#   repository settings (Actions > General).
+#   secrets.  Runs for outside contributors must also be approved: set
+#   "Require approval for all external contributors" in the repository
+#   settings (Actions > General), not only for first-time contributors.
 # - The token is read-only, except in the release job, which only runs for
 #   tags, i.e. for people with write access.
 # - Actions are pinned to full commit SHAs, and downloads are checked
 #   against known hashes, so that a compromised tag or mirror cannot inject
 #   code.
 
+# Branches are tested through their pull request, master after each merge,
+# and tags for releases.  Other branches can be run by hand
+# (workflow_dispatch).
 on:
   push:
-    branches: ['**']
+    branches: [master]
     tags: ['v*']
   pull_request:
   workflow_dispatch:

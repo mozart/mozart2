@@ -145,6 +145,22 @@ jobs:
           path: ${{ steps.packages.outputs.jar }}
           archive: false
 
+      # GUI smoke test of the package: see .github/gui-test/gui-test.sh.
+      - name: GUI smoke test
+        env:
+          DEB: ${{ steps.packages.outputs.deb }}
+          GUI_TEST_OUT: ${{ runner.temp }}/gui-test
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            xvfb openbox xdotool imagemagick emacs-gtk "./$DEB"
+          xvfb-run -a -s '-screen 0 1280x800x24' bash .github/gui-test/gui-test.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.packages.outcome == 'success'
+        with:
+          name: gui-test-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/gui-test
+
   # Native-only builds on Linux arm64 and macOS, reusing the .ozf files.
   unix-vm:
     name: ${{ matrix.name }}
@@ -159,13 +175,13 @@ jobs:
             timeout: 30
           - name: macOS arm64
             os: macos-15
-            cpack: TGZ
+            cpack: TGZ;Bundle
             timeout: 30
           # Homebrew sometimes lacks Intel bottles, and then builds boost and
           # its build dependencies from source: up to 2 hours.
           - name: macOS x86_64
             os: macos-15-intel
-            cpack: TGZ
+            cpack: TGZ;Bundle
             timeout: 180
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.timeout }}
@@ -206,6 +222,8 @@ jobs:
             "-DTCL_LIBRARY=$tk/lib/libtcl8.6.dylib"
             "-DTK_LIBRARY=$tk/lib/libtk8.6.dylib"
             "-DTCL_TCLSH=$tk/bin/tclsh8.6"
+            # Copy Homebrew's libraries into the packages.
+            "-DMOZART_BUNDLE_DEPENDENCIES=ON"
           )
           echo "PLATFORM_CMAKE=${flags[*]}" >> "$GITHUB_ENV"
 
@@ -237,6 +255,10 @@ jobs:
         id: packages
         run: bash .github/list-packages.sh build >> "$GITHUB_OUTPUT"
 
+      - name: Check the .dmg without Homebrew's libraries
+        if: runner.os == 'macOS'
+        run: bash .github/check-macos-dmg.sh "${{ steps.packages.outputs.dmg }}" gmp tcl-tk@8
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.packages.outputs.deb != ''
         with:
@@ -244,9 +266,47 @@ jobs:
           archive: false
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.packages.outputs.dmg != ''
+        with:
+          path: ${{ steps.packages.outputs.dmg }}
+          archive: false
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ${{ steps.packages.outputs.tgz }}
           archive: false
+
+      # GUI smoke test of the packages: see .github/gui-test/gui-test.sh.
+      - name: GUI smoke test (Linux)
+        if: runner.os == 'Linux'
+        env:
+          DEB: ${{ steps.packages.outputs.deb }}
+          GUI_TEST_OUT: ${{ runner.temp }}/gui-test
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            xvfb openbox xdotool imagemagick emacs-gtk "./$DEB"
+          xvfb-run -a -s '-screen 0 1280x800x24' bash .github/gui-test/gui-test.sh
+
+      - name: GUI smoke test (macOS)
+        if: runner.os == 'macOS'
+        env:
+          DMG: ${{ steps.packages.outputs.dmg }}
+          GUI_TEST_OUT: ${{ runner.temp }}/gui-test
+        run: |
+          # Emacs for Mac OS X, as README.MacOS.md recommends.
+          brew install --cask emacs-app
+          # Installed as users do: Mozart2.app dragged to /Applications.
+          mnt="$(mktemp -d)"
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint "$mnt" "$DMG"
+          cp -R "$mnt/Mozart2.app" /Applications/
+          hdiutil detach -quiet "$mnt"
+          bash .github/gui-test/gui-test.sh /Applications/Mozart2.app
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.packages.outcome == 'success'
+        with:
+          name: gui-test-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/gui-test
 
   # Native-only build on Windows, with MSYS2/MinGW-w64 (the code base targets
   # GCC/MinGW; MSVC is not supported).
@@ -349,6 +409,33 @@ jobs:
           path: ${{ steps.packages.outputs.exe }}
           archive: false
 
+      # GUI smoke test of the installer: see .github/gui-test/windows.ps1.
+      # The installer does not bundle Emacs: users install it themselves.
+      - name: Install Emacs for the GUI smoke test
+        shell: pwsh
+        env:
+          EMACS_URL: https://ftp.gnu.org/gnu/emacs/windows/emacs-31/emacs-31.1.zip
+          EMACS_SHA256: 96a1018e9de877e77768ca884007f1a9df44889e9ae81ae3ca3d904b5681b8b6
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'emacs.zip'
+          Invoke-WebRequest $env:EMACS_URL -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne $env:EMACS_SHA256) { throw "emacs.zip: unexpected SHA-256 $hash" }
+          Expand-Archive $zip -DestinationPath C:\emacs
+
+      - name: GUI smoke test
+        shell: pwsh
+        env:
+          EXE: ${{ steps.packages.outputs.exe }}
+          GUI_TEST_OUT: ${{ runner.temp }}\gui-test
+        run: .github\gui-test\windows.ps1 -Installer $env:EXE -EmacsDir C:\emacs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.packages.outcome == 'success'
+        with:
+          name: gui-test-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ runner.temp }}\gui-test
+
   # Gathers the packages of all platforms and checks them, on every run, so
   # that the release below is tested without making one.
   release-files:
@@ -371,6 +458,7 @@ jobs:
             x86_64-linux.deb x86_64-linux.tar.gz
             aarch64-linux.deb aarch64-linux.tar.gz
             x86_64-darwin.tar.gz aarch64-darwin.tar.gz
+            x86_64-darwin.dmg aarch64-darwin.dmg
             x86_64-windows.exe
             bootcompiler.jar
           )

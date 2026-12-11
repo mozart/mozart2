@@ -106,6 +106,11 @@ add_subdirectory(wish)
 add_subdirectory(stdlib)
 add_subdirectory(platform-test EXCLUDE_FROM_ALL)
 
+option(MOZART_BUNDLE_DEPENDENCIES
+  "Install the libraries from outside the system that Mozart needs (macOS)"
+  OFF)
+add_subdirectory(macos) # last: works on the installed executables
+
 # Add launcher and icons
 if(UNIX)
   install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/distrib/share/" DESTINATION share)
@@ -129,10 +134,23 @@ set(CPACK_PACKAGE_CONTACT "Sébastien Doeraene <sjrdoeraene@gmail.com>")
 
 set(MACOS_RESOURCES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/macos")
 
+# macOS wants a version made of numbers only: drop -beta.1, +build... etc.
+if(MOZART_PROP_OZ_VERSION MATCHES "^[0-9]+(\\.[0-9]+)*")
+  set(MACOS_BUNDLE_VERSION "${CMAKE_MATCH_0}")
+else()
+  set(MACOS_BUNDLE_VERSION "0")
+endif()
+configure_file("${MACOS_RESOURCES_DIR}/Info.plist.in"
+               "${CMAKE_CURRENT_BINARY_DIR}/macos/Info.plist" @ONLY)
+
 set(CPACK_BUNDLE_NAME "Mozart2")
-set(CPACK_BUNDLE_PLIST "${MACOS_RESOURCES_DIR}/Info.plist")
+set(CPACK_BUNDLE_PLIST "${CMAKE_CURRENT_BINARY_DIR}/macos/Info.plist")
 set(CPACK_BUNDLE_STARTUP_COMMAND "${MACOS_RESOURCES_DIR}/startup")
 set(CPACK_BUNDLE_ICON "${MACOS_RESOURCES_DIR}/mozart.icns")
+# Do not show LICENSE.txt as a license agreement when opening the .dmg.
+if(POLICY CMP0133)
+  cmake_policy(SET CMP0133 NEW)
+endif()
 
 # Configuration of the DEB generator
 

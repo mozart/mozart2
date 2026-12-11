@@ -11,9 +11,16 @@ contributing.
 
 # Downloads
 
-Binary packages for recent releases are available on [GitHub](https://github.com/mozart/mozart2/releases).
+Binary packages of Mozart 2 are published on the
+[GitHub releases page](https://github.com/mozart/mozart2/releases):
 
-[SourceForge](http://sourceforge.net/projects/mozart-oz/files/) contains all the binary packages ever published, including previous releases and releases of Mozart 1.
+*   Linux (x86_64 and arm64): `.deb` packages and `.tar.gz` archives;
+*   macOS (Apple Silicon and Intel): a `.dmg` with the Mozart2 application, see
+    [README.MacOS.md](README.MacOS.md), and `.tar.gz` archives;
+*   Windows (x86_64): an installer, see [README.Windows.md](README.Windows.md).
+
+[SourceForge](https://sourceforge.net/projects/mozart-oz/files/) hosts older
+packages only, including those of Mozart 1.
 
 # Build Instructions
 
@@ -23,11 +30,10 @@ available for [Mac OS](README.MacOS.md), [Windows](README.Windows.md), and [Open
 We found rather difficult to build and configure correctly CLANG/LLVM for all
 supported system. Those tools are required to build pre-generated sources. In
 reponse to this, we decided to include in this repository those sources. This
-section describes a build with the pre-generated sources included. We do
-however check the pre-generated sources at every commit, rebuilding them in a
-Travis CI job. The files [.travis.yml(for Linux)](.travis.yml) and [appveyor(for
-Windows)](appveyor.yml) can be very helpfull guides to build Mozart2 on your system. You can
-find information about our [CI jobs](README.CI.md).
+section describes a build with the pre-generated sources included. The
+[CI workflow](.github/workflows/ci.yml), which builds Mozart on Linux, macOS and
+Windows, can be a helpful guide to build Mozart 2 on your system: see
+[README.CI.md](README.CI.md).
 
 ## Prerequisites
 

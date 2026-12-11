@@ -42,6 +42,9 @@ jobs:
   linux:
     name: Linux x86_64 (full build)
     runs-on: ubuntu-24.04
+    # Limits are twice the longest successful job seen, at least, so that
+    # a hung step fails within the hour rather than after GitHub's 6 hours.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,13 +130,19 @@ jobs:
           - name: Linux arm64
             os: ubuntu-24.04-arm
             cpack: DEB;TGZ
+            timeout: 30
           - name: macOS arm64
             os: macos-15
             cpack: TGZ
+            timeout: 30
+          # Homebrew sometimes lacks Intel bottles, and then builds boost and
+          # its build dependencies from source: up to 2 hours.
           - name: macOS x86_64
             os: macos-15-intel
             cpack: TGZ
+            timeout: 180
     runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.timeout }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -219,6 +228,7 @@ jobs:
     name: Windows x86_64
     needs: linux
     runs-on: windows-2025
+    timeout-minutes: 30
     defaults:
       run:
         shell: msys2 {0}
@@ -319,6 +329,7 @@ jobs:
     name: Release files
     needs: [linux, unix-vm, windows]
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -358,6 +369,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: release-files
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:

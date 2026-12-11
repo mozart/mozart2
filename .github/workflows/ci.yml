@@ -83,7 +83,13 @@ jobs:
         run: ctest --test-dir build --output-on-failure -j "$(nproc)"
 
       - name: Package
-        run: cd build && cpack -G "DEB;TGZ"
+        run: |
+          cd build
+          cpack -G "DEB;TGZ"
+          # The bootcompiler is platform independent: it lets one build from
+          # source without sbt.  Named like the packages.
+          version=$(sed -n 's/^set(CPACK_PACKAGE_VERSION "\(.*\)")$/\1/p' CPackConfig.cmake)
+          cp bootcompiler/bootcompiler.jar "mozart2-$version-bootcompiler.jar"
 
       - name: Collect the platform-independent build products
         run: |
@@ -114,6 +120,11 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ${{ steps.packages.outputs.tgz }}
+          archive: false
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.packages.outputs.jar }}
           archive: false
 
   # Native-only builds on Linux arm64 and macOS, reusing the .ozf files.
@@ -335,6 +346,7 @@ jobs:
             aarch64-linux.deb aarch64-linux.tar.gz
             x86_64-darwin.tar.gz aarch64-darwin.tar.gz
             x86_64-windows.exe
+            bootcompiler.jar
           )
           for suffix in "${expected[@]}"; do
             n=$(find . -maxdepth 1 -name "mozart2-*-$suffix" | wc -l)

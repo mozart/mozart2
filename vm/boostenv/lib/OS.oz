@@ -73,6 +73,7 @@ export
    tcpConnect: TCPConnect
    tcpConnectionRead: TCPConnectionRead
    tcpConnectionWrite: TCPConnectionWrite
+   tcpConnectionPeer: TCPConnectionPeer
    tcpConnectionShutdown: TCPConnectionShutdown
    tcpConnectionClose: TCPConnectionClose
 
@@ -172,6 +173,7 @@ define
 
    TCPAcceptorCreate = Boot_OS.tcpAcceptorCreate
    TCPAcceptorPort = Boot_OS.tcpAcceptorPort
+   TCPConnectionPeer = Boot_OS.tcpConnectionPeer
 
    fun {TCPAccept Acceptor}
       {WaitResult {Boot_OS.tcpAccept Acceptor}}
@@ -427,6 +429,7 @@ define
          true = @mode == acceptor
          Connection = {TCPAccept @acceptor}
       in
+         {TCPConnectionPeer Connection ?Host ?Port}
          {New CompatTCPConnectionClass init(Connection desc:?Desc) _}
       end
 

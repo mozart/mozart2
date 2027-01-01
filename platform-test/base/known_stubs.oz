@@ -46,7 +46,19 @@ define
    %% A port that no server listens to, and a pid that no process has
    NoSuchPid = 2147483000
 
-   Return =
+   %% These tests need a POSIX shell.  Leave them out on Windows: if they did
+   %% nothing there, they would count as unexpected successes.
+   PosixOnly = [openFileMode osWait]
+
+   Return = thread  % waits for Tests, below
+               {AdjoinAt Tests 1
+                {Filter Tests.1
+                 fun {$ Test}
+                    {Not IsWindows andthen {Member {Label Test} PosixOnly}}
+                 end}}
+            end
+
+   Tests =
    knownStubs([
       openFileExclude(
          proc {$}

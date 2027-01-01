@@ -36,6 +36,7 @@ fun {CoordinatesOf P}
       case {CoordinatesOf E} of unit then C
       elseof C2 then C2
       end
+   [] fImpliedEq(_ _ C) then C
    [] fAssign(E _ _) then {CoordinatesOf E}
    [] fOrElse(E _ _) then {CoordinatesOf E}
    [] fAndThen(E _ _) then {CoordinatesOf E}

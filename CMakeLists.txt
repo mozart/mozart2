@@ -17,6 +17,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 ENABLE_TESTING()
 add_custom_target(check COMMAND ${CMAKE_CTEST_COMMAND})
 
+# Check or update the generated files committed in the source tree:
+# the `cached` C++ sources of the VM (this needs LLVM and Clang, even when the
+# build itself does not) and the tests of platform-test/doc.
+add_custom_target(check-generated)
+add_custom_target(update-generated)
+
 # Custom CMake modules
 set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake_local ${CMAKE_MODULE_PATH})
 include(MozartProperties)

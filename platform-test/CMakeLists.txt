@@ -222,3 +222,27 @@ if(BUILD_TESTING)
     endforeach()
     add_dependencies(check platform-test)
 endif(BUILD_TESTING)
+
+# Check or update the tests generated from the documentation.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  set(GENERATE_DOC_TESTS Python3::Interpreter
+      "${CMAKE_CURRENT_SOURCE_DIR}/doc/generate.py")
+  add_custom_target(check-doc-tests
+    COMMAND ${GENERATE_DOC_TESTS} --check
+    COMMENT "Checking the tests generated from the documentation"
+    VERBATIM)
+  add_custom_target(update-doc-tests
+    COMMAND ${GENERATE_DOC_TESTS}
+    COMMENT "Updating the tests generated from the documentation"
+    VERBATIM)
+else()
+  foreach(TARGET check-doc-tests update-doc-tests)
+    add_custom_target(${TARGET}
+      COMMAND ${CMAKE_COMMAND} -E echo "${TARGET} needs Python 3"
+      COMMAND ${CMAKE_COMMAND} -E false
+      VERBATIM)
+  endforeach()
+endif()
+add_dependencies(check-generated check-doc-tests)
+add_dependencies(update-generated update-doc-tests)

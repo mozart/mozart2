@@ -34,7 +34,7 @@ void TypeInfoOf<Port>::sClone(SC sc, RichNode from, UnstableNode& to) const {
 }
 
 inline
-class mozart::Space *  TypedRichNode<Port>::home() {
+Space *  TypedRichNode<Port>::home() {
   return _self.access<Port>().home();
 }
 
@@ -44,12 +44,12 @@ bool  TypedRichNode<Port>::isPort(VM vm) {
 }
 
 inline
-void  TypedRichNode<Port>::send(VM vm, class mozart::RichNode value) {
+void  TypedRichNode<Port>::send(VM vm, RichNode value) {
   _self.access<Port>().send(vm, value);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Port>::sendReceive(VM vm, class mozart::RichNode value) {
+UnstableNode  TypedRichNode<Port>::sendReceive(VM vm, RichNode value) {
   return _self.access<Port>().sendReceive(vm, value);
 }
 

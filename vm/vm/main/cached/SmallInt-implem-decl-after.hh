@@ -48,13 +48,13 @@ public:
   nativeint value();
 
   inline
-  bool equals(VM vm, class mozart::RichNode right);
+  bool equals(VM vm, RichNode right);
 
   inline
-  int compareFeatures(VM vm, class mozart::RichNode right);
+  int compareFeatures(VM vm, RichNode right);
 
   inline
-  int compare(VM vm, class mozart::RichNode right);
+  int compare(VM vm, RichNode right);
 
   inline
   bool isNumber(VM vm);
@@ -66,40 +66,40 @@ public:
   bool isFloat(VM vm);
 
   inline
-  class mozart::UnstableNode opposite(VM vm);
+  UnstableNode opposite(VM vm);
 
   inline
-  class mozart::UnstableNode add(VM vm, class mozart::RichNode right);
+  UnstableNode add(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode add(VM vm, nativeint b);
+  UnstableNode add(VM vm, nativeint b);
 
   inline
-  class mozart::UnstableNode subtract(VM vm, class mozart::RichNode right);
+  UnstableNode subtract(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode subtractValue(VM vm, nativeint b);
+  UnstableNode subtractValue(VM vm, nativeint b);
 
   inline
-  class mozart::UnstableNode multiply(VM vm, class mozart::RichNode right);
+  UnstableNode multiply(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode multiplyValue(VM vm, nativeint b);
+  UnstableNode multiplyValue(VM vm, nativeint b);
 
   inline
-  class mozart::UnstableNode div(VM vm, class mozart::RichNode right);
+  UnstableNode div(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode divValue(VM vm, nativeint b);
+  UnstableNode divValue(VM vm, nativeint b);
 
   inline
-  class mozart::UnstableNode mod(VM vm, class mozart::RichNode right);
+  UnstableNode mod(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode modValue(VM vm, nativeint b);
+  UnstableNode modValue(VM vm, nativeint b);
 
   inline
-  class mozart::UnstableNode abs(VM vm);
+  UnstableNode abs(VM vm);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

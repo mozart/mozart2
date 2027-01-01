@@ -42,19 +42,19 @@ public:
   explicit TypedRichNode(RichNode self) : BaseTypedRichNode(self) {}
 
   inline
-  bool lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value);
 
   inline
-  bool lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value);
 
   inline
   const LString<unsigned char> & value();
 
   inline
-  bool equals(VM vm, class mozart::RichNode right);
+  bool equals(VM vm, RichNode right);
 
   inline
-  int compare(VM vm, class mozart::RichNode right);
+  int compare(VM vm, RichNode right);
 
   inline
   bool isString(VM vm);
@@ -69,22 +69,22 @@ public:
   LString<unsigned char> * byteStringGet(VM vm);
 
   inline
-  nativeint stringCharAt(VM vm, class mozart::RichNode offset);
+  nativeint stringCharAt(VM vm, RichNode offset);
 
   inline
-  class mozart::UnstableNode stringAppend(VM vm, class mozart::RichNode right);
+  UnstableNode stringAppend(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode stringSlice(VM vm, class mozart::RichNode from, class mozart::RichNode to);
+  UnstableNode stringSlice(VM vm, RichNode from, RichNode to);
 
   inline
-  void stringSearch(VM vm, class mozart::RichNode from, class mozart::RichNode needle, class mozart::UnstableNode & begin, class mozart::UnstableNode & end);
+  void stringSearch(VM vm, RichNode from, RichNode needle, UnstableNode & begin, UnstableNode & end);
 
   inline
-  bool stringHasPrefix(VM vm, class mozart::RichNode prefix);
+  bool stringHasPrefix(VM vm, RichNode prefix);
 
   inline
-  bool stringHasSuffix(VM vm, class mozart::RichNode suffix);
+  bool stringHasSuffix(VM vm, RichNode suffix);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

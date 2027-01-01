@@ -41,12 +41,12 @@ bool  TypedRichNode<Boolean>::isLiteral(VM vm) {
 }
 
 inline
-bool  TypedRichNode<Boolean>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Boolean>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<Boolean>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<Boolean>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<Boolean>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<Boolean>().lookupFeature(vm, feature, value);
 }
 
@@ -61,7 +61,7 @@ bool  TypedRichNode<Boolean>::isTuple(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Boolean>::label(VM vm) {
+UnstableNode  TypedRichNode<Boolean>::label(VM vm) {
   return _self.access<Boolean>().label(_self, vm);
 }
 
@@ -71,32 +71,32 @@ size_t  TypedRichNode<Boolean>::width(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Boolean>::arityList(VM vm) {
+UnstableNode  TypedRichNode<Boolean>::arityList(VM vm) {
   return _self.access<Boolean>().arityList(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Boolean>::clone(VM vm) {
+UnstableNode  TypedRichNode<Boolean>::clone(VM vm) {
   return _self.access<Boolean>().clone(_self, vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Boolean>::waitOr(VM vm) {
+UnstableNode  TypedRichNode<Boolean>::waitOr(VM vm) {
   return _self.access<Boolean>().waitOr(vm);
 }
 
 inline
-bool  TypedRichNode<Boolean>::testRecord(VM vm, class mozart::RichNode arity) {
+bool  TypedRichNode<Boolean>::testRecord(VM vm, RichNode arity) {
   return _self.access<Boolean>().testRecord(vm, arity);
 }
 
 inline
-bool  TypedRichNode<Boolean>::testTuple(VM vm, class mozart::RichNode label, size_t width) {
+bool  TypedRichNode<Boolean>::testTuple(VM vm, RichNode label, size_t width) {
   return _self.access<Boolean>().testTuple(_self, vm, label, width);
 }
 
 inline
-bool  TypedRichNode<Boolean>::testLabel(VM vm, class mozart::RichNode label) {
+bool  TypedRichNode<Boolean>::testLabel(VM vm, RichNode label) {
   return _self.access<Boolean>().testLabel(_self, vm, label);
 }
 
@@ -106,12 +106,12 @@ bool  TypedRichNode<Boolean>::value() {
 }
 
 inline
-bool  TypedRichNode<Boolean>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<Boolean>::equals(VM vm, RichNode right) {
   return _self.access<Boolean>().equals(vm, right);
 }
 
 inline
-int  TypedRichNode<Boolean>::compareFeatures(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<Boolean>::compareFeatures(VM vm, RichNode right) {
   return _self.access<Boolean>().compareFeatures(vm, right);
 }
 
@@ -126,7 +126,7 @@ bool  TypedRichNode<Boolean>::isName(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<Boolean>::serialize(VM vm, SE se) {
+UnstableNode  TypedRichNode<Boolean>::serialize(VM vm, SE se) {
   return _self.access<Boolean>().serialize(vm, se);
 }
 

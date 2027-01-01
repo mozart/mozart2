@@ -26,12 +26,12 @@ void TypeInfoOf<Variable>::sClone(SC sc, RichNode from, UnstableNode& to) const 
 }
 
 inline
-class mozart::Space *  TypedRichNode<Variable>::home() {
+Space *  TypedRichNode<Variable>::home() {
   return _self.access<Variable>().home();
 }
 
 inline
-void  TypedRichNode<Variable>::addToSuspendList(VM vm, class mozart::RichNode variable) {
+void  TypedRichNode<Variable>::addToSuspendList(VM vm, RichNode variable) {
   _self.access<Variable>().addToSuspendList(vm, variable);
 }
 
@@ -51,12 +51,12 @@ void  TypedRichNode<Variable>::wakeUp(VM vm) {
 }
 
 inline
-bool  TypedRichNode<Variable>::shouldWakeUpUnderSpace(VM vm, class mozart::Space * space) {
+bool  TypedRichNode<Variable>::shouldWakeUpUnderSpace(VM vm, Space * space) {
   return _self.access<Variable>().shouldWakeUpUnderSpace(vm, space);
 }
 
 inline
-void  TypedRichNode<Variable>::bind(VM vm, class mozart::RichNode src) {
+void  TypedRichNode<Variable>::bind(VM vm, RichNode src) {
   _self.access<Variable>().bind(_self, vm, src);
 }
 

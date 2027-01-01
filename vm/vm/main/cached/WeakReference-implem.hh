@@ -22,6 +22,6 @@ void TypeInfoOf<WeakReference>::sClone(SC sc, RichNode from, UnstableNode& to) c
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<WeakReference>::getUnderlying() {
+StableNode *  TypedRichNode<WeakReference>::getUnderlying() {
   return _self.access<WeakReference>().getUnderlying();
 }

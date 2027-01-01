@@ -44,11 +44,11 @@ public:
   nativeint index();
 
   inline
-  bool equals(VM vm, class mozart::RichNode right);
+  bool equals(VM vm, RichNode right);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);
 
   inline
-  class mozart::UnstableNode serialize(VM vm, SE se);
+  UnstableNode serialize(VM vm, SE se);
 };

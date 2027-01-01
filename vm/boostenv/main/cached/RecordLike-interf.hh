@@ -54,7 +54,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode label(VM vm) {
+  UnstableNode label(VM vm) {
     if (_self.is<Tuple>()) {
       return _self.as<Tuple>().label(vm);
     } else if (_self.is<Record>()) {
@@ -104,7 +104,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode arityList(VM vm) {
+  UnstableNode arityList(VM vm) {
     if (_self.is<Tuple>()) {
       return _self.as<Tuple>().arityList(vm);
     } else if (_self.is<Record>()) {
@@ -129,7 +129,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode clone(VM vm) {
+  UnstableNode clone(VM vm) {
     if (_self.is<Tuple>()) {
       return _self.as<Tuple>().clone(vm);
     } else if (_self.is<Record>()) {
@@ -154,7 +154,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode waitOr(VM vm) {
+  UnstableNode waitOr(VM vm) {
     if (_self.is<Tuple>()) {
       return _self.as<Tuple>().waitOr(vm);
     } else if (_self.is<Record>()) {
@@ -179,7 +179,7 @@ public:
     }
   }
 
-  bool testRecord(VM vm, class mozart::RichNode arity) {
+  bool testRecord(VM vm, RichNode arity) {
     if (_self.is<Tuple>()) {
       return _self.as<Tuple>().testRecord(vm, arity);
     } else if (_self.is<Record>()) {
@@ -204,7 +204,7 @@ public:
     }
   }
 
-  bool testTuple(VM vm, class mozart::RichNode label, size_t width) {
+  bool testTuple(VM vm, RichNode label, size_t width) {
     if (_self.is<Tuple>()) {
       return _self.as<Tuple>().testTuple(vm, label, width);
     } else if (_self.is<Record>()) {
@@ -229,7 +229,7 @@ public:
     }
   }
 
-  bool testLabel(VM vm, class mozart::RichNode label) {
+  bool testLabel(VM vm, RichNode label) {
     if (_self.is<Tuple>()) {
       return _self.as<Tuple>().testLabel(vm, label);
     } else if (_self.is<Record>()) {

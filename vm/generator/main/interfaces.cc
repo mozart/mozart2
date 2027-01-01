@@ -57,7 +57,7 @@ void handleInterface(const std::string& outputDir, const SpecDecl* ND) {
 
     if (markerLabel == "ImplementedBy") {
       definition.implems =
-        dyn_cast<TemplateSpecializationType>(iter->getType().getTypePtr());
+        iter->getType()->getAs<TemplateSpecializationType>();
     } else if (markerLabel == "NoAutoWait") {
       definition.autoWait = false;
     } else if (markerLabel == "NoAutoReflectiveCalls") {
@@ -112,9 +112,9 @@ void InterfaceDef::makeOutput(const SpecDecl* ND, llvm::raw_fd_ostream& to) {
        << "(" << formals << ") {\n    ";
 
     // For every implementation that implements this interface (ImplementedBy)
-    for (int i = 0; i < (int) implems->getNumArgs(); ++i) {
+    for (const TemplateArgument& implem : implems->template_arguments()) {
       std::string imp =
-        implems->getArg(i).getAsType()->getAsCXXRecordDecl()->getNameAsString();
+        implem.getAsType()->getAsCXXRecordDecl()->getNameAsString();
 
       to << "if (_self.is<" << imp << ">()) {\n";
       to << "      return _self.as<" << imp << ">()."

@@ -24,6 +24,6 @@ stable->make<Reference>(sc->vm, sc, from.access<Reference>());
 }
 
 inline
-class mozart::StableNode *  TypedRichNode<Reference>::dest() {
+StableNode *  TypedRichNode<Reference>::dest() {
   return _self.access<Reference>().dest();
 }

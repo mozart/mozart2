@@ -15,7 +15,7 @@ public:
     }
   }
 
-  void getCodeAreaInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Ks) {
+  void getCodeAreaInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Ks) {
     if (_self.is<CodeArea>()) {
       return _self.as<CodeArea>().getCodeAreaInfo(vm, arity, start, Xcount, Ks);
     } else if (_self.isTransient()) {
@@ -26,7 +26,7 @@ public:
     }
   }
 
-  void getCodeAreaDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData) {
+  void getCodeAreaDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData) {
     if (_self.is<CodeArea>()) {
       return _self.as<CodeArea>().getCodeAreaDebugInfo(vm, printName, debugData);
     } else if (_self.isTransient()) {

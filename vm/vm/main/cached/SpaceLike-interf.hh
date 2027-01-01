@@ -19,7 +19,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode askSpace(VM vm) {
+  UnstableNode askSpace(VM vm) {
     if (_self.is<ReifiedSpace>()) {
       return _self.as<ReifiedSpace>().askSpace(vm);
     } else if (_self.is<FailedSpace>()) {
@@ -34,7 +34,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode askVerboseSpace(VM vm) {
+  UnstableNode askVerboseSpace(VM vm) {
     if (_self.is<ReifiedSpace>()) {
       return _self.as<ReifiedSpace>().askVerboseSpace(vm);
     } else if (_self.is<FailedSpace>()) {
@@ -49,7 +49,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode mergeSpace(VM vm) {
+  UnstableNode mergeSpace(VM vm) {
     if (_self.is<ReifiedSpace>()) {
       return _self.as<ReifiedSpace>().mergeSpace(vm);
     } else if (_self.is<FailedSpace>()) {
@@ -64,7 +64,7 @@ public:
     }
   }
 
-  void commitSpace(VM vm, class mozart::RichNode value) {
+  void commitSpace(VM vm, RichNode value) {
     if (_self.is<ReifiedSpace>()) {
       return _self.as<ReifiedSpace>().commitSpace(vm, value);
     } else if (_self.is<FailedSpace>()) {
@@ -79,7 +79,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode cloneSpace(VM vm) {
+  UnstableNode cloneSpace(VM vm) {
     if (_self.is<ReifiedSpace>()) {
       return _self.as<ReifiedSpace>().cloneSpace(vm);
     } else if (_self.is<FailedSpace>()) {

@@ -31,7 +31,7 @@ VMIdentifier  TypedRichNode<VMPort>::value() {
 }
 
 inline
-bool  TypedRichNode<VMPort>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<VMPort>::equals(VM vm, RichNode right) {
   return _self.access<VMPort>().equals(vm, right);
 }
 
@@ -41,12 +41,12 @@ bool  TypedRichNode<VMPort>::isPort(VM vm) {
 }
 
 inline
-void  TypedRichNode<VMPort>::send(VM vm, class mozart::RichNode value) {
+void  TypedRichNode<VMPort>::send(VM vm, RichNode value) {
   _self.access<VMPort>().send(vm, value);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<VMPort>::sendReceive(VM vm, class mozart::RichNode value) {
+UnstableNode  TypedRichNode<VMPort>::sendReceive(VM vm, RichNode value) {
   return _self.access<VMPort>().sendReceive(vm, value);
 }
 

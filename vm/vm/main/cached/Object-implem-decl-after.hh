@@ -45,25 +45,25 @@ public:
   size_t getArraySize();
 
   inline
-  StaticArray<class mozart::UnstableNode> getElementsArray();
+  StaticArray<UnstableNode> getElementsArray();
 
   inline
-  class mozart::UnstableNode& getElements(size_t i);
+  UnstableNode& getElements(size_t i);
 
   inline
-  class mozart::Space * home();
+  Space * home();
 
   inline
   size_t getArraySizeImpl();
 
   inline
-  class mozart::StableNode * getFeaturesRecord();
+  StableNode * getFeaturesRecord();
 
   inline
-  bool lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value);
 
   inline
-  bool lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value);
 
   inline
   bool isChunk(VM vm);
@@ -72,16 +72,16 @@ public:
   bool isObject(VM vm);
 
   inline
-  class mozart::UnstableNode getClass(VM vm);
+  UnstableNode getClass(VM vm);
 
   inline
-  class mozart::UnstableNode attrGet(VM vm, class mozart::RichNode attribute);
+  UnstableNode attrGet(VM vm, RichNode attribute);
 
   inline
-  void attrPut(VM vm, class mozart::RichNode attribute, class mozart::RichNode value);
+  void attrPut(VM vm, RichNode attribute, RichNode value);
 
   inline
-  class mozart::UnstableNode attrExchange(VM vm, class mozart::RichNode attribute, class mozart::RichNode newValue);
+  UnstableNode attrExchange(VM vm, RichNode attribute, RichNode newValue);
 
   inline
   bool isCallable(VM vm);
@@ -93,10 +93,10 @@ public:
   size_t procedureArity(VM vm);
 
   inline
-  void getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Gs, StaticArray<class mozart::StableNode> & Ks);
+  void getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Gs, StaticArray<StableNode> & Ks);
 
   inline
-  void getDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData);
+  void getDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

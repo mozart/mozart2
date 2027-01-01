@@ -51,7 +51,7 @@ public:
   size_t getArity();
 
   inline
-  bool equals(VM vm, class mozart::RichNode right);
+  bool equals(VM vm, RichNode right);
 
   inline
   atom_t getPrintName(VM vm);
@@ -60,7 +60,7 @@ public:
   bool isBuiltin(VM vm);
 
   inline
-  void callBuiltin(VM vm, size_t argc, class mozart::UnstableNode ** args);
+  void callBuiltin(VM vm, size_t argc, UnstableNode ** args);
 
   template <class ... Args> 
   inline
@@ -79,13 +79,13 @@ public:
   size_t procedureArity(VM vm);
 
   inline
-  void getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Gs, StaticArray<class mozart::StableNode> & Ks);
+  void getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Gs, StaticArray<StableNode> & Ks);
 
   inline
-  void getDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData);
+  void getDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData);
 
   inline
-  class mozart::UnstableNode serialize(VM vm, SE se);
+  UnstableNode serialize(VM vm, SE se);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

@@ -36,17 +36,17 @@ nativeint  TypedRichNode<SmallInt>::value() {
 }
 
 inline
-bool  TypedRichNode<SmallInt>::equals(VM vm, class mozart::RichNode right) {
+bool  TypedRichNode<SmallInt>::equals(VM vm, RichNode right) {
   return _self.access<SmallInt>().equals(vm, right);
 }
 
 inline
-int  TypedRichNode<SmallInt>::compareFeatures(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<SmallInt>::compareFeatures(VM vm, RichNode right) {
   return _self.access<SmallInt>().compareFeatures(vm, right);
 }
 
 inline
-int  TypedRichNode<SmallInt>::compare(VM vm, class mozart::RichNode right) {
+int  TypedRichNode<SmallInt>::compare(VM vm, RichNode right) {
   return _self.access<SmallInt>().compare(_self, vm, right);
 }
 
@@ -66,62 +66,62 @@ bool  TypedRichNode<SmallInt>::isFloat(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::opposite(VM vm) {
+UnstableNode  TypedRichNode<SmallInt>::opposite(VM vm) {
   return _self.access<SmallInt>().opposite(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::add(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<SmallInt>::add(VM vm, RichNode right) {
   return _self.access<SmallInt>().add(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::add(VM vm, nativeint b) {
+UnstableNode  TypedRichNode<SmallInt>::add(VM vm, nativeint b) {
   return _self.access<SmallInt>().add(vm, b);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::subtract(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<SmallInt>::subtract(VM vm, RichNode right) {
   return _self.access<SmallInt>().subtract(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::subtractValue(VM vm, nativeint b) {
+UnstableNode  TypedRichNode<SmallInt>::subtractValue(VM vm, nativeint b) {
   return _self.access<SmallInt>().subtractValue(vm, b);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::multiply(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<SmallInt>::multiply(VM vm, RichNode right) {
   return _self.access<SmallInt>().multiply(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::multiplyValue(VM vm, nativeint b) {
+UnstableNode  TypedRichNode<SmallInt>::multiplyValue(VM vm, nativeint b) {
   return _self.access<SmallInt>().multiplyValue(vm, b);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::div(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<SmallInt>::div(VM vm, RichNode right) {
   return _self.access<SmallInt>().div(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::divValue(VM vm, nativeint b) {
+UnstableNode  TypedRichNode<SmallInt>::divValue(VM vm, nativeint b) {
   return _self.access<SmallInt>().divValue(vm, b);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::mod(VM vm, class mozart::RichNode right) {
+UnstableNode  TypedRichNode<SmallInt>::mod(VM vm, RichNode right) {
   return _self.access<SmallInt>().mod(vm, right);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::modValue(VM vm, nativeint b) {
+UnstableNode  TypedRichNode<SmallInt>::modValue(VM vm, nativeint b) {
   return _self.access<SmallInt>().modValue(vm, b);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<SmallInt>::abs(VM vm) {
+UnstableNode  TypedRichNode<SmallInt>::abs(VM vm) {
   return _self.access<SmallInt>().abs(vm);
 }
 

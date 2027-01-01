@@ -16,7 +16,7 @@ public:
     }
   }
 
-  bool shouldWakeUpUnderSpace(VM vm, class mozart::Space * space) {
+  bool shouldWakeUpUnderSpace(VM vm, Space * space) {
     if (_self.is<ReifiedThread>()) {
       return _self.as<ReifiedThread>().shouldWakeUpUnderSpace(vm, space);
     } else if (_self.is<Variable>()) {

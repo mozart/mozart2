@@ -17,6 +17,11 @@ set(GENERATED_SOURCES_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/)
 
 find_program(clang_bin clang++)
 
+# IMPLICIT_DEPENDS below only works with Makefile generators; list the headers
+# the generator reads explicitly so that Ninja regenerates when they change.
+file(GLOB GENERATOR_INPUT_HEADERS CONFIGURE_DEPENDS
+  ${CMAKE_CURRENT_SOURCE_DIR}/*.hh ${CMAKE_CURRENT_SOURCE_DIR}/modules/*.hh)
+
 add_custom_command(
   OUTPUT ${GENERATED_SOURCES_BINARY_DIR}/mozart.gen
 
@@ -49,16 +54,17 @@ add_custom_command(
   # Tag
   COMMAND ${CMAKE_COMMAND} -E touch ${GENERATED_SOURCES_BINARY_DIR}/mozart.gen
 
-  DEPENDS generator
+  DEPENDS generator ${GENERATOR_INPUT_HEADERS}
   IMPLICIT_DEPENDS CXX "${CMAKE_CURRENT_SOURCE_DIR}/coremodules.hh"
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   COMMENT "Generate sources for mozart"
   VERBATIM)
 
 
-# Use the cached files if they exist.
+# Use the cached files if they exist, unless asked to regenerate them
+# (-DMOZART_CACHED_BUILD=OFF, which needs LLVM and Clang development files).
 
-if(EXISTS ${GENERATED_SOURCES_CACHED_DIR}/mozart.gen)
+if(MOZART_CACHED_BUILD AND EXISTS ${GENERATED_SOURCES_CACHED_DIR}/mozart.gen)
     set(GENERATED_SOURCES_DIR ${GENERATED_SOURCES_CACHED_DIR})
 else()
     set(GENERATED_SOURCES_DIR ${GENERATED_SOURCES_BINARY_DIR})
@@ -86,6 +92,7 @@ include_directories(${GENERATED_SOURCES_DIR})
 add_library(mozartvm emulate.cc memmanager.cc gcollect.cc
   unify.cc sclone.cc vm.cc coredatatypes.cc coders.cc properties.cc
   coremodules.cc unpickler.cc serializer.cc pickler.cc)
+target_precompile_headers(mozartvm PRIVATE mozart.hh)
 if(NOT MOZART_CACHED_BUILD)
     add_dependencies(mozartvm gensources)
 endif()

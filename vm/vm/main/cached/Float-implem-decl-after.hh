@@ -45,10 +45,10 @@ public:
   double value();
 
   inline
-  bool equals(VM vm, class mozart::RichNode right);
+  bool equals(VM vm, RichNode right);
 
   inline
-  int compare(VM vm, class mozart::RichNode right);
+  int compare(VM vm, RichNode right);
 
   inline
   bool isNumber(VM vm);
@@ -60,115 +60,115 @@ public:
   bool isFloat(VM vm);
 
   inline
-  class mozart::UnstableNode opposite(VM vm);
+  UnstableNode opposite(VM vm);
 
   inline
-  class mozart::UnstableNode add(VM vm, class mozart::RichNode right);
+  UnstableNode add(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode add(VM vm, nativeint right);
+  UnstableNode add(VM vm, nativeint right);
 
   inline
-  class mozart::UnstableNode addValue(VM vm, double b);
+  UnstableNode addValue(VM vm, double b);
 
   inline
-  class mozart::UnstableNode subtract(VM vm, class mozart::RichNode right);
+  UnstableNode subtract(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode subtractValue(VM vm, double b);
+  UnstableNode subtractValue(VM vm, double b);
 
   inline
-  class mozart::UnstableNode multiply(VM vm, class mozart::RichNode right);
+  UnstableNode multiply(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode multiplyValue(VM vm, double b);
+  UnstableNode multiplyValue(VM vm, double b);
 
   inline
-  class mozart::UnstableNode divide(VM vm, class mozart::RichNode right);
+  UnstableNode divide(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode divideValue(VM vm, double b);
+  UnstableNode divideValue(VM vm, double b);
 
   inline
-  class mozart::UnstableNode fmod(VM vm, class mozart::RichNode right);
+  UnstableNode fmod(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode fmodValue(VM vm, double b);
+  UnstableNode fmodValue(VM vm, double b);
 
   inline
-  class mozart::UnstableNode div(VM vm, class mozart::RichNode right);
+  UnstableNode div(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode mod(VM vm, class mozart::RichNode right);
+  UnstableNode mod(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode pow(VM vm, class mozart::RichNode right);
+  UnstableNode pow(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode powValue(VM vm, double b);
+  UnstableNode powValue(VM vm, double b);
 
   inline
-  class mozart::UnstableNode abs(VM vm);
+  UnstableNode abs(VM vm);
 
   inline
-  class mozart::UnstableNode acos(VM vm);
+  UnstableNode acos(VM vm);
 
   inline
-  class mozart::UnstableNode acosh(VM vm);
+  UnstableNode acosh(VM vm);
 
   inline
-  class mozart::UnstableNode asin(VM vm);
+  UnstableNode asin(VM vm);
 
   inline
-  class mozart::UnstableNode asinh(VM vm);
+  UnstableNode asinh(VM vm);
 
   inline
-  class mozart::UnstableNode atan(VM vm);
+  UnstableNode atan(VM vm);
 
   inline
-  class mozart::UnstableNode atanh(VM vm);
+  UnstableNode atanh(VM vm);
 
   inline
-  class mozart::UnstableNode atan2(VM vm, class mozart::RichNode right);
+  UnstableNode atan2(VM vm, RichNode right);
 
   inline
-  class mozart::UnstableNode atan2Value(VM vm, double b);
+  UnstableNode atan2Value(VM vm, double b);
 
   inline
-  class mozart::UnstableNode ceil(VM vm);
+  UnstableNode ceil(VM vm);
 
   inline
-  class mozart::UnstableNode cos(VM vm);
+  UnstableNode cos(VM vm);
 
   inline
-  class mozart::UnstableNode cosh(VM vm);
+  UnstableNode cosh(VM vm);
 
   inline
-  class mozart::UnstableNode exp(VM vm);
+  UnstableNode exp(VM vm);
 
   inline
-  class mozart::UnstableNode floor(VM vm);
+  UnstableNode floor(VM vm);
 
   inline
-  class mozart::UnstableNode log(VM vm);
+  UnstableNode log(VM vm);
 
   inline
-  class mozart::UnstableNode round(VM vm);
+  UnstableNode round(VM vm);
 
   inline
-  class mozart::UnstableNode sin(VM vm);
+  UnstableNode sin(VM vm);
 
   inline
-  class mozart::UnstableNode sinh(VM vm);
+  UnstableNode sinh(VM vm);
 
   inline
-  class mozart::UnstableNode sqrt(VM vm);
+  UnstableNode sqrt(VM vm);
 
   inline
-  class mozart::UnstableNode tan(VM vm);
+  UnstableNode tan(VM vm);
 
   inline
-  class mozart::UnstableNode tanh(VM vm);
+  UnstableNode tanh(VM vm);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

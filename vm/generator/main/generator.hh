@@ -48,7 +48,7 @@ inline
 std::unique_ptr<ostream> openFileOutputStream(const std::string& fileName) {
   std::error_code err;
   auto result = std::unique_ptr<ostream>(new ostream(fileName.c_str(), err,
-                                                     llvm::sys::fs::F_None));
+                                                     llvm::sys::fs::OF_None));
   checkErrString(err);
 
   return result;
@@ -58,7 +58,7 @@ inline
 void withFileOutputStream(const std::string& fileName,
                           std::function<void (ostream&)> body) {
   std::error_code err;
-  ostream stream(fileName.c_str(), err, llvm::sys::fs::F_None);
+  ostream stream(fileName.c_str(), err, llvm::sys::fs::OF_None);
   checkErrString(err);
 
   body(stream);
@@ -125,7 +125,8 @@ T getValueParamAsIntegral(const SpecDecl* specDecl) {
   assert(templateArgs.size() == 1);
   assert(templateArgs[0].getKind() == clang::TemplateArgument::Integral);
 
-  auto&& integralArg = internal::dereference(templateArgs[0].getAsIntegral());
+  // Kept by value: recent Clang versions return the APSInt by value.
+  llvm::APSInt integralArg = templateArgs[0].getAsIntegral();
   auto result = integralArg.getLimitedValue(std::numeric_limits<T>::max());
 
   return (T) result;

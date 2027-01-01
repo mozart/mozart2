@@ -56,7 +56,7 @@ public:
     }
   }
 
-  nativeint stringCharAt(VM vm, class mozart::RichNode offset) {
+  nativeint stringCharAt(VM vm, RichNode offset) {
     if (_self.is<String>()) {
       return _self.as<String>().stringCharAt(vm, offset);
     } else if (_self.is<ByteString>()) {
@@ -69,7 +69,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode stringAppend(VM vm, class mozart::RichNode right) {
+  UnstableNode stringAppend(VM vm, RichNode right) {
     if (_self.is<String>()) {
       return _self.as<String>().stringAppend(vm, right);
     } else if (_self.is<ByteString>()) {
@@ -82,7 +82,7 @@ public:
     }
   }
 
-  class mozart::UnstableNode stringSlice(VM vm, class mozart::RichNode from, class mozart::RichNode to) {
+  UnstableNode stringSlice(VM vm, RichNode from, RichNode to) {
     if (_self.is<String>()) {
       return _self.as<String>().stringSlice(vm, from, to);
     } else if (_self.is<ByteString>()) {
@@ -95,7 +95,7 @@ public:
     }
   }
 
-  void stringSearch(VM vm, class mozart::RichNode from, class mozart::RichNode needle, class mozart::UnstableNode & begin, class mozart::UnstableNode & end) {
+  void stringSearch(VM vm, RichNode from, RichNode needle, UnstableNode & begin, UnstableNode & end) {
     if (_self.is<String>()) {
       return _self.as<String>().stringSearch(vm, from, needle, begin, end);
     } else if (_self.is<ByteString>()) {
@@ -108,7 +108,7 @@ public:
     }
   }
 
-  bool stringHasPrefix(VM vm, class mozart::RichNode prefix) {
+  bool stringHasPrefix(VM vm, RichNode prefix) {
     if (_self.is<String>()) {
       return _self.as<String>().stringHasPrefix(vm, prefix);
     } else if (_self.is<ByteString>()) {
@@ -121,7 +121,7 @@ public:
     }
   }
 
-  bool stringHasSuffix(VM vm, class mozart::RichNode suffix) {
+  bool stringHasSuffix(VM vm, RichNode suffix) {
     if (_self.is<String>()) {
       return _self.as<String>().stringHasSuffix(vm, suffix);
     } else if (_self.is<ByteString>()) {

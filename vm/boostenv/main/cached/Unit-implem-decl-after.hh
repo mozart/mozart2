@@ -5,7 +5,7 @@ class TypeInfoOf<Unit>: public TypeInfo {
     return Unit::uuid;
   }
 public:
-  TypeInfoOf() : TypeInfo("Unit", uuid(), (! ::mozart::MemWord::requiresExternalMemory<struct mozart::unit_t>()), false, true, sbValue, 0) {}
+  TypeInfoOf() : TypeInfo("Unit", uuid(), (! ::mozart::MemWord::requiresExternalMemory<unit_t>()), false, true, sbValue, 0) {}
 
   static const TypeInfoOf<Unit>* const instance() {
     return &RawType<Unit>::rawType;
@@ -51,10 +51,10 @@ public:
   bool isLiteral(VM vm);
 
   inline
-  bool lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value);
 
   inline
-  bool lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value);
 
   inline
   bool isRecord(VM vm);
@@ -63,34 +63,34 @@ public:
   bool isTuple(VM vm);
 
   inline
-  class mozart::UnstableNode label(VM vm);
+  UnstableNode label(VM vm);
 
   inline
   size_t width(VM vm);
 
   inline
-  class mozart::UnstableNode arityList(VM vm);
+  UnstableNode arityList(VM vm);
 
   inline
-  class mozart::UnstableNode clone(VM vm);
+  UnstableNode clone(VM vm);
 
   inline
-  class mozart::UnstableNode waitOr(VM vm);
+  UnstableNode waitOr(VM vm);
 
   inline
-  bool testRecord(VM vm, class mozart::RichNode arity);
+  bool testRecord(VM vm, RichNode arity);
 
   inline
-  bool testTuple(VM vm, class mozart::RichNode label, size_t width);
+  bool testTuple(VM vm, RichNode label, size_t width);
 
   inline
-  bool testLabel(VM vm, class mozart::RichNode label);
+  bool testLabel(VM vm, RichNode label);
 
   inline
-  bool equals(VM vm, class mozart::RichNode right);
+  bool equals(VM vm, RichNode right);
 
   inline
-  int compareFeatures(VM vm, class mozart::RichNode right);
+  int compareFeatures(VM vm, RichNode right);
 
   inline
   atom_t getPrintName(VM vm);
@@ -99,7 +99,7 @@ public:
   bool isName(VM vm);
 
   inline
-  class mozart::UnstableNode serialize(VM vm, SE se);
+  UnstableNode serialize(VM vm, SE se);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

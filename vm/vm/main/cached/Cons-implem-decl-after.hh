@@ -45,22 +45,22 @@ public:
   explicit TypedRichNode(RichNode self) : BaseTypedRichNode(self) {}
 
   inline
-  bool lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value);
 
   inline
-  bool lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value);
 
   inline
-  class mozart::StableNode * getHead();
+  StableNode * getHead();
 
   inline
-  class mozart::StableNode * getTail();
+  StableNode * getTail();
 
   inline
-  StaticArray<class mozart::StableNode> getElementsArray();
+  StaticArray<StableNode> getElementsArray();
 
   inline
-  bool equals(VM vm, class mozart::RichNode right, class mozart::WalkStack & stack);
+  bool equals(VM vm, RichNode right, WalkStack & stack);
 
   inline
   bool isRecord(VM vm);
@@ -69,28 +69,28 @@ public:
   bool isTuple(VM vm);
 
   inline
-  class mozart::UnstableNode label(VM vm);
+  UnstableNode label(VM vm);
 
   inline
   size_t width(VM vm);
 
   inline
-  class mozart::UnstableNode arityList(VM vm);
+  UnstableNode arityList(VM vm);
 
   inline
-  class mozart::UnstableNode clone(VM vm);
+  UnstableNode clone(VM vm);
 
   inline
-  class mozart::UnstableNode waitOr(VM vm);
+  UnstableNode waitOr(VM vm);
 
   inline
-  bool testRecord(VM vm, class mozart::RichNode arity);
+  bool testRecord(VM vm, RichNode arity);
 
   inline
-  bool testTuple(VM vm, class mozart::RichNode label, size_t width);
+  bool testTuple(VM vm, RichNode label, size_t width);
 
   inline
-  bool testLabel(VM vm, class mozart::RichNode label);
+  bool testLabel(VM vm, RichNode label);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);
@@ -99,5 +99,5 @@ public:
   bool hasListRepr(VM vm, int depth);
 
   inline
-  class mozart::UnstableNode serialize(VM vm, SE se);
+  UnstableNode serialize(VM vm, SE se);
 };

@@ -49,7 +49,7 @@ public:
     }
   }
 
-  void getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<class mozart::StableNode> & Gs, StaticArray<class mozart::StableNode> & Ks) {
+  void getCallInfo(VM vm, size_t & arity, ProgramCounter & start, size_t & Xcount, StaticArray<StableNode> & Gs, StaticArray<StableNode> & Ks) {
     if (_self.is<Abstraction>()) {
       return _self.as<Abstraction>().getCallInfo(vm, arity, start, Xcount, Gs, Ks);
     } else if (_self.is<Object>()) {
@@ -64,7 +64,7 @@ public:
     }
   }
 
-  void getDebugInfo(VM vm, atom_t & printName, class mozart::UnstableNode & debugData) {
+  void getDebugInfo(VM vm, atom_t & printName, UnstableNode & debugData) {
     if (_self.is<Abstraction>()) {
       return _self.as<Abstraction>().getDebugInfo(vm, printName, debugData);
     } else if (_self.is<Object>()) {

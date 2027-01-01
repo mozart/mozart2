@@ -39,7 +39,7 @@ void TypeInfoOf<OptName>::sClone(SC sc, RichNode from, UnstableNode& to) const {
 }
 
 inline
-class mozart::Space *  TypedRichNode<OptName>::home() {
+Space *  TypedRichNode<OptName>::home() {
   return _self.access<OptName>().home();
 }
 
@@ -49,12 +49,12 @@ bool  TypedRichNode<OptName>::isLiteral(VM vm) {
 }
 
 inline
-bool  TypedRichNode<OptName>::lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<OptName>::lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value) {
   return _self.access<OptName>().lookupFeature(vm, feature, value);
 }
 
 inline
-bool  TypedRichNode<OptName>::lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value) {
+bool  TypedRichNode<OptName>::lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value) {
   return _self.access<OptName>().lookupFeature(vm, feature, value);
 }
 
@@ -69,7 +69,7 @@ bool  TypedRichNode<OptName>::isTuple(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<OptName>::label(VM vm) {
+UnstableNode  TypedRichNode<OptName>::label(VM vm) {
   return _self.access<OptName>().label(_self, vm);
 }
 
@@ -79,32 +79,32 @@ size_t  TypedRichNode<OptName>::width(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<OptName>::arityList(VM vm) {
+UnstableNode  TypedRichNode<OptName>::arityList(VM vm) {
   return _self.access<OptName>().arityList(vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<OptName>::clone(VM vm) {
+UnstableNode  TypedRichNode<OptName>::clone(VM vm) {
   return _self.access<OptName>().clone(_self, vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<OptName>::waitOr(VM vm) {
+UnstableNode  TypedRichNode<OptName>::waitOr(VM vm) {
   return _self.access<OptName>().waitOr(vm);
 }
 
 inline
-bool  TypedRichNode<OptName>::testRecord(VM vm, class mozart::RichNode arity) {
+bool  TypedRichNode<OptName>::testRecord(VM vm, RichNode arity) {
   return _self.access<OptName>().testRecord(vm, arity);
 }
 
 inline
-bool  TypedRichNode<OptName>::testTuple(VM vm, class mozart::RichNode label, size_t width) {
+bool  TypedRichNode<OptName>::testTuple(VM vm, RichNode label, size_t width) {
   return _self.access<OptName>().testTuple(_self, vm, label, width);
 }
 
 inline
-bool  TypedRichNode<OptName>::testLabel(VM vm, class mozart::RichNode label) {
+bool  TypedRichNode<OptName>::testLabel(VM vm, RichNode label) {
   return _self.access<OptName>().testLabel(_self, vm, label);
 }
 
@@ -119,7 +119,7 @@ bool  TypedRichNode<OptName>::isName(VM vm) {
 }
 
 inline
-class mozart::GlobalNode *  TypedRichNode<OptName>::globalize(VM vm) {
+GlobalNode *  TypedRichNode<OptName>::globalize(VM vm) {
   return _self.access<OptName>().globalize(_self, vm);
 }
 

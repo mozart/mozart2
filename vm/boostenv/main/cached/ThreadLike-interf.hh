@@ -15,7 +15,7 @@ public:
     }
   }
 
-  enum mozart::ThreadPriority getThreadPriority(VM vm) {
+  ThreadPriority getThreadPriority(VM vm) {
     if (_self.is<ReifiedThread>()) {
       return _self.as<ReifiedThread>().getThreadPriority(vm);
     } else if (_self.isTransient()) {
@@ -26,7 +26,7 @@ public:
     }
   }
 
-  void setThreadPriority(VM vm, enum mozart::ThreadPriority priority) {
+  void setThreadPriority(VM vm, ThreadPriority priority) {
     if (_self.is<ReifiedThread>()) {
       return _self.as<ReifiedThread>().setThreadPriority(vm, priority);
     } else if (_self.isTransient()) {
@@ -37,7 +37,7 @@ public:
     }
   }
 
-  void injectException(VM vm, class mozart::RichNode exception) {
+  void injectException(VM vm, RichNode exception) {
     if (_self.is<ReifiedThread>()) {
       return _self.as<ReifiedThread>().injectException(vm, exception);
     } else if (_self.isTransient()) {

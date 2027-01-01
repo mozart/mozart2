@@ -37,6 +37,10 @@ set(GENERATED_BOOSTSOURCES_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/)
 # Generate sources
 find_program(clang_bin clang++)
 
+# See vm/vm/main/CMakeLists.txt: IMPLICIT_DEPENDS is ignored by Ninja.
+file(GLOB BOOSTENV_GENERATOR_INPUT_HEADERS CONFIGURE_DEPENDS
+  ${CMAKE_CURRENT_SOURCE_DIR}/*.hh)
+
 add_custom_command(
   OUTPUT ${GENERATED_BOOSTSOURCES_BINARY_DIR}/boostenv.gen
 
@@ -74,16 +78,17 @@ add_custom_command(
   # Tag
   COMMAND ${CMAKE_COMMAND} -E touch ${GENERATED_BOOSTSOURCES_BINARY_DIR}/boostenv.gen
 
-  DEPENDS generator gensources
+  DEPENDS generator gensources ${BOOSTENV_GENERATOR_INPUT_HEADERS}
   IMPLICIT_DEPENDS CXX "${CMAKE_CURRENT_SOURCE_DIR}/boostenvmodules.hh"
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   COMMENT "Generate sources for boostenv"
   VERBATIM)
 
 
-# Use the cached files if they exist.
+# Use the cached files if they exist, unless asked to regenerate them
+# (-DMOZART_CACHED_BUILD=OFF, which needs LLVM and Clang development files).
 
-if(EXISTS ${GENERATED_BOOSTSOURCES_CACHED_DIR}/boostenv.gen)
+if(MOZART_CACHED_BUILD AND EXISTS ${GENERATED_BOOSTSOURCES_CACHED_DIR}/boostenv.gen)
     set(GENERATED_BOOSTSOURCES_DIR ${GENERATED_BOOSTSOURCES_CACHED_DIR})
 else()
     set(GENERATED_BOOSTSOURCES_DIR ${GENERATED_BOOSTSOURCES_BINARY_DIR})
@@ -109,9 +114,28 @@ endif()
 include_directories(${GENERATED_BOOSTSOURCES_DIR})
 
 add_library(mozartvmboost boostvm.cc boostenvmodules.cc)
+target_precompile_headers(mozartvmboost PRIVATE boostenv.hh)
 add_dependencies(mozartvmboost genboostsources)
 
 # We add bcrypt lib(dynamically) for Windows
 if(WIN32)
     target_link_libraries(mozartvmboost bcrypt)
+endif()
+
+# Copy freshly generated sources over the `cached` directories of the source
+# tree, so that builds without LLVM/Clang (the default) pick them up:
+#   cmake -DMOZART_CACHED_BUILD=OFF ... && ninja update-cached-sources
+if(NOT MOZART_CACHED_BUILD)
+  get_property(GENERATED_VM_SOURCES_DIR GLOBAL PROPERTY GENERATED_SOURCES_DIR)
+  set(VM_CACHED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../vm/main/cached")
+  add_custom_target(update-cached-sources
+    COMMAND ${CMAKE_COMMAND} -E rm -rf "${VM_CACHED_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${GENERATED_VM_SOURCES_DIR}" "${VM_CACHED_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E rm -rf "${GENERATED_BOOSTSOURCES_CACHED_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${GENERATED_BOOSTSOURCES_BINARY_DIR}" "${GENERATED_BOOSTSOURCES_CACHED_DIR}"
+    DEPENDS gensources genboostsources
+    COMMENT "Updating the cached generated sources in the source tree"
+    VERBATIM)
 endif()

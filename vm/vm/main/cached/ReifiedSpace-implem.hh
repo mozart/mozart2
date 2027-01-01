@@ -28,12 +28,12 @@ void TypeInfoOf<ReifiedSpace>::sClone(SC sc, RichNode from, UnstableNode& to) co
 }
 
 inline
-class mozart::Space *  TypedRichNode<ReifiedSpace>::home() {
+Space *  TypedRichNode<ReifiedSpace>::home() {
   return _self.access<ReifiedSpace>().home();
 }
 
 inline
-class mozart::Space *  TypedRichNode<ReifiedSpace>::getSpace() {
+Space *  TypedRichNode<ReifiedSpace>::getSpace() {
   return _self.access<ReifiedSpace>().getSpace();
 }
 
@@ -43,27 +43,27 @@ bool  TypedRichNode<ReifiedSpace>::isSpace(VM vm) {
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<ReifiedSpace>::askSpace(VM vm) {
+UnstableNode  TypedRichNode<ReifiedSpace>::askSpace(VM vm) {
   return _self.access<ReifiedSpace>().askSpace(_self, vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<ReifiedSpace>::askVerboseSpace(VM vm) {
+UnstableNode  TypedRichNode<ReifiedSpace>::askVerboseSpace(VM vm) {
   return _self.access<ReifiedSpace>().askVerboseSpace(_self, vm);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<ReifiedSpace>::mergeSpace(VM vm) {
+UnstableNode  TypedRichNode<ReifiedSpace>::mergeSpace(VM vm) {
   return _self.access<ReifiedSpace>().mergeSpace(_self, vm);
 }
 
 inline
-void  TypedRichNode<ReifiedSpace>::commitSpace(VM vm, class mozart::RichNode value) {
+void  TypedRichNode<ReifiedSpace>::commitSpace(VM vm, RichNode value) {
   _self.access<ReifiedSpace>().commitSpace(_self, vm, value);
 }
 
 inline
-class mozart::UnstableNode  TypedRichNode<ReifiedSpace>::cloneSpace(VM vm) {
+UnstableNode  TypedRichNode<ReifiedSpace>::cloneSpace(VM vm) {
   return _self.access<ReifiedSpace>().cloneSpace(_self, vm);
 }
 

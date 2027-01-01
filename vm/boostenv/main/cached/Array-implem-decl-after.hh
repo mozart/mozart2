@@ -45,19 +45,19 @@ public:
   size_t getArraySize();
 
   inline
-  StaticArray<class mozart::UnstableNode> getElementsArray();
+  StaticArray<UnstableNode> getElementsArray();
 
   inline
-  class mozart::UnstableNode& getElements(size_t i);
+  UnstableNode& getElements(size_t i);
 
   inline
-  class mozart::Space * home();
+  Space * home();
 
   inline
-  bool lookupFeature(VM vm, class mozart::RichNode feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, RichNode feature, nullable<UnstableNode &> value);
 
   inline
-  bool lookupFeature(VM vm, nativeint feature, nullable<class mozart::UnstableNode &> value);
+  bool lookupFeature(VM vm, nativeint feature, nullable<UnstableNode &> value);
 
   inline
   size_t getArraySizeImpl();
@@ -72,28 +72,28 @@ public:
   nativeint getHigh();
 
   inline
-  void dotAssign(VM vm, class mozart::RichNode feature, class mozart::RichNode newValue);
+  void dotAssign(VM vm, RichNode feature, RichNode newValue);
 
   inline
-  class mozart::UnstableNode dotExchange(VM vm, class mozart::RichNode feature, class mozart::RichNode newValue);
+  UnstableNode dotExchange(VM vm, RichNode feature, RichNode newValue);
 
   inline
   bool isArray(VM vm);
 
   inline
-  class mozart::UnstableNode arrayLow(VM vm);
+  UnstableNode arrayLow(VM vm);
 
   inline
-  class mozart::UnstableNode arrayHigh(VM vm);
+  UnstableNode arrayHigh(VM vm);
 
   inline
-  class mozart::UnstableNode arrayGet(VM vm, class mozart::RichNode index);
+  UnstableNode arrayGet(VM vm, RichNode index);
 
   inline
-  void arrayPut(VM vm, class mozart::RichNode index, class mozart::RichNode value);
+  void arrayPut(VM vm, RichNode index, RichNode value);
 
   inline
-  class mozart::UnstableNode arrayExchange(VM vm, class mozart::RichNode index, class mozart::RichNode newValue);
+  UnstableNode arrayExchange(VM vm, RichNode index, RichNode newValue);
 
   inline
   void printReprToStream(VM vm, std::ostream & out, int depth, int width);

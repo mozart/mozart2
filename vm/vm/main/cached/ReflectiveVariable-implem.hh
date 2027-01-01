@@ -26,12 +26,12 @@ void TypeInfoOf<ReflectiveVariable>::sClone(SC sc, RichNode from, UnstableNode& 
 }
 
 inline
-class mozart::Space *  TypedRichNode<ReflectiveVariable>::home() {
+Space *  TypedRichNode<ReflectiveVariable>::home() {
   return _self.access<ReflectiveVariable>().home();
 }
 
 inline
-void  TypedRichNode<ReflectiveVariable>::addToSuspendList(VM vm, class mozart::RichNode variable) {
+void  TypedRichNode<ReflectiveVariable>::addToSuspendList(VM vm, RichNode variable) {
   _self.access<ReflectiveVariable>().addToSuspendList(vm, variable);
 }
 
@@ -46,17 +46,17 @@ void  TypedRichNode<ReflectiveVariable>::markNeeded(VM vm) {
 }
 
 inline
-void  TypedRichNode<ReflectiveVariable>::bind(VM vm, class mozart::RichNode src) {
+void  TypedRichNode<ReflectiveVariable>::bind(VM vm, RichNode src) {
   _self.access<ReflectiveVariable>().bind(vm, src);
 }
 
 inline
-void  TypedRichNode<ReflectiveVariable>::reflectiveBind(VM vm, class mozart::RichNode src) {
+void  TypedRichNode<ReflectiveVariable>::reflectiveBind(VM vm, RichNode src) {
   _self.access<ReflectiveVariable>().reflectiveBind(_self, vm, src);
 }
 
 inline
-void  TypedRichNode<ReflectiveVariable>::bindReadOnly(VM vm, class mozart::RichNode src) {
+void  TypedRichNode<ReflectiveVariable>::bindReadOnly(VM vm, RichNode src) {
   _self.access<ReflectiveVariable>().bindReadOnly(vm, src);
 }
 

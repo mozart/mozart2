@@ -97,7 +97,17 @@ static char *getEmacs()
       path = s + 1;
     }
 
-  panic(false,"Cannot find GNU Emacs or XEmacs.");
+  // look in PATH:
+  char found[MAX_PATH];
+  DWORD length = SearchPath(NULL,"runemacs.exe",NULL,sizeof(found),found,NULL);
+  if (length > 0 && length < sizeof(found))
+    return strdup(found);
+
+  panic(false,
+        "Cannot find GNU Emacs or XEmacs.\n\n"
+        "Install GNU Emacs, then add the directory of runemacs.exe to PATH, "
+        "or set the environment variable OZEMACS to the full path of "
+        "runemacs.exe.");
 
   return NULL;
 }

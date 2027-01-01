@@ -1,82 +1,78 @@
-# Setup a build environment on Mac OS
+# Mozart 2 on macOS
 
-## Required software
+Mozart 2 runs natively on Apple Silicon (arm64) and Intel (x86_64) Macs.
 
-In order to build the system on MacOS you need at least the 10.8 version of the operating system. This is very important because the C++ compiler shipped with earlier version will fail (there are no proper C++11 headers and limited libc++ support).
+## Installing
 
-Download and install the following tools:
+1.  Install an Emacs application: [Aquamacs](https://aquamacs.org/) or
+    [Emacs for Mac OS X](https://emacsformacosx.com/). Put it in the
+    *Applications* folder (or in *Applications* in your home folder): Mozart
+    looks for `Aquamacs.app` or `Emacs.app` there.
+2.  Download the `.dmg` file for your Mac from the
+    [releases](https://github.com/mozart/mozart2/releases):
+    `mozart2-<version>-aarch64-darwin.dmg` for Apple Silicon (M1 and later),
+    `mozart2-<version>-x86_64-darwin.dmg` for Intel.
+3.  Open it and drag *Mozart2* onto the *Applications* folder.
+4.  Open *Mozart2*. It starts Emacs with the Oz Programming Interface.
 
-*  [Mac OS development tools](http://developer.apple.com)
-*  [Homebrew](https://brew.sh/).
-*   Any emacs distribution, for instance [Aquamacs](http://aquamacs.org/).
+The application is not signed with an Apple Developer ID, so macOS blocks it
+the first time it is opened. Close the warning (do not move the application
+to the trash), then open *System Settings*, *Privacy & Security*, and click
+*Open Anyway* next to the message about Mozart2. Confirm, and open Mozart2
+again. Alternatively, run once in a terminal:
 
-### Homebrew cask
+    xattr -dr com.apple.quarantine /Applications/Mozart2.app
 
-In case you don't have plans to work on Mozart 2
-and you have Homebrew already installed,
-you can simply install it as a compiled binary via Homebrew's cask option:
+To check the installation, type `{Browse 'Hello, World!'}` in the Oz buffer,
+select it and choose *Oz*, *Feed Region* in the menu: the Browser window
+shows the message.
 
-```shell
-brew tap dskecse/tap
-brew install --cask mozart2
-```
-
-### Homebrew formula
-
-You can easily build Mozart 2 with Homebrew if you just want to install directly from the git repository.
-If you want to work on Mozart 2, follow instructions in the next section instead.
-
-```shell
-brew tap eregon/mozart2
-brew install --HEAD mozart2
-```
-
-If something goes wrong, it might be intersting to check the contents of the logs
-in `~/Library/Logs/Homebrew/llvm_for_mozart2` and `~/Library/Logs/Homebrew/mozart2`.
-
-### Installing dependencies
-
-*  Install CMake if you do not have it already: `brew install cmake`
-*  Install the boost libraries: `brew install boost --c++11` (compare the version with the one in [README.md](README.md#requirements)).
-*  Install *llvm* and *clang*. You need to keep note of the directory containing the sources and the one containing the built files.
-
-The most common problem on OS X is to not build using `libc++`, which is required for proper C++11 support.
-One needs therefore to pass specific `CMAKE_CXX_FLAGS` as written below.
-
-Depending on the OS X version the location of C++11 headers changes:
-
-* OS X 10.6 and 10.7: `/usr/lib/c++/v1`
-* OS X 10.8: `/Library/Developer/CommandLineTools/usr/lib/c++/v1`
-
-Replace `<CXX11_HEADERS>` below by this path.
-
-```
-    $ curl -O http://llvm.org/releases/3.2/llvm-3.2.src.tar.gz
-    $ tar xvfz llvm-3.2.src.tar.gz && mv llvm-3.2.src llvm
-    $ cd llvm/tools
-    $ curl -O http://llvm.org/releases/3.2/clang-3.2.src.tar.gz
-    $ tar xvfz clang-3.2.src.tar.gz && mv clang-3.2.src clang
-    $ cd ../../ && mkdir build-llvm && cd build-llvm
-    $ cmake -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
-            -DCMAKE_CXX_FLAGS="-stdlib=libc++ -I<CXX11_HEADERS>" \
-            -DCMAKE_BUILD_TYPE=Release ../llvm
-    $ make     
-```      
-We will refer to `LLVM_SOURCES` and to `LLVM_BUILD` whenever we refer to the sources and the build directories of LLVM.
+The Mozart tools are in `/Applications/Mozart2.app/Contents/Resources/bin`.
+Add this directory to your `PATH` to use `ozc` and `ozengine` in a terminal.
+With the [Oz extension](https://marketplace.visualstudio.com/items?itemName=mozart-oz.vscode-oz)
+of Visual Studio Code, set the path of `ozengine` in its settings to
+`/Applications/Mozart2.app/Contents/Resources/bin/ozengine`.
 
 ## Building
-With all the dependencies installed you can do:
 
-```
-    $ git clone --recursive https://github.com/mozart/mozart2.git
-    $ mkdir build && cd build
-    $ cmake -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
-            -DCMAKE_CXX_FLAGS="-stdlib=libc++ -I<CXX11_HEADERS>" \
-            -DLLVM_SRC_DIR=LLVM_SOURCES -DLLVM_BUILD_DIR=LLVM_BUILD \
-            -DCMAKE_BUILD_TYPE=Release ../mozart2
-    $ make -j `sysctl -n hw.ncpu`
-    $ make install
-``` 
+Install the Xcode command line tools (`xcode-select --install`),
+[Homebrew](https://brew.sh/), a Java runtime (CI uses 17) and the
+dependencies:
 
-## Common problems
-If you already have any of the dependencies installed chances are that they were linked against *libstdc++* and this will produce errors during the build process. That is mostly the case if you already had a Boost distribution installed. In that case please reinstall them or build them in another place and **be sure** that during the build process the *right* ones are chosen.
+    brew install cmake ninja boost gmp tcl-tk@8 emacs
+
+Mozart uses the Tcl/Tk 8 API, and the Tcl/Tk framework that comes with
+macOS is too old: its windows stay blank. CMake must be told to use
+Homebrew's `tcl-tk@8`:
+
+    git clone --recursive https://github.com/mozart/mozart2.git
+    cd mozart2
+    tk="$(brew --prefix tcl-tk@8)"
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      "-DCMAKE_PREFIX_PATH=$tk;$(brew --prefix)" \
+      "-DTCL_INCLUDE_PATH=$tk/include/tcl-tk" \
+      "-DTK_INCLUDE_PATH=$tk/include/tcl-tk" \
+      "-DTCL_LIBRARY=$tk/lib/libtcl8.6.dylib" \
+      "-DTK_LIBRARY=$tk/lib/libtk8.6.dylib" \
+      "-DTCL_TCLSH=$tk/bin/tclsh8.6"
+    cmake --build build
+    cmake --build build --target platform-test vmtest
+    ctest --test-dir build --output-on-failure
+
+`cmake --install build` then installs Mozart in `/usr/local` (change it with
+`-DCMAKE_INSTALL_PREFIX=...`). This installation uses the Homebrew libraries.
+
+## Packaging
+
+The `.dmg` contains `Mozart2.app`, made by the CPack *Bundle* generator from
+the files in [macos](macos). Configure with `-DMOZART_BUNDLE_DEPENDENCIES=ON`
+so that installing copies the libraries from Homebrew (GMP, Tcl/Tk) and the
+Tcl/Tk scripts into the installation, which then works on Macs without
+Homebrew:
+
+    cmake -S . -B build -DMOZART_BUNDLE_DEPENDENCIES=ON ... # as above
+    cmake --build build
+    cd build && cpack -G Bundle
+
+CI builds the `.dmg` of both architectures this way, and checks that it works
+with Homebrew's libraries hidden, see [README.CI.md](README.CI.md).

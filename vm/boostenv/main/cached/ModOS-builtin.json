@@ -319,6 +319,22 @@
       ]
     },
     {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::TCPAcceptorPort",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::TCPAcceptorPort::get",
+      "name": "tcpAcceptorPort",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "acceptor",
+          "kind": "In"
+        },
+        {
+          "name": "result",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::boostenv::builtins::ModOS::TCPAccept",
       "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::TCPAccept::get",
       "name": "tcpAccept",

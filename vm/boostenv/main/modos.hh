@@ -250,7 +250,7 @@ public:
       }
 
       if (ec)
-        raiseOSError(vm, "getDir", ec);
+        raiseOSFileError(vm, "getDir", ec, directory);
 
       {
         OzListBuilder builder(vm);
@@ -293,7 +293,7 @@ public:
       boost::system::error_code ec;
       boost::filesystem::current_path(dirStr, ec);
       if (ec) {
-        raiseOSError(vm, "chdir", ec);
+        raiseOSFileError(vm, "chdir", ec, dir);
       }
     }
   };
@@ -341,8 +341,10 @@ public:
                           strMode.data());
       }
 
-      if (file == nullptr)
-        raiseLastOSError(vm, "fopen");
+      if (file == nullptr) {
+        boost::system::error_code ec(errno, boost::system::generic_category());
+        raiseOSFileError(vm, "fopen", ec, fileName);
+      }
 
       result = build(vm, std::make_shared<WrappedFile>(file));
     }

@@ -69,6 +69,15 @@ define
 
    TestFiles = {Application.getArgs plain}
 
+   %% A test that blocks would end the program as if all tests had passed,
+   %% since the VM stops when no thread can run.  This thread keeps it
+   %% running, and fails if the tests take too long.
+   thread
+      {Delay 600000}
+      {Info 'Timeout: a test is blocked or too slow'}
+      {Application.exit 1}
+   end
+
    for File in TestFiles do
       CompiledFunctor = if {List.last File} == &f then
 			   {Pickle.load File}
@@ -92,4 +101,6 @@ define
       end
       {NewLine}
    end
+
+   {Application.exit 0}
 end

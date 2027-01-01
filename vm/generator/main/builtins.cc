@@ -352,21 +352,19 @@ void ModuleDef::makeBuiltinDefsOutput(llvm::raw_fd_ostream& header,
   }
 
   code << "\n";
-  code << "    UnstableField fields[" << builtins.size() << "];\n";
-
-  size_t i = 0;
-  for (auto iter = builtins.begin(); iter != builtins.end(); ++iter, ++i) {
-    code << "    fields[" << i << "].feature = build(vm, ";
+  // No index or count here: as this code is committed, they would make two
+  // branches that add a builtin conflict, or merge into a wrong count.
+  code << "    UnstableField fields[] = {\n";
+  for (auto iter = builtins.begin(); iter != builtins.end(); ++iter) {
+    code << "      {build(vm, ";
     iter->nameExpr->printPretty(code, nullptr, context->getPrintingPolicy());
-    code << ");\n";
-
-    code << "    fields[" << i << "].value = build(vm, instance"
-         << iter->cppName << ");\n";
+    code << "), build(vm, instance" << iter->cppName << ")},\n";
   }
+  code << "    };\n";
 
   code << "    UnstableNode label = build(vm, \"export\");\n";
-  code << "    UnstableNode module = buildRecordDynamic(vm, label, "
-       << builtins.size() << ", fields);\n";
+  code << "    UnstableNode module = buildRecordDynamic(\n";
+  code << "      vm, label, std::extent<decltype(fields)>::value, fields);\n";
   code << "    initModule(vm, std::move(module));\n";
   code << "  }\n";
 

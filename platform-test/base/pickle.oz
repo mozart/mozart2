@@ -26,6 +26,7 @@ import
    %BootPickle(pack:Pack unpack:Unpack) at 'x-oz://boot/Pickle'
    Pickle(pack:Pack unpack:Unpack packWithReplacements:PackWithReplacements)
    BootName(newUnique:NewUniqueName newNamed:NewNamedName) at 'x-oz://boot/Name'
+   BootPickle at 'x-oz://boot/Pickle'
 export
    Return
 define
@@ -35,6 +36,18 @@ define
       catch error(dp(generic 'pickle:resources'
                      _ ('Resources'#X)|_) ...) then
          X
+      end
+   end
+
+   %% P must raise the error Call of the OS module about the file Name
+   proc {FileError P Call Name}
+      Result = try {P} noError
+               catch system(os(os C _ Description) ...) then C#Description
+               end
+   in
+      case Result of !Call#Description then
+         true = {List.isPrefix {Reverse {Append ": " Name}}
+                 {Reverse {AtomToString Description}}}
       end
    end
 
@@ -139,6 +152,20 @@ define
                    true = (A \= B)
                end
            )
+
+           %% These read garbage, and sometimes aborted the VM
+           loadMissingFile(
+               proc {$} Name = "/no/such/file" in
+                   {FileError proc {$} {BootPickle.load Name _} end 'open' Name}
+               end
+               keys:[pickle])
+
+           saveToMissingFolder(
+               proc {$} Name = "/no/such/folder/file" in
+                   {FileError proc {$} {BootPickle.save x nil Name} end
+                    'open' Name}
+               end
+               keys:[pickle])
 
            packWithReplacementsTopLevel(
                proc {$}

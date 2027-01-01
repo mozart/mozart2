@@ -27,6 +27,8 @@
 
 #include "../mozartcore.hh"
 
+#include <cerrno>
+#include <cstring>
 #include <fstream>
 
 #ifndef MOZART_GENERATOR
@@ -40,6 +42,22 @@ namespace builtins {
 ///////////////////
 
 class ModPickle: public Module {
+private:
+  // Raise the same exception as the OS module, with the name of the file.
+  // Raising does not run destructors: close the file before.
+  static void MOZART_NORETURN raiseFileError(VM vm, const char* function,
+                                             int errnum, RichNode fileNameVS) {
+    atom_t description;
+    {
+      std::string text;
+      ozVSGet(vm, fileNameVS, ozVSLengthForBuffer(vm, fileNameVS), text);
+      text = std::string(errnum == 0 ? "No data" : std::strerror(errnum)) +
+        ": " + text;
+      description = vm->getAtom(text);
+    }
+    raiseSystem(vm, "os", "os", function, (nativeint) errnum, description);
+  }
+
 public:
   ModPickle(): Module("Pickle") {}
 
@@ -80,11 +98,27 @@ public:
 
     static void call(VM vm, In value, In temporaryReplacement, In fileNameVS) {
       size_t fileNameSize = ozVSLengthForBuffer(vm, fileNameVS);
-      std::string fileName;
-      ozVSGet(vm, fileNameVS, fileNameSize, fileName);
+      const char* failed = nullptr;
+      int errnum = 0;
+      {
+        std::string fileName;
+        ozVSGet(vm, fileNameVS, fileNameSize, fileName);
 
-      std::ofstream file(fileName, std::ios_base::binary);
-      pickle(vm, value, temporaryReplacement, file);
+        errno = 0;
+        std::ofstream file(fileName, std::ios_base::binary);
+        if (!file.is_open()) {
+          failed = "open";
+        } else {
+          pickle(vm, value, temporaryReplacement, file);
+          errno = 0;
+          file.close();
+          if (!file)
+            failed = "write";
+        }
+        errnum = errno;
+      }
+      if (failed != nullptr)
+        raiseFileError(vm, failed, errnum != 0 ? errnum : EIO, fileNameVS);
     }
   };
 
@@ -94,11 +128,27 @@ public:
 
     static void call(VM vm, In fileNameVS, Out result) {
       size_t fileNameSize = ozVSLengthForBuffer(vm, fileNameVS);
-      std::string fileName;
-      ozVSGet(vm, fileNameVS, fileNameSize, fileName);
+      const char* failed = nullptr;
+      int errnum = 0;
+      {
+        std::string fileName;
+        ozVSGet(vm, fileNameVS, fileNameSize, fileName);
 
-      std::ifstream file(fileName, std::ios_base::binary);
-      result = unpickle(vm, file);
+        errno = 0;
+        std::ifstream file(fileName, std::ios_base::binary);
+        if (!file.is_open()) {
+          failed = "open";
+          errnum = errno != 0 ? errno : EIO;
+        } else if (file.peek() == std::ifstream::traits_type::eof()) {
+          // An empty file, or a folder, which some systems can open
+          failed = "read";
+          errnum = errno;
+        } else {
+          result = unpickle(vm, file);
+        }
+      }
+      if (failed != nullptr)
+        raiseFileError(vm, failed, errnum, fileNameVS);
     }
   };
 };

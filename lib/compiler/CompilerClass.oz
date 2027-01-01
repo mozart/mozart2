@@ -761,6 +761,16 @@ in
       %% Managing registration of interfaces
       %%
 
+      meth register(P)
+         %% newListener takes QueueLock while the narrator holds its
+         %% registration lock, whereas the queue methods call tell, which
+         %% takes the registration lock, while they hold QueueLock.  Take
+         %% QueueLock first here too, or the two can deadlock.
+         lock self.QueueLock then
+            Narrator.'class', register(P)
+         end
+      end
+
       meth newListener(P)
          {self.Compiler newListener(P)}
          lock self.QueueLock then

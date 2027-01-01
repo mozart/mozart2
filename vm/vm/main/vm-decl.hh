@@ -102,6 +102,25 @@ public:
     return false;
   }
 
+// Time slices
+public:
+  // An environment that shares the VM between threads by time increments
+  // this counter at the end of each time slice, from any thread.  The VM
+  // preempts its running thread at the next call after it changes.
+  const std::atomic<std::uint32_t>& timeSliceCounter() {
+    return _timeSliceCounter;
+  }
+
+  // Called by the VM, from its own thread, when it sees the counter change
+  virtual void onTimeSliceEnd(VM vm) {
+  }
+protected:
+  void endTimeSlice() {
+    _timeSliceCounter.fetch_add(1, std::memory_order_relaxed);
+  }
+private:
+  std::atomic<std::uint32_t> _timeSliceCounter{0};
+
 // The following methods assume a single VM per process
 public:
   // Must only be used for initialization
@@ -344,6 +363,9 @@ public:
     _referenceTime.store(value, std::memory_order_release);
   }
 private:
+  inline
+  bool testTimeSliceEnd();
+
   bool testAndClearPreemptRequested() {
     return !_preemptRequestedNot.test_and_set(std::memory_order_acquire);
   }
@@ -427,6 +449,8 @@ private:
   // Flags set externally for preemption etc.
   // TODO Use atomic data types
   bool _envUseDynamicPreemption;
+  const std::atomic<std::uint32_t>* _timeSliceCounter;
+  std::uint32_t _timeSliceSeen;
   std::atomic_flag _preemptRequestedNot;
   std::atomic_flag _exitRunRequestedNot;
   std::atomic_flag _gcRequestedNot;

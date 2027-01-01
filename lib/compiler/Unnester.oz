@@ -2728,6 +2728,8 @@ define
          [] fColonEquals(L R C) then fColonEquals({EP L} {EP R} {CS C})
          [] fFOR(Ds B C) then fFOR({Map Ds FP} {SP B} {CS C})
          [] fWhile(E B C) then fWhile({TP E} {SP B} {CS C})
+         [] fListComprehension(Es Ls B C) then
+            fListComprehension({Map Es LP} {Map Ls LP} {OptP B SP} {CS C})
          end
       end
 
@@ -2803,6 +2805,8 @@ define
          [] fDotAssign(L R C) then fDotAssign({EP L} {EP R} {FS C})
          [] fColonEquals(L R C) then fColonEquals({EP L} {EP R} {FS C})
          [] fFOR(Ds B C) then fFOR({Map Ds FP} {SP B} {FS C})
+         [] fListComprehension(Es Ls B C) then
+            fListComprehension({Map Es LP} {Map Ls LP} {OptP B SP} {FS C})
          end
       end
 
@@ -2841,6 +2845,22 @@ define
                      {EP E1} {EP E2}
                      if E3==unit then unit else {EP E3} end)
                end)
+         [] forRecord(F X E) then forRecord(F X {EP E})
+         [] forFlag(_) then D
+         end
+      end
+
+      %% the optional parts of a list comprehension are unit if missing
+      fun {OptP P F}
+         if P==unit then unit else {F P} end
+      end
+
+      %% the outputs and the levels of a list comprehension
+      fun {LP P}
+         case P
+         of forExpression(E C) then forExpression({TP E} {OptP C EP})
+         [] fForComprehensionLevel(Ds E C) then
+            fForComprehensionLevel({Map Ds FP} {OptP E EP} C)
          end
       end
    in

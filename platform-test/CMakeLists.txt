@@ -1,166 +1,104 @@
 include(CTest)
-# base folder
-set(BASE_FUNCTORS
-    "conversion.oz" "float.oz"
-    #"int.oz" "record.oz"
-    "exception.oz" "type.oz"
-    #"guards.oz" "byneed.oz" "future.oz"
-    #"misc.oz" "instruction.oz" "compiler.oz" "except.oz"
-    "dictionary.oz" "listComprehension.oz"
-    #"ofs.oz" #FIXME blocks at t1: X^foo=100 suspends.
-    "pickle.oz" "open.oz" "known_stubs.oz"
-    #"pickles.oz" "unix.oz"
-    #"weakdictionary.oz" "weakdictionaryGC.oz"
-    #"finalize.oz" "gc.oz"
-    "state.oz" "thread.oz" "fdSyntax.oz"
-    #"vm.oz" #FIXME vm tests are buggy, see #313.
-    "unify.oz"
-    "reflection.oz" "serializer.oz"
-    "socketport.oz" "compilerlistener.oz"
+# Each .oz file in these folders is a test, unless it is in DISABLED_TESTS.
+#
+# These folders are left out:
+# - fd, fs, scheduling: finite domains and sets are not implemented;
+# - interactive, lib, tools: not tests for simple_runner.oz.
+set(TEST_FOLDERS
+    base
+    bench
+    debug
+    doc
+    dp
+    dp-bench
+    space
+    unify
 )
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/base")
-foreach(FUNCTOR ${BASE_FUNCTORS})
-  set(BASE_FUNCTORS_OZ ${BASE_FUNCTORS_OZ} "/base/${FUNCTOR}")
+
+# One per line and sorted, so that branches that enable tests merge easily.
+# To enable a test, remove its line.
+set(DISABLED_TESTS
+    "base/byneed.oz"
+    "base/compiler.oz"
+    "base/except.oz"
+    "base/finalize.oz"
+    "base/future.oz"
+    "base/gc.oz"
+    "base/gc2.oz"
+    "base/guards.oz"
+    "base/instruction.oz"
+    "base/int.oz"
+    "base/misc.oz"
+    "base/ofs.oz" # blocks at t1: X^foo=100 suspends
+    "base/pickles.oz"
+    "base/record.oz"
+    "base/unix.oz"
+    "base/vm.oz" # the vm tests are buggy, see #313
+    "base/weakdictionary.oz"
+    "base/weakdictionaryGC.oz"
+    "bench/bridge.oz"
+    "bench/fd.oz"
+    "bench/knights.oz"
+    "bench/nrev.oz"
+    "doc/api_tk.oz" # needs a display, see doc/README.md
+    "dp-bench/Manager.oz"
+    "dp-bench/copy.oz"
+    "dp-bench/run.oz"
+    "dp-bench/speed.oz"
+    "dp/TestMisc.oz"
+    "dp/basicfault.oz"
+    "dp/caching.oz"
+    "dp/cell.oz"
+    "dp/cellAndLock.oz"
+    "dp/credit.oz"
+    "dp/credit_circle.oz"
+    "dp/equality.oz"
+    "dp/fault_state.oz"
+    "dp/huge.oz"
+    "dp/init_settings.oz"
+    "dp/maxi.oz"
+    "dp/mini.oz"
+    "dp/object.oz"
+    "dp/objectAndLock.oz"
+    "dp/object_proc_port.oz"
+    "dp/parallel-search.oz"
+    "dp/port.oz"
+    "dp/table.oz"
+    "dp/template.oz"
+    "dp/variable.oz"
+    "dp/variable2.oz"
+    "space/basic.oz"
+    "space/lp.oz"
+    "space/queens.oz"
+    "space/sit-check.oz"
+    "unify/cast.oz"
+)
+
+set(TEST_FUNCTORS "")
+set(DEBUG_FUNCTORS_OZ "")
+foreach(FOLDER ${TEST_FOLDERS})
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${FOLDER}")
+  file(GLOB FUNCTORS CONFIGURE_DEPENDS
+       RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
+       "${CMAKE_CURRENT_SOURCE_DIR}/${FOLDER}/*.oz")
+  list(REMOVE_ITEM FUNCTORS ${DISABLED_TESTS})
+  foreach(FUNCTOR ${FUNCTORS})
+    # The debug folder is compiled with -g
+    if(FOLDER STREQUAL "debug")
+      list(APPEND DEBUG_FUNCTORS_OZ "/${FUNCTOR}")
+    else()
+      list(APPEND TEST_FUNCTORS "/${FUNCTOR}")
+    endif()
+  endforeach()
 endforeach()
-# bench folder
-set(BENCH_FUNCTORS
-    #"bridge.oz"
-    "compiler.oz" "diff.oz"
-    #"fd.oz" "knights.oz" "nrev.oz"
-    "port.oz" "rec.oz" "tak.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bench")
-foreach(FUNCTOR ${BENCH_FUNCTORS})
-  set(BENCH_FUNCTORS_OZ ${BENCH_FUNCTORS_OZ} "/bench/${FUNCTOR}")
+foreach(FUNCTOR ${DISABLED_TESTS})
+  if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${FUNCTOR}")
+    message(SEND_ERROR "${FUNCTOR} is in DISABLED_TESTS but does not exist")
+  endif()
 endforeach()
 
-# debug folder
-set(DEBUG_FUNCTORS
-    "stacktrace_line_num.oz" "gc.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/debug")
-foreach(FUNCTOR ${DEBUG_FUNCTORS})
-  set(DEBUG_FUNCTORS_OZ ${DEBUG_FUNCTORS_OZ} "/debug/${FUNCTOR}")
-endforeach()
-
-# dp folder
-set(DP_FUNCTORS
-    #"basicfault.oz"
-    #"caching.oz" "cellAndLock.oz" "cell.oz" "credit_circle.oz"
-    #"credit.oz"
-    #"equality.oz" "fault_state.oz" "huge.oz" "init_settings.oz"
-    #"maxi.oz" "mini.oz" "objectAndLock.oz" "object.oz" "object_proc_port.oz"
-    #"parallel-search.oz" "port.oz" "table.oz"
-    #"template.oz"
-    #"TestMisc.oz"
-    "url.oz"
-    #"variable2.oz" "variable.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/dp")
-foreach(FUNCTOR ${DP_FUNCTORS})
-  set(DP_FUNCTORS_OZ ${DP_FUNCTORS_OZ} "/dp/${FUNCTOR}")
-endforeach()
-# dp-bench folder
-set(DP_BENCH_FUNCTORS
-    "Client.oz"
-    #"copy.oz" "Manager.oz" "run.oz" "speed.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/dp-bench")
-foreach(FUNCTOR ${DP_BENCH_FUNCTORS})
-  set(DP_BENCH_FUNCTORS_OZ ${DP_BENCH_FUNCTORS_OZ} "/dp-bench/${FUNCTOR}")
-endforeach()
-# fd folder
-set(FD_FUNCTORS
-    #"alpha.oz" "binpacking.oz" "boundsdistinct.oz" "bridge.oz" "bridge_noterm.oz"
-    #"buildhouse.oz" "cars.oz" "change.oz" "coins.oz" "college.oz"
-    #"color.oz" "conference.oz" "configuration.oz"
-    #"constrdisj.oz" "diagnosis.oz"
-    #"distribute.oz" "divmod.oz" "donald.oz" "dsum.oz" "equations.oz"
-    #"family.oz" "filter.oz" "fraction.oz" "grocery.oz" "guards.oz" "houses.oz"
-    #"hubert.oz" "kalotan.oz" "knights.oz" "magicsequence.oz" "magicsquare.oz"
-    #"mapcoloring.oz" "misc1.oz" "misc2.oz" "money.oz" "multiply.oz"
-    #"pel.oz" "permutation.oz" "photo.oz" "pigeon.oz" "pythagoras.oz"
-    #"queens.oz" "safe.oz" "schur.oz" "srat.oz" "students.oz" "sumabs.oz"
-    #"tiling.oz" "train.oz" "warehouse.oz" "watlasm.oz" "zebra.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fd")
-foreach(FUNCTOR ${FD_FUNCTORS})
-  set(FD_FUNCTORS_OZ ${FD_FUNCTORS_OZ} "/fd/${FUNCTOR}")
-endforeach()
-# fs folder
-set(FS_FUNCTORS
-    #"crew.oz" "denys.oz" "golf.oz" "golf-reified.oz" "hamming.oz" "knapsack.oz"
-    #"manuel_constr.oz"
-    #"manuel.oz" "misc.oz" "steiner.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fs")
-foreach(FUNCTOR ${FS_FUNCTORS})
-  set(FS_FUNCTORS_OZ ${FS_FUNCTORS_OZ} "/fs/${FUNCTOR}")
-endforeach()
-# interactive folder
-set(INTERACTIVE_FUNCTORS
-    #"error-messages.oz" "explorer.oz" "errors.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/interactive")
-foreach(FUNCTOR ${INTERACTIVE_FUNCTORS})
-  set(INTERACTIVE_FUNCTORS_OZ ${INTERACTIVE_FUNCTORS_OZ} "/interactive/${FUNCTOR}")
-endforeach()
-# lib folder
-set(LIB_FUNCTORS
-    #"compute-tests.oz" "engine.oz"
-    #"failed.oz" "help-bench.oz"
-    #"help-string.oz"
-    #"make-bench.oz"
-    #"passed.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/lib")
-foreach(FUNCTOR ${LIB_FUNCTORS})
-  set(LIB_FUNCTORS_OZ ${LIB_FUNCTORS_OZ} "/lib/${FUNCTOR}")
-endforeach()
-# scheduling folder
-set(SCHEDULING_FUNCTORS
-    #"abz6.oz"
-    #"compilers.oz" "enum.oz" "greedy.oz" "local.oz" "localUtils.oz" "order.oz"
-    #"product.oz"
-    #"resourceConstraints.oz" "resourceEnumeration.oz" "search.oz" "shuffle.oz" "swaps.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/scheduling")
-foreach(FUNCTOR ${SCHEDULING_FUNCTORS})
-  set(SCHEDULING_FUNCTORS_OZ ${SCHEDULING_FUNCTORS_OZ} "/scheduling/${FUNCTOR}")
-endforeach()
-# space folder
-set(SPACE_FUNCTORS
-    #"basic.oz" "lp.oz" "queens.oz" "sit-check.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/space")
-foreach(FUNCTOR ${SPACE_FUNCTORS})
-  set(SPACE_FUNCTORS_OZ ${SPACE_FUNCTORS_OZ} "/space/${FUNCTOR}")
-endforeach()
-# doc folder: generated from doc/mozart-1.4 by doc/generate.py
-# (doc/api_tk.oz needs a display and is not run here, see doc/README.md)
-set(DOC_FUNCTORS
-    "api_surface.oz" "properties.oz" "examples.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/doc")
-foreach(FUNCTOR ${DOC_FUNCTORS})
-  set(DOC_FUNCTORS_OZ ${DOC_FUNCTORS_OZ} "/doc/${FUNCTOR}")
-endforeach()
-# unify folder
-set(UNIFY_FUNCTORS
-    #"cast.oz"
-)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/unify")
-foreach(FUNCTOR ${UNIFY_FUNCTORS})
-  set(UNIFY_FUNCTORS_OZ ${UNIFY_FUNCTORS_OZ} "/unify/${FUNCTOR}")
-endforeach()
-set(TEST_FUNCTORS ${BASE_FUNCTORS_OZ} ${BENCH_FUNCTORS_OZ}
-    ${DP_FUNCTORS_OZ} ${DP_BENCH_FUNCTORS_OZ}
-    ${FD_FUNCTORS_OZ} ${FS_FUNCTORS_OZ} ${INTERACTIVE_FUNCTORS_OZ}
-    ${LIB_FUNCTORS_OZ} ${SCHEDULING_FUNCTORS_OZ}
-    ${SPACE_FUNCTORS_OZ} ${UNIFY_FUNCTORS_OZ} ${DOC_FUNCTORS_OZ})
 set(TEST_FUNCTORS_OZF "")
-set(TEST_FUNCTORS_WITH_LIB ${TEST_FUNCTORS} ${LIB_FUNCTORS_OZ})
-foreach(FUNCTOR ${TEST_FUNCTORS_WITH_LIB})
+foreach(FUNCTOR ${TEST_FUNCTORS})
     set(FUNCTOR_OZ "${CMAKE_CURRENT_SOURCE_DIR}${FUNCTOR}")
     set(FUNCTOR_OZF "${CMAKE_CURRENT_BINARY_DIR}${FUNCTOR}f")
     set(TEST_FUNCTORS_OZF ${TEST_FUNCTORS_OZF} "${FUNCTOR_OZF}")

@@ -12,7 +12,7 @@ set(BASE_FUNCTORS
     #"pickles.oz" "unix.oz"
     #"weakdictionary.oz" "weakdictionaryGC.oz"
     #"finalize.oz" "gc.oz"
-    "state.oz" "thread.oz"
+    "state.oz" "thread.oz" "fdSyntax.oz"
     #"vm.oz" #FIXME vm tests are buggy, see #313.
     "unify.oz"
     "reflection.oz" "serializer.oz"

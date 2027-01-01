@@ -303,9 +303,19 @@ public:
     Tmpnam(): Builtin("tmpnam") {}
 
     static void call(VM vm, Out result) {
-      // TODO Windows
-      std::string filename =
-        std::string("/tmp/temp-") + vm->genUUID().toString();
+#ifdef MOZART_WINDOWS
+      // With slashes, as the other file names that we return
+      boost::system::error_code ec;
+      std::string directory =
+        boost::filesystem::temp_directory_path(ec).generic_string();
+      if (ec)
+        raiseOSError(vm, "tmpnam", ec);
+      if (directory.empty() || directory.back() != '/')
+        directory += '/';
+#else
+      std::string directory = "/tmp/";
+#endif
+      std::string filename = directory + "temp-" + vm->genUUID().toString();
       result = build(vm, vm->getAtom(filename));
     }
   };

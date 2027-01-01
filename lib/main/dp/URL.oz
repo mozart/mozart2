@@ -178,21 +178,55 @@ prepare
 define
 
    %% a url may contain occurrences of %XY escape sequences
-   %% Here is how to decode them
+   %% Here is how to decode them.  Consecutive sequences are the UTF-8
+   %% encoding of the characters they stand for; the bytes that are not
+   %% valid UTF-8 are taken as characters, as in old (latin1) urls.
 
    local
       D = x(&0:0 &1:1 &2:2 &3:3 &4:4 &5:5 &6:6 &7:7 &8:8 &9:9
             &a:10 &b:11 &c:12 &d:13 &e:14 &f:15
             &A:10 &B:11 &C:12 &D:13 &E:14 &F:15)
    in
+      %% Bs are the bytes of the sequences at the start of L
+      proc {EscapedBytes L ?Bs ?Rest}
+         case L of &%|X1|X2|T then Br in
+            Bs = (D.X1*16)+D.X2|Br
+            {EscapedBytes T ?Br ?Rest}
+         else Bs=nil Rest=L end
+      end
+
+      %% read N continuation bytes; unit if there are not that many
+      fun {Continue N Bs Code}
+         if N==0 then Code#Bs
+         else
+            case Bs of B|Br andthen B div 64==2 then
+               {Continue N-1 Br Code*64 + B mod 64}
+            else unit end
+         end
+      end
+
+      fun {DecodeUTF8 Bs Rest}
+         case Bs of nil then Rest
+         [] B|Br then
+            %% Min excludes overlong encodings
+            Min#X = if     B div 32==6  then 0x80   #{Continue 1 Br B mod 32}
+                    elseif B div 16==14 then 0x800  #{Continue 2 Br B mod 16}
+                    elseif B div 8 ==30 then 0x10000#{Continue 3 Br B mod 8}
+                    else 0#unit end
+         in
+            case X of Code#Bt andthen Code>=Min andthen Code=<0x10FFFF
+               andthen (Code<0xD800 orelse Code>0xDFFF)
+            then Code|{DecodeUTF8 Bt Rest}
+            else B|{DecodeUTF8 Br Rest} end
+         end
+      end
+
       fun {Decode L}
          case L of nil then nil
-         [] H|T then
-            if H==&% then
-               case T of X1|X2|T then
-                  (D.X1*16)+D.X2 | {Decode T}
-               else H | {Decode T} end
-            else H | {Decode T} end
+         [] &%|_|_|_ then Bs Rest in
+            {EscapedBytes L ?Bs ?Rest}
+            {DecodeUTF8 Bs {Decode Rest}}
+         [] H|T then H|{Decode T}
          end
       end
    end
@@ -596,11 +630,16 @@ define
 
    %% for producing really normalized url vstrings, we need to encode
    %% its components.  Encode performs the `escape encoding' of a
-   %% string (e.g. a single path component).
+   %% string (e.g. a single path component): each byte of the UTF-8
+   %% encoding of a special character becomes %XY.
 
    local
       D = x(0:&0 1:&1 2:&2 3:&3 4:&4 5:&5 6:&6 7:&7 8:&8 9:&9
             10:&a 11:&b 12:&c 13:&d 14:&e 15:&f)
+
+      fun {Escape Byte T}
+         &%|D.(Byte div 16)|D.(Byte mod 16)|T
+      end
    in
       fun {Encode S}
          case S of nil then nil
@@ -624,10 +663,21 @@ define
                H==&+ orelse
                H==&$ orelse
                H==&,
-            then H|{Encode T} else
-               X1 = H div 16
-               X2 = H mod 16
-            in &%|D.X1|D.X2|{Encode T} end
+            then H|{Encode T}
+            elseif H<0x80 then {Escape H {Encode T}}
+            elseif H<0x800 then
+               {Escape 0xC0 + H div 64
+                {Escape 0x80 + H mod 64 {Encode T}}}
+            elseif H<0x10000 then
+               {Escape 0xE0 + H div 4096
+                {Escape 0x80 + (H div 64) mod 64
+                 {Escape 0x80 + H mod 64 {Encode T}}}}
+            else
+               {Escape 0xF0 + H div 262144
+                {Escape 0x80 + (H div 4096) mod 64
+                 {Escape 0x80 + (H div 64) mod 64
+                  {Escape 0x80 + H mod 64 {Encode T}}}}}
+            end
          end
       end
    end

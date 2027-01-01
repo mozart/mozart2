@@ -62,7 +62,7 @@ define
 
       url(
          ascii(proc {$}
-                  if {URL.toString "föo"}=="f%f6o" then skip
+                  if {URL.toString "föo"}=="f%c3%b6o" then skip
                   else raise url_ascii_failed end end
                end
                keys:[url])

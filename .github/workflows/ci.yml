@@ -44,24 +44,40 @@ env:
 jobs:
   # The generated files committed in the repository must be up to date.  The
   # generator of the C++ sources needs a given version of Clang: use the one
-  # pinned in shell.nix.
+  # pinned in shell.nix.  The source archive contains what it generated.
   generated:
-    name: Generated files
+    name: Generated files and source archive
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
+          fetch-depth: 0  # for `git describe`, which sets the version
           persist-credentials: false
 
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
       - name: Check the generated files
         run: |
-          nix-shell --run "cmake -S . -B build $CMAKE_COMMON \
+          nix-shell --run "cmake -S . -B $RUNNER_TEMP/build $CMAKE_COMMON \
+            -DMOZART_CACHED_BUILD=OFF \
             -DMOZART_BOOST_USE_STATIC_LIBS=OFF -DBoost_USE_STATIC_LIBS=OFF &&
-            cmake --build build --target check-generated"
+            cmake --build $RUNNER_TEMP/build --target check-generated"
+
+      # The build directory is outside of the sources, as all the files there
+      # go into the archive.
+      - name: Make the source archive
+        run: nix-shell --run "cmake --build $RUNNER_TEMP/build --target dist"
+
+      - name: Find the source archive
+        id: packages
+        run: bash .github/list-packages.sh "$RUNNER_TEMP/build" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.packages.outputs.tgz }}
+          archive: false
 
   # Full build: bootcompiler, VM, all .ozf, tests, Linux packages.
   linux:
@@ -489,7 +505,7 @@ jobs:
   # that the release below is tested without making one.
   release-files:
     name: Release files
-    needs: [linux, unix-vm, windows]
+    needs: [generated, linux, unix-vm, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -510,6 +526,7 @@ jobs:
             x86_64-darwin.dmg aarch64-darwin.dmg
             x86_64-windows.exe
             bootcompiler.jar
+            source.tar.gz
           )
           for suffix in "${expected[@]}"; do
             n=$(find . -maxdepth 1 -name "mozart2-*-$suffix" | wc -l)

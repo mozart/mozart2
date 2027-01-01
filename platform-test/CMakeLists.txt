@@ -8,7 +8,7 @@ set(BASE_FUNCTORS
     #"misc.oz" "instruction.oz" "compiler.oz" "except.oz"
     "dictionary.oz" "listComprehension.oz"
     #"ofs.oz" #FIXME blocks at t1: X^foo=100 suspends.
-    "pickle.oz" "open.oz"
+    "pickle.oz" "open.oz" "known_stubs.oz"
     #"pickles.oz" "unix.oz"
     #"weakdictionary.oz" "weakdictionaryGC.oz"
     #"finalize.oz" "gc.oz"
@@ -136,6 +136,15 @@ file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/space")
 foreach(FUNCTOR ${SPACE_FUNCTORS})
   set(SPACE_FUNCTORS_OZ ${SPACE_FUNCTORS_OZ} "/space/${FUNCTOR}")
 endforeach()
+# doc folder: generated from doc/mozart-1.4 by doc/generate.py
+# (doc/api_tk.oz needs a display and is not run here, see doc/README.md)
+set(DOC_FUNCTORS
+    "api_surface.oz" "properties.oz" "examples.oz"
+)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/doc")
+foreach(FUNCTOR ${DOC_FUNCTORS})
+  set(DOC_FUNCTORS_OZ ${DOC_FUNCTORS_OZ} "/doc/${FUNCTOR}")
+endforeach()
 # unify folder
 set(UNIFY_FUNCTORS
     #"cast.oz"
@@ -148,7 +157,7 @@ set(TEST_FUNCTORS ${BASE_FUNCTORS_OZ} ${BENCH_FUNCTORS_OZ}
     ${DP_FUNCTORS_OZ} ${DP_BENCH_FUNCTORS_OZ}
     ${FD_FUNCTORS_OZ} ${FS_FUNCTORS_OZ} ${INTERACTIVE_FUNCTORS_OZ}
     ${LIB_FUNCTORS_OZ} ${SCHEDULING_FUNCTORS_OZ}
-    ${SPACE_FUNCTORS_OZ} ${UNIFY_FUNCTORS_OZ})
+    ${SPACE_FUNCTORS_OZ} ${UNIFY_FUNCTORS_OZ} ${DOC_FUNCTORS_OZ})
 set(TEST_FUNCTORS_OZF "")
 set(TEST_FUNCTORS_WITH_LIB ${TEST_FUNCTORS} ${LIB_FUNCTORS_OZ})
 foreach(FUNCTOR ${TEST_FUNCTORS_WITH_LIB})

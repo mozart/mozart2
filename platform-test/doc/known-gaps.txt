@@ -1,0 +1,89 @@
+# Known differences between Mozart2 and the Mozart 1.4 documentation
+# (doc/mozart-1.4), read by generate.py.  See README.md.
+#
+# Format, one item per line:   ITEM STATUS [arity=N[,M]] [: reason]
+#
+# ITEM is one of
+#   Module                 a whole module, e.g. FD
+#   Module.feature.path    a procedure or value, e.g. OS.unlink, Search.base.one
+#   Module.class::method   a class method, e.g. Open.file::read
+#   alias:Variable         a base environment variable, e.g. alias:Adjoin
+#   property:key           a property, e.g. property:int.max
+# and may contain the wildcards * and ?, e.g. property:dp.*.
+#
+# STATUS is one of
+#   missing                not implemented yet: the test is an expected
+#                          failure (xfail), until someone implements it
+#   unsupported            deliberately not implemented: the test checks that
+#                          it is absent (a module must raise notSupported
+#                          when it is linked)
+#   unsupported-pending    deliberately not implemented, but not yet made
+#                          explicit: the "unsupported" test is an xfail
+#   erratum                the documentation is wrong; arity=N gives the
+#                          right arity
+#   skip                   no test, give the reason
+#
+# When you implement a missing item, delete its line and run generate.py.
+
+# ---------------------------------------------------------------------------
+# Modules that Mozart2 does not implement
+
+FD                     unsupported-pending : finite domain constraints are not implemented
+FS                     unsupported-pending : finite set constraints are not implemented
+Schedule               unsupported-pending : scheduling constraints are not implemented
+Search                 unsupported-pending : search engines are not implemented
+DP                     unsupported-pending : distribution is not implemented
+Connection             unsupported-pending : distribution is not implemented
+Remote                 unsupported-pending : distribution is not implemented
+Fault                  unsupported-pending : distribution is not implemented
+DPStatistics           unsupported-pending : distribution is not implemented
+Discovery              unsupported-pending : distribution is not implemented
+
+# Not built yet, but could work on top of WeakDictionary
+Finalize.*             missing : lib/main/sp/Finalize.oz is not built
+
+# ---------------------------------------------------------------------------
+# Procedures
+
+Thread.suspend         missing : the scheduler cannot suspend threads
+Thread.resume          missing : the scheduler cannot suspend threads
+Thread.isSuspended     missing : the scheduler cannot suspend threads
+OS.unlink              missing
+OS.stat                missing
+OS.mkDir               missing
+OS.time                missing
+OS.gmTime              missing
+OS.localTime           missing
+OS.getServByName       missing
+Space.inject           missing
+Space.waitStable       missing
+System.nbSusps         missing
+Application.getGuiArgs missing : unbound, it needs x-oz://contrib/ap/OptionSheet.ozf
+alias:SendRecv          missing : defined in lib/main/base/Base.oz but not exported
+Tk.string.toAtom       missing : not in the TkString record of lib/main/wp/Tk.oz
+
+RecordC.tell           skip : exists, raises notImplemented (record constraints)
+RecordC.tellSize       skip : exists with arity 2, raises notImplemented (record constraints)
+
+# ---------------------------------------------------------------------------
+# Errors in the documentation
+
+Application.processArgv      erratum arity=3 : the synopsis omits the argument list
+Application.processCgiString erratum arity=3 : the synopsis omits the query string
+URL.is                       erratum arity=2 : the synopsis omits the result
+OS.sendTo                    erratum arity=6 : the result ?{LenI} is outside the braces
+
+# ---------------------------------------------------------------------------
+# Properties
+
+property:dp.*                    unsupported : distribution is not implemented
+property:dpLog.*                 unsupported : distribution is not implemented
+property:int.min                 missing
+property:int.max                 missing
+property:print.verbose           missing
+property:print.scientificFloats  missing
+property:print.floatPrecision    missing
+property:errors.toplevel         missing
+property:errors.subordinate      missing
+property:bytecode.xregisters     missing
+property:marshaler.version       missing

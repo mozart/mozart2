@@ -1,0 +1,30 @@
+# Annotations of the examples of the documentation, read by generate.py.
+# See README.md.
+#
+# An example is a <<<...>>> block of doc/mozart-1.4.  generate.py tests the
+# examples followed by "yields <<Result>>" (or "returns", ...): the example
+# must evaluate to Result.  Annotate an example with a block:
+#
+#   [base/records.sgml:951]          file and line of the <<< in the docs
+#   code: Oz expression              replaces the documented code
+#   expect: Oz expression            replaces (or provides) the result
+#   xfail: reason                    known failure
+#   skip: reason                     no test
+#
+# code: and expect: continue on indented lines.  Use code: to declare the
+# variables that the documented example leaves free, and expect: to turn an
+# example without a stated result into a test.
+
+[base/records.sgml:387]
+code: local R2 R3 in {Record.partition a(1 4 7 a: 3 b: 6 c: 5) IsOdd ?R2 ?R3} R2#R3 end
+expect: a(1: 1 3: 7 a: 3 c: 5)#a(2: 4 b: 6)
+
+[base/records.sgml:951]
+code: local Ys Zs in {List.partition [1 4 2 3 6 5] IsOdd Ys Zs} Ys#Zs end
+expect: [1 3 5]#[4 2 6]
+
+[base/records.sgml:989]
+code: local Ys in {List.takeWhile [1 4 2 3 6 5] IsOdd Ys} Ys end
+
+[base/records.sgml:991]
+code: local Zs in {List.dropWhile [1 4 2 3 6 5] IsOdd Zs} Zs end

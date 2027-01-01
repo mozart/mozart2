@@ -771,6 +771,15 @@ define
                                      CND) RestFlags C)
                Unnester, UnnestStatement(NewFS $)
             end
+         [] fFunctor(fDollar(_) _ C) then
+            {@reporter
+             error(coord: C kind: ExpansionError
+                   msg: 'anonymous functor used as a statement'
+                   items: [hint(l: 'Hint'
+                                m: ('compile a file that holds a functor '#
+                                    'with "ozc -c", or give the functor '#
+                                    'a name'))])}
+            {New Core.skipNode init(C)}
          [] fFunctor(FE FDescriptors C) then
             FRequire FPrepare FImport FExport FDefine1 FDefine2
          in

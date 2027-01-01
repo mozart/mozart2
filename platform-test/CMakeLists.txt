@@ -16,7 +16,7 @@ set(BASE_FUNCTORS
     #"vm.oz" #FIXME vm tests are buggy, see #313.
     "unify.oz"
     "reflection.oz" "serializer.oz"
-    "socketport.oz"
+    "socketport.oz" "compilerlistener.oz"
 )
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/base")
 foreach(FUNCTOR ${BASE_FUNCTORS})

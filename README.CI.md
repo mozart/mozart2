@@ -54,6 +54,10 @@ Windows builds use [MSYS2](https://www.msys2.org/) with the UCRT64
 source into `C:\tcltk` (and cached), so that the Inno Setup installer can
 bundle it. The installer does not include Emacs.
 
+On macOS x86_64, Boost is built from source into `~/boost` (and cached), with
+only the libraries that Mozart uses: Homebrew no longer provides packages for
+Intel Macs, and takes an hour to compile its own.
+
 ## Reproducing a job locally
 
 On Linux:

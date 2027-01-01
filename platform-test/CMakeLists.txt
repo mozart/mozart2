@@ -39,7 +39,6 @@ set(DISABLED_TESTS
     "bench/bridge.oz"
     "bench/fd.oz"
     "bench/knights.oz"
-    "bench/nrev.oz"
     "doc/api_tk.oz" # needs a display, see doc/README.md
     "dp-bench/Manager.oz"
     "dp-bench/copy.oz"

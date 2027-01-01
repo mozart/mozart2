@@ -29,8 +29,9 @@
 
 #include "store-decl.hh"
 
-#include <vector>
+#include <chrono>
 #include <functional>
+#include <vector>
 
 namespace mozart {
 
@@ -195,6 +196,9 @@ public:
     // Memory usage statistics
     size_t activeMemory;
     size_t totalUsedMemory;
+
+    // Time spent on garbage collection
+    std::chrono::steady_clock::duration gcTime;
   } stats;
 };
 

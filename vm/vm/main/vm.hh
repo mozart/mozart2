@@ -194,6 +194,8 @@ void VirtualMachine::initialize() {
 }
 
 void VirtualMachine::doGC() {
+  auto startTime = std::chrono::steady_clock::now();
+
   // Update stats (1)
   getPropertyRegistry().stats.totalUsedMemory +=
     memoryManager.getAllocatedOutsideFreeList();
@@ -204,6 +206,10 @@ void VirtualMachine::doGC() {
     doCleanup(cleanupList);
     secondMemoryManager.releaseExtraAllocs();
   });
+
+  // Update stats (2)
+  getPropertyRegistry().stats.gcTime +=
+    std::chrono::steady_clock::now() - startTime;
 
   // Handle the GC watcher
   UnstableNode watcher;

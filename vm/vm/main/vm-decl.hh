@@ -140,6 +140,14 @@ public:
 public:
   virtual UUID genUUID(VM vm) = 0;
 
+  // CPU time used by the process, in milliseconds
+  virtual std::int64_t getProcessUserTime() {
+    return 0;
+  }
+  virtual std::int64_t getProcessSystemTime() {
+    return 0;
+  }
+
   inline
   virtual std::shared_ptr<BigIntImplem> newBigIntImplem(VM vm, nativeint value);
 

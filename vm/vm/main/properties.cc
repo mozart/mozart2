@@ -58,6 +58,10 @@ PropertyRegistry::PropertyRegistry(VirtualMachineOptions options) {
 
   stats.activeMemory = 0;
   stats.totalUsedMemory = 0;
+
+  // Time statistics
+
+  stats.gcTime = std::chrono::steady_clock::duration::zero();
 }
 
 void PropertyRegistry::registerPredefined(VM vm) {
@@ -180,15 +184,44 @@ void PropertyRegistry::registerPredefined(VM vm) {
 
   // Time
 
-  registerConstantProp(vm, "time.user", 0);
-  registerConstantProp(vm, "time.system", 0);
-  registerConstantProp(vm, "time.total", 0);
-  registerConstantProp(vm, "time.run", 0);
+  // All are in milliseconds. User and system times are those of the process,
+  // which the VMs share.
+
+  auto gcTime = [this] () -> nativeint {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+      stats.gcTime).count();
+  };
+
+  registerReadOnlyProp<nativeint>(vm, "time.user",
+    [] (VM vm) -> nativeint {
+      return vm->getEnvironment().getProcessUserTime();
+    });
+  registerReadOnlyProp<nativeint>(vm, "time.system",
+    [] (VM vm) -> nativeint {
+      return vm->getEnvironment().getProcessSystemTime();
+    });
+  registerReadOnlyProp<nativeint>(vm, "time.total",
+    [] (VM vm) -> nativeint {
+      using namespace std::chrono;
+      return duration_cast<milliseconds>(
+        steady_clock::now().time_since_epoch()).count();
+    });
+  registerReadOnlyProp<nativeint>(vm, "time.run",
+    [gcTime] (VM vm) -> nativeint {
+      return std::max<nativeint>(
+        0, vm->getEnvironment().getProcessUserTime() - gcTime());
+    });
+  registerReadOnlyProp<nativeint>(vm, "time.gc",
+    [gcTime] (VM vm) -> nativeint {
+      return gcTime();
+    });
+
+  // Not measured
   registerConstantProp(vm, "time.idle", 0);
   registerConstantProp(vm, "time.copy", 0);
   registerConstantProp(vm, "time.propagate", 0);
-  registerConstantProp(vm, "time.gc", 0);
-  registerValueProp(vm, "time.detailed", false);
+
+  registerValueProp(vm, "time.detailed", false); // compatibility, ignored
 
   // FD
 

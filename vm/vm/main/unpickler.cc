@@ -108,11 +108,9 @@ public:
       case 19: return readNameValue();
       case 20: return readNamedNameValue();
       case 21: return readUnicodeStringValue();
-      default: {
-        assert(false && "invalid value kind");
-        std::cerr << "Invalid kind met while unpickling: " << (int)(kind) << std::endl;
-        std::abort();
-      }
+      case 22: return readByteStringValue();
+      default:
+        raiseError(vm, "Invalid kind met while unpickling", (nativeint) kind);
     }
   }
 
@@ -309,6 +307,12 @@ private:
 
   UnstableNode readUnicodeStringValue() {
     return String::build(vm, newLString(vm, readString()));
+  }
+
+  UnstableNode readByteStringValue() {
+    std::string str = readString();
+    return ByteString::build(vm, newLString(
+      vm, reinterpret_cast<const unsigned char*>(str.data()), (nativeint) str.size()));
   }
 
   template <typename F, typename G>

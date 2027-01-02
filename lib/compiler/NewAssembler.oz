@@ -650,7 +650,7 @@ define
 
          '%% Code area for '#PrintName#
          case DebugData
-         of d(file:F line:L column:C) then
+         of d(file:F line:L column:C ...) then
             ' in file "'#F#'", line '#L#', column '#C
          else
             nil

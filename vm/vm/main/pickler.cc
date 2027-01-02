@@ -24,6 +24,8 @@
 
 #include "mozart.hh"
 
+#include <set>
+
 namespace mozart {
 
 /////////////
@@ -40,6 +42,7 @@ UnstableNode Pickler::buildTypesRecord(VM vm) {
       atoms.atom,
       atoms.bool_,
       atoms.builtin,
+      vm->getAtom("byteString"),
       atoms.chunk,
       atoms.codearea,
       atoms.cons,
@@ -58,6 +61,7 @@ UnstableNode Pickler::buildTypesRecord(VM vm) {
       atoms.unit
     ),
     16, 8, 5, 3, 10,
+    22,
     17, 11, 6, 2, 1,
     19, 20, 13, 14, 15,
     12, 9, 7, 21, 18,
@@ -71,6 +75,38 @@ static void restoreNodes(VM vm, VMAllocatedList<NodeBackup>& list) {
   list.clear(vm);
 }
 
+// Whether a record has the feature 'feature' with value true.  A record whose
+// arity has already been replaced by a Serialized node (see pickle()) is
+// not looked into.
+static bool hasTrueFeature(VM vm, RichNode node, RichNode feature) {
+  if (!node.is<Record>() || !RichNode(*node.as<Record>().getArity()).is<Arity>())
+    return false;
+  UnstableNode value = Dottable(node).condSelect(vm, feature, false);
+  return RichNode(value).is<Boolean>() && RichNode(value).as<Boolean>().value();
+}
+
+// Sited code areas (procedures declared with the 'sited' flag) record it in
+// their debug data; sited classes have a feature ooClassIsSited.
+static bool isSitedCodeArea(VM vm, RichNode node) {
+  atom_t printName;
+  UnstableNode debugData;
+  node.as<CodeArea>().getCodeAreaDebugInfo(vm, printName, debugData);
+  UnstableNode feature = build(vm, vm->getAtom("sited"));
+  return hasTrueFeature(vm, debugData, feature);
+}
+
+static bool isSitedClass(VM vm, RichNode node) {
+  UnstableNode feature = build(vm, vm->getUniqueName("ooClassIsSited"));
+  return hasTrueFeature(vm, *node.as<Chunk>().getUnderlying(), feature);
+}
+
+// Whether the serialized form 'refs' of a node (a tuple) has the label 'label'
+static bool hasLabel(StableNode* refs, atom_t label) {
+  RichNode r = *refs;
+  return r.is<Tuple>() && RichNode(*r.as<Tuple>().getLabel()).is<Atom>() &&
+    RichNode(*r.as<Tuple>().getLabel()).as<Atom>().value() == label;
+}
+
 void Pickler::pickle(RichNode value, RichNode temporaryReplacement) {
   auto typesRecord = RichNode(*vm->getPickleTypesRecord()).as<Record>();
   auto statelessTypes = RichNode(*typesRecord.getArity()).as<Arity>();
@@ -80,6 +116,7 @@ void Pickler::pickle(RichNode value, RichNode temporaryReplacement) {
   VMAllocatedList<NodeBackup> nodeBackups;
   VMAllocatedList<PickleNode> nodes;
   UnstableNode resources = buildNil(vm);
+  std::set<nativeint> sitedCodeAreas;
 
   // Apply temporary replacements.
   VMAllocatedList<NodeBackup> nodeReplacementBackups;
@@ -128,7 +165,12 @@ void Pickler::pickle(RichNode value, RichNode temporaryReplacement) {
         size_t _offset;
         if (isFuture(from)) {
           futures = true;
-        } else if (!statelessTypes.lookupFeature(vm, type, _offset)) {
+        } else if (from.is<CodeArea>()) {
+          // A sited procedure is a resource: see below
+          if (isSitedCodeArea(vm, from))
+            sitedCodeAreas.insert(count);
+        } else if ((from.is<Chunk>() && isSitedClass(vm, from)) ||
+                   !statelessTypes.lookupFeature(vm, type, _offset)) {
           resources = buildCons(vm, from, std::move(resources));
         }
       }
@@ -138,6 +180,20 @@ void Pickler::pickle(RichNode value, RichNode temporaryReplacement) {
 
       UnstableNode n = mozart::build(vm, count);
       DataflowVariable(to).bind(vm, n);
+    }
+  }
+
+  // Abstractions of sited code areas are resources.  The code area is the
+  // last reference of the serialized abstraction.
+  if (!futures && !sitedCodeAreas.empty()) {
+    for (auto& pickleNode : nodes) {
+      if (hasLabel(pickleNode.refs, vm->coreatoms.abstraction)) {
+        auto refs = RichNode(*pickleNode.refs).as<Tuple>();
+        RichNode body = *refs.getElement(refs.getWidth() - 1);
+        if (body.is<SmallInt>() &&
+            sitedCodeAreas.count(body.as<SmallInt>().value()))
+          resources = buildCons(vm, pickleNode.node, std::move(resources));
+      }
     }
   }
 
@@ -421,6 +477,12 @@ void Pickler::writeNode(nativeint index, RichNode node, RichNode refsTuple) {
     case 21: { // unicodeString
       auto str = node.as<String>().value();
       writeStr(str.string, str.length);
+      break;
+    }
+
+    case 22: { // byteString
+      auto& bytes = node.as<ByteString>().value();
+      writeStr(reinterpret_cast<const char*>(bytes.string), bytes.length);
       break;
     }
 

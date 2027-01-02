@@ -1020,11 +1020,17 @@ define
          [] getVoid(_)     | _ then {TransformPatMatGets Code UserXCount}
 
          % definition + endDefinition become createAbstraction
-         [] definition(Dest _ pid(Name Arity Pos _ _)
+         [] definition(Dest _ pid(Name Arity Pos Flags _)
                        unit GRegRef InnerCode) |
                endDefinition(_) | Rest then
+            %% A sited procedure records it in its debug data, so that
+            %% the pickler can refuse it (it is a resource).
             DebugData = case Pos
-                        of pos(F L C) then d(file:F line:L column:C)
+                        of pos(F L C) then
+                           if {Member sited Flags} then
+                              d(file:F line:L column:C sited:true)
+                           else d(file:F line:L column:C)
+                           end
                         else unit
                         end
             InnerCodeArea = {AssembleInner Arity InnerCode Name DebugData}

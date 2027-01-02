@@ -273,6 +273,19 @@ void raiseLastOSError(VM vm, const char* function) {
   raiseOSError(vm, function, errno);
 }
 
+void raiseOSFileError(VM vm, const char* function,
+                      const boost::system::error_code& ec, RichNode fileName) {
+  atom_t description;
+  {
+    // Destroyed before raising, which does not unwind the stack
+    std::string text;
+    ozVSGet(vm, fileName, ozVSLengthForBuffer(vm, fileName), text);
+    text = ec.message() + ": " + text;
+    description = vm->getAtom(text);
+  }
+  raiseOSError(vm, function, ec.value(), description);
+}
+
 void raiseOSError(VM vm, const char* function, boost::system::error_code& ec) {
   raiseOSError(vm, function, ec.value(), vm->getAtom(ec.message()));
 }

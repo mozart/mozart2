@@ -264,6 +264,13 @@ inline
 void MOZART_NORETURN raiseOSError(VM vm, const char* function,
                                   boost::system::error_code& ec);
 
+// The same, for an operation on a file: the description names it. fileName is
+// a virtual string.
+inline
+void MOZART_NORETURN raiseOSFileError(VM vm, const char* function,
+                                      const boost::system::error_code& ec,
+                                      RichNode fileName);
+
 inline
 void MOZART_NORETURN raiseOSError(VM vm, const char* function,
                                   const boost::system::system_error& error);

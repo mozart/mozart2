@@ -12,7 +12,7 @@ pipeline builds it only once:
    the platform tests, the VM unit tests (`vmtest`), and the `.deb`/`.tar.gz` packages. The `.ozf`, `.elc`
    and image files of its build tree are published as the `mozart2-ozf`
    artifact.
-2. **Linux arm64, macOS arm64, macOS x86_64 and Windows x86_64** only build the
+2. **Linux arm64, macOS arm64 and Windows x86_64** only build the
    native executables (`ozemulator`/`ozengine`, `ozwish`, the `vmtest` unit
    tests, and on Windows `ozc` and `oz`). They unpack `mozart2-ozf` into their build tree, run the
    platform tests with `ctest`, and package the result. They are configured
@@ -69,12 +69,6 @@ Windows builds use [MSYS2](https://www.msys2.org/) with the UCRT64
 (MinGW-w64 GCC) environment. MSVC is not supported. Tcl/Tk 8.6 is built from
 source into `C:\tcltk` (and cached), so that the Inno Setup installer can
 bundle it. The installer does not include Emacs.
-
-## macOS on Intel
-
-On macOS x86_64, Boost is built from source into `~/boost` (and cached), with
-only the libraries that Mozart uses: Homebrew no longer provides packages for
-Intel Macs, and takes an hour to compile its own.
 
 ## Reproducing a job locally
 

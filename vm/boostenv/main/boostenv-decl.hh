@@ -35,6 +35,7 @@
 #include <boost/thread.hpp>
 
 #include <boost/asio.hpp>
+#include <boost/chrono/process_cpu_clocks.hpp>
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -177,6 +178,21 @@ public:
       std::int64_t time) {
     return std::chrono::system_clock::time_point(
       std::chrono::milliseconds(time));
+  }
+
+  std::int64_t getProcessUserTime() {
+    return getProcessTime<boost::chrono::process_user_cpu_clock>();
+  }
+
+  std::int64_t getProcessSystemTime() {
+    return getProcessTime<boost::chrono::process_system_cpu_clock>();
+  }
+
+private:
+  template <typename Clock>
+  static std::int64_t getProcessTime() {
+    return boost::chrono::duration_cast<boost::chrono::milliseconds>(
+      Clock::now().time_since_epoch()).count();
   }
 
 // UUID generation

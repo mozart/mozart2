@@ -18,6 +18,11 @@ add_executable(vmtest testutils.cc sanitytest.cc smallinttest.cc floattest.cc
   virtualstringtest.cc bytestringtest.cc)
 target_link_libraries(vmtest mozartvm gtest_main) # gtest_main links gtest
 add_test(vmtest vmtest)
+
+# setjmp only in mozartTry() (see check-setjmp.cmake)
+add_test(NAME check-setjmp
+  COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${CMAKE_SOURCE_DIR}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/check-setjmp.cmake")
 add_dependencies(check vmtest)
 
 if(NOT MINGW)

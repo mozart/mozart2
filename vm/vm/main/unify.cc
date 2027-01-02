@@ -48,9 +48,6 @@ public:
                      StaticArray<UnstableNode> captures = nullptr):
     kind(kind), captures(captures) {}
 
-  /* Not inlined: the current pair must live outside the function that
-   * calls setjmp (see run()). */
-  __attribute__((noinline))
   bool run(VM vm, RichNode left, RichNode right);
 private:
   inline
@@ -72,13 +69,6 @@ private:
   bool doOpenRecord(VM vm, RichNode value, RichNode pattern);
 
   Kind kind;
-
-  /* The pair being processed.  It changes inside the MOZART_TRY of run(),
-   * i.e., after its setjmp: kept in locals of run(), it would be
-   * indeterminate after the longjmp of a waitFor() (in practice the first
-   * pair of the walk), and we would suspend on the wrong pair. */
-  RichNode currentLeft;
-  RichNode currentRight;
 
   WalkStack stack;
   RebindTrail rebindTrail;
@@ -239,66 +229,81 @@ PatternMatchResult quickPatternMatch(VM vm, RichNode value, RichNode pattern,
 ////////////////////
 
 bool StructuralDualWalk::run(VM vm, RichNode left, RichNode right) {
-  currentLeft = left;
-  currentRight = right;
+  /* The pair being processed.  The body of the mozartTry() below changes
+   * it, and its handler reads it after a waitFor(): this works because it
+   * is a local of run(), not of the function that calls setjmp (see
+   * mozartTry()). */
+  RichNode currentLeft = left;
+  RichNode currentRight = right;
 
-  MOZART_TRY(vm) {
-    /* We put the while inside the try-catch
-     * Avoids to install and deinstall the handler on every pair
-     */
-    while (true) {
-      // Process the pair
-      if (!processPair(vm, currentLeft, currentRight)) {
-        cleanupOnFailure(vm);
-        MOZART_RETURN_IN_TRY(vm, false);
+  bool failed = false;
+  bool resume = true;
+
+  while (resume) {
+    resume = false;
+
+    mozartTry(vm, [&] {
+      /* We put the while inside the try-catch
+       * Avoids to install and deinstall the handler on every pair
+       */
+      while (true) {
+        // Process the pair
+        if (!processPair(vm, currentLeft, currentRight)) {
+          cleanupOnFailure(vm);
+          failed = true;
+          return;
+        }
+
+        // Finished?
+        if (stack.empty())
+          return;
+
+        // Pop next pair
+        currentLeft = *stack.front().left;
+        currentRight = *stack.front().right;
+
+        // Go to next item
+        stack.remove_front(vm);
       }
+    }, [&](ExceptionKind kind, StableNode* node) {
+      switch (kind) {
+        case ExceptionKind::ekWaitBefore: {
+          // TODO Do we need to actually support the *quiet* here?
+          if (!RichNode(*node).is<FailedValue>()) {
+            suspendTrail.push_back_new(vm, currentLeft.getStableRef(vm),
+                                       currentRight.getStableRef(vm));
 
-      // Finished?
-      if (stack.empty())
-        break;
+            // We must process the next pair nevertheless -> resume the walk
 
-      // Pop next pair
-      currentLeft = *stack.front().left;
-      currentRight = *stack.front().right;
+            // Finished?
+            if (!stack.empty()) {
+              // Pop next pair
+              currentLeft = *stack.front().left;
+              currentRight = *stack.front().right;
 
-      // Go to next item
-      stack.remove_front(vm);
-    }
-  } MOZART_CATCH(vm, kind, node) {
-    switch (kind) {
-      case ExceptionKind::ekWaitBefore: {
-        // TODO Do we need to actually support the *quiet* here?
-        if (!RichNode(*node).is<FailedValue>()) {
-          suspendTrail.push_back_new(vm, currentLeft.getStableRef(vm),
-                                     currentRight.getStableRef(vm));
+              // Go to next item
+              stack.remove_front(vm);
 
-          // We must process the next pair nevertheless -> tail call
-
-          // Finished?
-          if (!stack.empty()) {
-            // Pop next pair
-            left = *stack.front().left;
-            right = *stack.front().right;
-
-            // Go to next item
-            stack.remove_front(vm);
-
-            return run(vm, left, right);
+              resume = true;
+            }
+          } else {
+            cleanupOnFailure(vm);
+            MOZART_RETHROW(vm);
           }
-        } else {
+
+          break;
+        }
+
+        default: {
           cleanupOnFailure(vm);
           MOZART_RETHROW(vm);
         }
-
-        break;
       }
+    });
 
-      default: {
-        cleanupOnFailure(vm);
-        MOZART_RETHROW(vm);
-      }
-    }
-  } MOZART_ENDTRY(vm);
+    if (failed)
+      return false;
+  }
 
   // Do we need to suspend on something?
   if (!suspendTrail.empty()) {

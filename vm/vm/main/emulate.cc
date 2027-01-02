@@ -30,8 +30,6 @@
 
 namespace mozart {
 
-const ProgramCounter NullPC = nullptr;
-
 ////////////////
 // DebugEntry //
 ////////////////
@@ -313,20 +311,43 @@ void Thread::run() {
   XRegArray* const xregs = &this->xregs;
 
   // Where were we left?
-  // (These are read after a longjmp: see the comment of call() in
-  // emulate.hh before changing how they are passed around.)
+  // The body of the big try-catch below changes this state and its handler
+  // reads it after a longjmp: this works because it is a local of run(),
+  // not of the function that calls setjmp (see mozartTry()).  It is one
+  // struct, so that the body reaches all of it through a single pointer.
+  // The body keeps its own copy of the PC: see the big loop.
 
-  StableNode* abstraction;
-  ProgramCounter PC;
-  size_t yregCount;
-  StaticArray<UnstableNode> yregs;
-  StaticArray<StableNode> gregs;
-  StaticArray<StableNode> kregs;
-  DebugEntry debugEntry;
+  struct {
+    StableNode* abstraction;
+    ProgramCounter PC;
+    size_t yregCount;
+    StaticArray<UnstableNode> yregs;
+    StaticArray<StableNode> gregs;
+    StaticArray<StableNode> kregs;
+    DebugEntry debugEntry;
+  } state;
 
-  popFrame(vm, abstraction, PC, yregCount, yregs, gregs, kregs, debugEntry);
+  popFrame(vm, state.abstraction, state.PC, state.yregCount,
+           state.yregs, state.gregs, state.kregs, state.debugEntry);
 
   getIntermediateState().rewind(vm);
+
+  // Short names for the state, in the body and in the handler
+
+#define BIND_STATE(PCName) \
+  auto& [abstraction, PCName, yregCount, yregs, gregs, kregs, debugEntry] = \
+    state
+
+  // Calls an out-of-line function that may change the PC (and the rest of
+  // the state): it gets statePC, which is the PC at the start of the
+  // opcode, and the PC of the body is reloaded from it afterwards.
+
+#define OUT_OF_LINE(...) \
+  do { \
+    assert(PC == statePC); \
+    __VA_ARGS__; \
+    PC = statePC; \
+  } while (0)
 
   // Some helpers
 
@@ -339,17 +360,13 @@ void Thread::run() {
 #define GPC(offset) (gregs)[PC[offset]]
 #define KPC(offset) (kregs)[PC[offset]]
 
-  // Preemption
-
-  bool preempted = false;
-
-  // Backup of the PC for some complex opcodes
-
-  bool volatile hasBackupPC = false;
-  ProgramCounter volatile backupPC = NullPC;
-
   // The big try-catch that catches all bad things in the world
-  MOZART_TRY(vm) {
+  mozartTry(vm, [this, vm, xregs, &state] {
+    BIND_STATE(statePC);
+
+    // Preemption
+
+    bool preempted = false;
 
     // Now's the right time to inject an exception that was thrown at us
 
@@ -360,8 +377,25 @@ void Thread::run() {
     }
 
     // The big loop
+    //
+    // The PC of the body is a local, so that it can live in a register.
+    // Invariant: statePC (state.PC) is the PC at the start of the current
+    // opcode, and the handler resumes (waitBefore) or raises from there.  In
+    // the fast path, only the loop head writes it; the out-of-line functions
+    // that change the PC (call, sendMsg, patternMatch, popFrame) work on
+    // statePC, and OUT_OF_LINE reloads the local PC after them.  Within an
+    // opcode, the PC advances only after the last operation that can throw,
+    // except in the unify mode of the structure opcodes, which must replay
+    // the whole opcode after a waitBefore anyway: the PC of the opcode start
+    // is the right one for all of them.
 
-    while (!preempted) {
+    ProgramCounter PC = statePC;
+
+    while (true) {
+      statePC = PC;
+      if (preempted)
+        break;
+
       OpCode op = *PC;
 
       switch (op) {
@@ -562,114 +596,114 @@ void Thread::run() {
         }
 
         case OpCallX: {
-          call(XPC(1), IntPC(2), false,
-               vm, abstraction, PC, yregCount,
-               xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(call(XPC(1), IntPC(2), false, vm, abstraction, statePC,
+                           yregCount, xregs, yregs, gregs, kregs,
+                           std::move(debugEntry), preempted));
           break;
         }
 
         case OpCallY: {
-          call(YPC(1), IntPC(2), false,
-               vm, abstraction, PC, yregCount,
-               xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(call(YPC(1), IntPC(2), false, vm, abstraction, statePC,
+                           yregCount, xregs, yregs, gregs, kregs,
+                           std::move(debugEntry), preempted));
           break;
         }
 
         case OpCallG: {
-          call(GPC(1), IntPC(2), false,
-               vm, abstraction, PC, yregCount,
-               xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(call(GPC(1), IntPC(2), false, vm, abstraction, statePC,
+                           yregCount, xregs, yregs, gregs, kregs,
+                           std::move(debugEntry), preempted));
           break;
         }
 
         case OpCallK: {
-          call(KPC(1), IntPC(2), false,
-               vm, abstraction, PC, yregCount,
-               xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(call(KPC(1), IntPC(2), false, vm, abstraction, statePC,
+                           yregCount, xregs, yregs, gregs, kregs,
+                           std::move(debugEntry), preempted));
           break;
         }
 
         case OpTailCallX: {
-          call(XPC(1), IntPC(2), true,
-               vm, abstraction, PC, yregCount,
-               xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(call(XPC(1), IntPC(2), true, vm, abstraction, statePC,
+                           yregCount, xregs, yregs, gregs, kregs,
+                           std::move(debugEntry), preempted));
           break;
         }
 
         case OpTailCallY: {
-          call(YPC(1), IntPC(2), true,
-               vm, abstraction, PC, yregCount,
-               xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(call(YPC(1), IntPC(2), true, vm, abstraction, statePC,
+                           yregCount, xregs, yregs, gregs, kregs,
+                           std::move(debugEntry), preempted));
           break;
         }
 
         case OpTailCallG: {
-          call(GPC(1), IntPC(2), true,
-               vm, abstraction, PC, yregCount,
-               xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(call(GPC(1), IntPC(2), true, vm, abstraction, statePC,
+                           yregCount, xregs, yregs, gregs, kregs,
+                           std::move(debugEntry), preempted));
           break;
         }
 
         case OpTailCallK: {
-          call(KPC(1), IntPC(2), true,
-               vm, abstraction, PC, yregCount,
-               xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(call(KPC(1), IntPC(2), true, vm, abstraction, statePC,
+                           yregCount, xregs, yregs, gregs, kregs,
+                           std::move(debugEntry), preempted));
           break;
         }
 
         case OpSendMsgX: {
-          sendMsg(XPC(1), KPC(2), IntPC(3), false,
-                  vm, abstraction, PC, yregCount,
-                  xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(sendMsg(XPC(1), KPC(2), IntPC(3), false, vm, abstraction,
+                              statePC, yregCount, xregs, yregs, gregs, kregs,
+                              std::move(debugEntry), preempted));
           break;
         }
 
         case OpSendMsgY: {
-          sendMsg(YPC(1), KPC(2), IntPC(3), false,
-                  vm, abstraction, PC, yregCount,
-                  xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(sendMsg(YPC(1), KPC(2), IntPC(3), false, vm, abstraction,
+                              statePC, yregCount, xregs, yregs, gregs, kregs,
+                              std::move(debugEntry), preempted));
           break;
         }
 
         case OpSendMsgG: {
-          sendMsg(GPC(1), KPC(2), IntPC(3), false,
-                  vm, abstraction, PC, yregCount,
-                  xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(sendMsg(GPC(1), KPC(2), IntPC(3), false, vm, abstraction,
+                              statePC, yregCount, xregs, yregs, gregs, kregs,
+                              std::move(debugEntry), preempted));
           break;
         }
 
         case OpSendMsgK: {
-          sendMsg(KPC(1), KPC(2), IntPC(3), false,
-                  vm, abstraction, PC, yregCount,
-                  xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(sendMsg(KPC(1), KPC(2), IntPC(3), false, vm, abstraction,
+                              statePC, yregCount, xregs, yregs, gregs, kregs,
+                              std::move(debugEntry), preempted));
           break;
         }
 
         case OpTailSendMsgX: {
-          sendMsg(XPC(1), KPC(2), IntPC(3), true,
-                  vm, abstraction, PC, yregCount,
-                  xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(sendMsg(XPC(1), KPC(2), IntPC(3), true, vm, abstraction,
+                              statePC, yregCount, xregs, yregs, gregs, kregs,
+                              std::move(debugEntry), preempted));
           break;
         }
 
         case OpTailSendMsgY: {
-          sendMsg(YPC(1), KPC(2), IntPC(3), true,
-                  vm, abstraction, PC, yregCount,
-                  xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(sendMsg(YPC(1), KPC(2), IntPC(3), true, vm, abstraction,
+                              statePC, yregCount, xregs, yregs, gregs, kregs,
+                              std::move(debugEntry), preempted));
           break;
         }
 
         case OpTailSendMsgG: {
-          sendMsg(GPC(1), KPC(2), IntPC(3), true,
-                  vm, abstraction, PC, yregCount,
-                  xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(sendMsg(GPC(1), KPC(2), IntPC(3), true, vm, abstraction,
+                              statePC, yregCount, xregs, yregs, gregs, kregs,
+                              std::move(debugEntry), preempted));
           break;
         }
 
         case OpTailSendMsgK: {
-          sendMsg(KPC(1), KPC(2), IntPC(3), true,
-                  vm, abstraction, PC, yregCount,
-                  xregs, yregs, gregs, kregs, std::move(debugEntry), preempted);
+          OUT_OF_LINE(sendMsg(KPC(1), KPC(2), IntPC(3), true, vm, abstraction,
+                              statePC, yregCount, xregs, yregs, gregs, kregs,
+                              std::move(debugEntry), preempted));
           break;
         }
 
@@ -682,7 +716,8 @@ void Thread::run() {
             break;
           }
 
-          popFrame(vm, abstraction, PC, yregCount, yregs, gregs, kregs, debugEntry);
+          OUT_OF_LINE(popFrame(vm, abstraction, statePC, yregCount, yregs,
+                               gregs, kregs, debugEntry));
 
           // Do NOT advancePC() here!
           break;
@@ -765,23 +800,23 @@ void Thread::run() {
         }
 
         case OpPatternMatchX: {
-          patternMatch(vm, XPC(1), KPC(2),
-                       abstraction, PC, yregCount, xregs, yregs, gregs, kregs,
-                       preempted);
+          OUT_OF_LINE(patternMatch(vm, XPC(1), KPC(2), abstraction, statePC,
+                                   yregCount, xregs, yregs, gregs, kregs,
+                                   preempted));
           break;
         }
 
         case OpPatternMatchY: {
-          patternMatch(vm, YPC(1), KPC(2),
-                       abstraction, PC, yregCount, xregs, yregs, gregs, kregs,
-                       preempted);
+          OUT_OF_LINE(patternMatch(vm, YPC(1), KPC(2), abstraction, statePC,
+                                   yregCount, xregs, yregs, gregs, kregs,
+                                   preempted));
           break;
         }
 
         case OpPatternMatchG: {
-          patternMatch(vm, GPC(1), KPC(2),
-                       abstraction, PC, yregCount, xregs, yregs, gregs, kregs,
-                       preempted);
+          OUT_OF_LINE(patternMatch(vm, GPC(1), KPC(2), abstraction, statePC,
+                                   yregCount, xregs, yregs, gregs, kregs,
+                                   preempted));
           break;
         }
 
@@ -1113,13 +1148,9 @@ void Thread::run() {
           } else { // isStoreMode
             /* Here, things get tricky, because inner initialization can
              * suspend, fail or raise exceptions.
-             * If we wait, we need to restore PC to the value it had at the
-             * beginning, because everything must be replayed when we are
-             * waken up.
+             * If we wait, everything must be replayed when we are waken
+             * up: the handler resumes at statePC, the start of the opcode.
              */
-
-            backupPC = PC;
-            hasBackupPC = true;
 
             advancePC(3);
 
@@ -1171,8 +1202,6 @@ void Thread::run() {
                 }
               }
             }
-
-            hasBackupPC = false;
           } // isStoreMode
 
           break;
@@ -1204,9 +1233,8 @@ void Thread::run() {
 
   // The big catches clauses that catch all bad things in the world
 
-  } MOZART_CATCH(vm, kind, node) {
-    if (hasBackupPC)
-      PC = backupPC;
+  }, [this, vm, xregs, &state](ExceptionKind kind, StableNode* node) {
+    BIND_STATE(PC);
 
     switch (kind) {
       case ExceptionKind::ekFail: {
@@ -1237,8 +1265,10 @@ void Thread::run() {
         break;
       }
     }
-  } MOZART_ENDTRY(vm);
+  });
 
+#undef BIND_STATE
+#undef OUT_OF_LINE
 #undef IntPC
 #undef XPC
 #undef YPC
@@ -1249,8 +1279,8 @@ void Thread::run() {
     return;
 
   // Store the current state in the stack frame, for next invocation of run()
-  pushFrame(vm, abstraction, PC, yregCount, yregs, gregs, kregs,
-            std::move(debugEntry));
+  pushFrame(vm, state.abstraction, state.PC, state.yregCount, state.yregs,
+            state.gregs, state.kregs, std::move(state.debugEntry));
 }
 
 void Thread::pushFrame(VM vm, StableNode* abstraction,

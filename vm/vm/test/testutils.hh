@@ -125,12 +125,12 @@ protected:
 };
 
 #define EXPECT_RAISE(label, operation) \
-  MOZART_TRY(vm) { \
+  ::mozart::mozartTry(vm, [&] { \
     operation; \
     ADD_FAILURE(); \
-  } MOZART_CATCH(vm, kind, node) { \
-    EXPECT_EQ(ExceptionKind::ekRaise, kind); \
-  } MOZART_ENDTRY(vm)
+  }, [&](::mozart::ExceptionKind kind, ::mozart::StableNode*) { \
+    EXPECT_EQ(::mozart::ExceptionKind::ekRaise, kind); \
+  })
 
 namespace mut {
   template <class C>

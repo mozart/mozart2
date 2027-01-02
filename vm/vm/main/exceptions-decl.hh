@@ -92,6 +92,29 @@ public:
     MOZART_LONGJMP(handler->jumpBuffer);
   }
 
+  /* Runs body() with a handler record pushed: returns true if body()
+   * returned, false if it threw (rethrow() popped the record).  Use
+   * mozartTry() instead: this is the only function of Mozart that calls
+   * setjmp, and it must stay that way (see mozartTry() for why).
+   *
+   * Never inlined, so that its frame is distinct from the frame of the
+   * caller of mozartTry(), where the state of the body lives.  It has no
+   * locals besides the handler record and its parameters, none of which
+   * is changed after the setjmp, and it reads none of them after the
+   * longjmp.  The body is taken by value so that the compiler can keep the
+   * references it captures in registers. */
+  template <class Body>
+  __attribute__((noinline))
+  bool runProtected(Body body) {
+    ExceptionHandler handler;
+    if (MOZART_SETJMP(handler.jumpBuffer) != 0)
+      return false;
+    pushHandler(handler);
+    body();
+    popHandler(handler);
+    return true;
+  }
+
   ExceptionKind getExceptionKind() {
     return _exceptionKind;
   }
@@ -132,36 +155,48 @@ void MOZART_NORETURN waitQuietFor(VM vm, RichNode waitee);
 inline
 void MOZART_NORETURN raise(VM vm, RichNode exception);
 
+/**
+ * Mozart's try-catch: runs body(); if it throws a Mozart exception (fail,
+ * waitFor, waitQuietFor, raise...), runs handler(kind, node) instead of the
+ * rest of the body, with the kind of the exception and its data node:
+ *
+ *   mozartTry(vm, [&] {
+ *     ...                    // may throw
+ *   }, [&](ExceptionKind kind, StableNode* node) {
+ *     ...                    // may MOZART_RETHROW(vm)
+ *   });
+ *
+ * The handler runs after the handler record of the body was popped: an
+ * exception thrown by the handler, or MOZART_RETHROW(vm), goes to the
+ * enclosing mozartTry().  A `return` in the body only ends the body.  To
+ * give a result, the body and the handler set a variable that they capture.
+ *
+ * Why lambdas: Mozart exceptions are setjmp/longjmp, and C11 7.13.2.1p3
+ * says that the non-volatile local variables of the function that calls
+ * setjmp, changed between the setjmp and the longjmp, are indeterminate
+ * after the longjmp.  In practice, those that live in registers get back
+ * their values at the time of the setjmp.  A try-catch macro puts the
+ * setjmp in the function that uses it, and the catch clause then reads
+ * stale locals: this happened twice (the backup PC of Thread::run(), the
+ * current pair of StructuralDualWalk::run()), and GCC's -Wclobbered
+ * detects neither.  Here, the only function that calls setjmp is
+ * GlobalExceptionMechanism::runProtected(), which keeps no state of its
+ * own: the state shared by the body and the handler is made of locals of
+ * the caller of mozartTry(), captured by reference, which the standard
+ * guarantees to be up to date after the longjmp.  The locals of the body
+ * itself are dead after the longjmp.
+ *
+ * Do not call setjmp anywhere else: the test check-setjmp enforces it.
+ */
+template <class Body, class Handler>
+inline
+void mozartTry(VM vm, Body&& body, Handler&& handler);
+
 }
-
-#define MOZART_TRY(vm) \
-  do { \
-    ::mozart::ExceptionHandler __Mozart_exc_handler; \
-    if (MOZART_SETJMP(__Mozart_exc_handler.jumpBuffer) == 0) { \
-      (vm)->getGlobalExceptionMechanism().pushHandler(__Mozart_exc_handler);
-
-#define MOZART_CATCH(vm, kind, node) \
-      (vm)->getGlobalExceptionMechanism().popHandler(__Mozart_exc_handler); \
-    } else { \
-      auto __attribute__((unused)) kind = \
-        (vm)->getGlobalExceptionMechanism().getExceptionKind(); \
-      auto __attribute__((unused)) node = \
-        (vm)->getGlobalExceptionMechanism().getDataNode(); \
-
-#define MOZART_ENDTRY(vm) \
-    } \
-  } while (false)
 
 #define MOZART_RETHROW(vm) \
   do { \
     (vm)->getGlobalExceptionMechanism().rethrow(); \
-  } while (false)
-
-#define MOZART_RETURN_IN_TRY(vm, value) \
-  do { \
-    auto __Mozart_exc_value = (value); \
-    (vm)->getGlobalExceptionMechanism().popHandler(); \
-    return __Mozart_exc_value; \
   } while (false)
 
 #endif // MOZART_EXCEPTIONS_DECL_H

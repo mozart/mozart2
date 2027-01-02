@@ -172,6 +172,14 @@ Space::Space(GR gr, Space* from) {
 
   assert(from->trail.empty());
 
+  for (auto iter = from->suspensionList.begin();
+       iter != from->suspensionList.end(); ++iter) {
+    if (from->isExternalSuspensionValid(*iter)) {
+      suspensionList.push_back_new(gr->vm, iter->thread, iter->resumeCount);
+      gr->copyThread(suspensionList.back().thread, iter->thread);
+    }
+  }
+
   for (auto iter = from->script.begin(); iter != from->script.end(); ++iter) {
     ScriptEntry& entry = script.append(gr->vm);
     gr->copyUnstableNode(entry.left, iter->left);
@@ -246,6 +254,9 @@ void Space::fail(VM vm) {
   deinstallThisFailed();
   vm->setCurrentSpace(parent);
 
+  /* The space may have been reported stable before a global variable woke
+   * it up: its old status no longer holds */
+  clearStatusVar(vm);
   bindStatusVar(vm, build(vm, vm->coreatoms.failed));
 }
 
@@ -298,6 +309,16 @@ void Space::kill(VM vm) {
   bindStatusVar(vm, build(vm, vm->coreatoms.failed));
 }
 
+void Space::inject(VM vm, RichNode callable) {
+  assert(!isTopLevel() && isAlive());
+
+  /* If the space was stable, its status variable is bound: give it a new
+   * one, which the next stability check binds. */
+  clearStatusVar(vm);
+
+  ozcalls::asyncOzCall(vm, this, callable, *getRootVar());
+}
+
 // Status variable
 
 void Space::clearStatusVar(VM vm) {
@@ -307,9 +328,11 @@ void Space::clearStatusVar(VM vm) {
 }
 
 void Space::bindStatusVar(VM vm, RichNode value) {
+  /* Like Board::bindStatus() of Mozart 1, do nothing if the status is
+   * already determined: binding it again would fail outside of any thread */
   RichNode statusVar = *getStatusVar();
-  assert(statusVar.isTransient());
-  DataflowVariable(statusVar).bind(vm, value);
+  if (statusVar.isTransient())
+    DataflowVariable(statusVar).bind(vm, value);
 }
 
 void Space::bindStatusVar(VM vm, UnstableNode&& value) {
@@ -397,6 +420,17 @@ void Space::notifyThreadSuspended() {
     decRunnableThreadCount();
 }
 
+void Space::notifyThreadSuspendedOnVar(Runnable* thread, Space* varHome) {
+  /* If the variable is global to this space, the thread makes this space,
+   * and all its ancestors up to the home of the variable, not stable. */
+  if (varHome == this || !isAncestor(varHome))
+    return;
+
+  nativeint resumeCount = thread->getResumeCount();
+  for (Space* s = this; s != varHome; s = s->getParent())
+    s->suspensionList.push_back_new(vm, thread, resumeCount);
+}
+
 bool Space::isStable() {
   if (hasRunnableThreads())
     return false;
@@ -404,7 +438,8 @@ bool Space::isStable() {
   if (!trail.empty())
     return false;
 
-  // TODO Check suspension list
+  if (hasExternalSuspensions())
+    return false;
 
   return true;
 }
@@ -440,7 +475,10 @@ void Space::incRunnableThreadCount() {
 void Space::decRunnableThreadCount() {
   if (!isTopLevel()) {
     if (--cascadedRunnableThreadCount == 0) {
-      if (isStable())
+      /* Check stability in a thread of this space.  If the space is not
+       * stable (threads suspended on global variables, or speculative
+       * bindings), its status becomes suspended, as in Mozart 1. */
+      if (status() == ssNormal)
         new (vm) internal::DummyThread(vm, this);
 
       getParent()->decRunnableThreadCount();
@@ -452,15 +490,61 @@ bool Space::hasRunnableThreads() {
   return cascadedRunnableThreadCount > 0;
 }
 
+bool Space::isExternalSuspensionValid(ExternalSuspension& suspension) {
+  Runnable* thread = suspension.thread;
+
+  // The thread must still be suspended where it was
+  if (thread->isDead() || thread->isRunnable() ||
+      thread->getResumeCount() != suspension.resumeCount)
+    return false;
+
+  // And its space must not have failed
+  for (Space* s = thread->getSpace(); s != this; s = s->getParent()) {
+    if (s->isFailed() || s->isTopLevel())
+      return false;
+  }
+
+  return !isFailed();
+}
+
+bool Space::hasExternalSuspensions() {
+  for (auto iter = suspensionList.removable_begin();
+       iter != suspensionList.removable_end(); ) {
+    if (isExternalSuspensionValid(*iter))
+      return true;
+    iter = suspensionList.remove(vm, iter);
+  }
+
+  return false;
+}
+
 void Space::checkStability() {
   assert(!isTopLevel());
   assert(status() == ssNormal);
 
   Space* parent = getParent();
 
-  if (isStable()) {
+  if (isStable() && hasDistributor() && getDistributor()->isWaitStable() &&
+      !getDistributor()->commitsWhenStable()) {
+    /* The distributor of a Space.waitStable that was committed, but whose
+     * thread will never run again (it was killed): forget it */
+    _distributor = nullptr;
+  }
+
+  if (isStable() && hasDistributor() &&
+      getDistributor()->commitsWhenStable()) {
+    /* Space.waitStable: commit by ourselves, which wakes up its thread and
+     * makes the space run again */
+    vm->setCurrentSpace(parent);
+    getDistributor()->commit(vm, this, 1);
+  } else if (isStable()) {
     // Succeeded
     vm->setCurrentSpace(parent);
+
+    /* The space may have been reported stable before, then woken up by the
+     * binding of a variable global to it (e.g., a thread waiting on it with
+     * WaitOr): its old status no longer holds */
+    clearStatusVar(vm);
 
     if (hasDistributor()) {
       nativeint alternatives = getDistributor()->getAlternatives();

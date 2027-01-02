@@ -111,7 +111,11 @@ public:
   virtual void run() = 0;
 
   bool isTerminated() { return _terminated; }
+  bool isDead() { return _dead; }
   bool isRunnable() { return _runnable; }
+
+  /** Number of times this thread was resumed */
+  nativeint getResumeCount() { return _resumeCount; }
 
   inline
   virtual void resume(bool skipSchedule = false);
@@ -179,6 +183,8 @@ private:
   bool _runnable;
   bool _terminated;
   bool _dead;
+
+  nativeint _resumeCount;
 
   bool _raiseOnBlock;
 

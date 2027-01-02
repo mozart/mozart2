@@ -45,7 +45,7 @@ export
    gcDo: GCDo
    Postmortem
    Eq
-   % NbSusps
+   NbSusps
    OnToplevel
 
 define
@@ -95,6 +95,8 @@ define
    end
 
    Eq = Boot_System.eq
+
+   NbSusps = Boot_System.nbSusps
 
    OnToplevel = Boot_System.onToplevel
 

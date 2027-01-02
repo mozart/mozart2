@@ -127,6 +127,31 @@
       ]
     },
     {
+      "fullCppName": "mozart::builtins::ModSpace::Inject",
+      "fullCppGetter": "mozart::builtins::biref::ModSpace::Inject::get",
+      "name": "inject",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "space",
+          "kind": "In"
+        },
+        {
+          "name": "callable",
+          "kind": "In"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::builtins::ModSpace::WaitStable",
+      "fullCppGetter": "mozart::builtins::biref::ModSpace::WaitStable::get",
+      "name": "waitStable",
+      "inlineable": false,
+      "params": [
+
+      ]
+    },
+    {
       "fullCppName": "mozart::builtins::ModSpace::Choose",
       "fullCppGetter": "mozart::builtins::biref::ModSpace::Choose::get",
       "name": "choose",

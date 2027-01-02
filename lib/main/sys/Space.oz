@@ -41,7 +41,9 @@ export
    Clone
    Commit
    Kill
+   Inject
    Choose
+   WaitStable
 
 define
 
@@ -53,6 +55,8 @@ define
    Clone      = Boot_Space.clone
    Commit     = Boot_Space.commit
    Kill       = Boot_Space.kill
+   Inject     = Boot_Space.inject
    Choose     = Boot_Space.choose
+   WaitStable = Boot_Space.waitStable
 
 end

@@ -1637,10 +1637,13 @@ Runnable* Thread::sClone(SC sc) {
 }
 
 void Thread::terminate() {
-  Super::terminate();
-
+  /* Bind the termination variable first, in the space of the thread:
+   * Super::terminate() checks the stability of the space, which may leave
+   * the parent space installed, where that binding would be speculative. */
   auto unitNode = build(vm, unit);
   DataflowVariable(_terminationVar).bind(vm, unitNode);
+
+  Super::terminate();
 }
 
 void Thread::dump() {

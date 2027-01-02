@@ -53,6 +53,11 @@ void  TypedRichNode<FailedValue>::markNeeded(VM vm) {
 }
 
 inline
+size_t  TypedRichNode<FailedValue>::getSuspensionCount(VM vm) {
+  return _self.access<FailedValue>().getSuspensionCount(vm);
+}
+
+inline
 void  TypedRichNode<FailedValue>::bind(VM vm, RichNode src) {
   _self.access<FailedValue>().bind(vm, src);
 }

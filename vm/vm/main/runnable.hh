@@ -97,7 +97,7 @@ void IntermediateState::rewind(VM vm) {
 
 Runnable::Runnable(VM vm, Space* space, ThreadPriority priority) :
   vm(vm), _space(space), _priority(priority),
-  _runnable(false), _terminated(false), _dead(false),
+  _runnable(false), _terminated(false), _dead(false), _resumeCount(0),
   _raiseOnBlock(false), _intermediateState(vm),
   _replicate(nullptr) {
 
@@ -117,6 +117,7 @@ Runnable::Runnable(GR gr, Runnable& from) :
   _runnable = from._runnable;
   _terminated = from._terminated;
   _dead = from._dead;
+  _resumeCount = from._resumeCount;
 
   _raiseOnBlock = from._raiseOnBlock;
 
@@ -140,6 +141,7 @@ void Runnable::resume(bool skipSchedule) {
   assert(!_runnable);
 
   _runnable = true;
+  _resumeCount++;
   _space->notifyThreadResumed();
 
   if (!skipSchedule)
@@ -157,12 +159,37 @@ void Runnable::suspend(bool skipUnschedule) {
     vm->getThreadPool().unschedule(this);
 }
 
+namespace internal {
+  /** Home space of a variable, or nullptr if it is unknown */
+  inline
+  Space* getVariableHome(RichNode variable) {
+    if (variable.is<OptVar>())
+      return variable.as<OptVar>().home();
+    else if (variable.is<Variable>())
+      return variable.as<Variable>().home();
+    else if (variable.is<ReadOnlyVariable>())
+      return variable.as<ReadOnlyVariable>().home();
+    else if (variable.is<ReflectiveVariable>())
+      return variable.as<ReflectiveVariable>().home();
+    else if (variable.is<ReadOnly>())
+      return getVariableHome(*variable.as<ReadOnly>().getUnderlying());
+    else
+      return nullptr;
+  }
+}
+
 void Runnable::suspendOnVar(VM vm, RichNode variable, bool skipUnschedule) {
   assert(variable.isTransient() && !variable.is<FailedValue>());
+
+  // Before addToSuspendList(), which may turn an OptVar into a Variable
+  Space* varHome = internal::getVariableHome(variable);
 
   suspend(skipUnschedule);
 
   DataflowVariable(variable).addToSuspendList(vm, _reification);
+
+  if (varHome != nullptr)
+    getSpace()->notifyThreadSuspendedOnVar(this, varHome);
 }
 
 void Runnable::kill() {

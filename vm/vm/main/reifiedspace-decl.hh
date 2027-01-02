@@ -79,6 +79,9 @@ public:
 
   inline
   void killSpace(RichNode self, VM vm);
+
+  inline
+  void injectSpace(RichNode self, VM vm, RichNode callable);
 private:
   SpaceRef _space;
 };
@@ -131,6 +134,9 @@ public:
 
   inline
   void killSpace(VM vm);
+
+  inline
+  void injectSpace(VM vm, RichNode callable);
 };
 
 #ifndef MOZART_GENERATOR
@@ -181,6 +187,9 @@ public:
 
   inline
   void killSpace(VM vm);
+
+  inline
+  void injectSpace(VM vm, RichNode callable);
 };
 
 #ifndef MOZART_GENERATOR

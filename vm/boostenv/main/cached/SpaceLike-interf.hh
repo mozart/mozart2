@@ -108,6 +108,21 @@ public:
       return Interface<SpaceLike>().killSpace(_self, vm);
     }
   }
+
+  void injectSpace(VM vm, RichNode callable) {
+    if (_self.is<ReifiedSpace>()) {
+      return _self.as<ReifiedSpace>().injectSpace(vm, callable);
+    } else if (_self.is<FailedSpace>()) {
+      return _self.as<FailedSpace>().injectSpace(vm, callable);
+    } else if (_self.is<MergedSpace>()) {
+      return _self.as<MergedSpace>().injectSpace(vm, callable);
+    } else if (_self.isTransient()) {
+      waitFor(vm, _self);
+      throw std::exception(); // not reachable
+    } else {
+      return Interface<SpaceLike>().injectSpace(_self, vm, callable);
+    }
+  }
 protected:
   RichNode _self;
 };

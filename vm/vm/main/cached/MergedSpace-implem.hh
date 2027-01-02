@@ -53,3 +53,8 @@ inline
 void  TypedRichNode<MergedSpace>::killSpace(VM vm) {
   _self.access<MergedSpace>().killSpace(vm);
 }
+
+inline
+void  TypedRichNode<MergedSpace>::injectSpace(VM vm, RichNode callable) {
+  _self.access<MergedSpace>().injectSpace(vm, callable);
+}

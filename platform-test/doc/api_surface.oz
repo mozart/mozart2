@@ -2060,8 +2060,7 @@ define
       'Space.inject'(proc {$}
             {CheckProc Base 'Space' [inject] [2]}  %% system/space.sgml:142
          end
-         keys:[api 'Space']
-         xfail:"missing")
+         keys:[api 'Space'])
       'Space.is'(proc {$}
             {CheckProc Base 'Space' [is] [2]}  %% system/space.sgml:32
          end
@@ -2081,8 +2080,7 @@ define
       'Space.waitStable'(proc {$}
             {CheckProc Base 'Space' [waitStable] [0]}  %% system/space.sgml:207
          end
-         keys:[api 'Space']
-         xfail:"missing")
+         keys:[api 'Space'])
       'String.is'(proc {$}
             {CheckProc Base 'String' [is] [2]}  %% base/text.sgml:191
          end
@@ -2146,8 +2144,7 @@ define
       'System.nbSusps'(proc {$}
             {CheckProc Base 'System' [nbSusps] [2]}  %% system/system.sgml:154
          end
-         keys:[api 'System']
-         xfail:"missing")
+         keys:[api 'System'])
       'System.onToplevel'(proc {$}
             {CheckProc Base 'System' [onToplevel] [1]}  %% system/system.sgml:162
          end

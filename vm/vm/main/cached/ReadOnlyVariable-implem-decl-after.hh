@@ -50,6 +50,9 @@ public:
   void markNeeded(VM vm);
 
   inline
+  size_t getSuspensionCount(VM vm);
+
+  inline
   void bind(VM vm, RichNode src);
 
   inline

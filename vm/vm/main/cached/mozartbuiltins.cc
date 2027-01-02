@@ -1167,6 +1167,8 @@ public:
     instanceClone.setModuleName("Space");
     instanceCommit.setModuleName("Space");
     instanceKill.setModuleName("Space");
+    instanceInject.setModuleName("Space");
+    instanceWaitStable.setModuleName("Space");
     instanceChoose.setModuleName("Space");
 
     UnstableField fields[] = {
@@ -1178,6 +1180,8 @@ public:
       {build(vm, "clone"), build(vm, instanceClone)},
       {build(vm, "commit"), build(vm, instanceCommit)},
       {build(vm, "kill"), build(vm, instanceKill)},
+      {build(vm, "inject"), build(vm, instanceInject)},
+      {build(vm, "waitStable"), build(vm, instanceWaitStable)},
       {build(vm, "choose"), build(vm, instanceChoose)},
     };
     UnstableNode label = build(vm, "export");
@@ -1194,6 +1198,8 @@ private:
   mozart::builtins::ModSpace::Clone instanceClone;
   mozart::builtins::ModSpace::Commit instanceCommit;
   mozart::builtins::ModSpace::Kill instanceKill;
+  mozart::builtins::ModSpace::Inject instanceInject;
+  mozart::builtins::ModSpace::WaitStable instanceWaitStable;
   mozart::builtins::ModSpace::Choose instanceChoose;
 };
 void registerBuiltinModSpace(VM vm) {
@@ -1215,6 +1221,7 @@ public:
     instancePrintVS.setModuleName("System");
     instanceGCDo.setModuleName("System");
     instanceEq.setModuleName("System");
+    instanceNbSusps.setModuleName("System");
     instanceOnTopLevel.setModuleName("System");
     instanceExit.setModuleName("System");
 
@@ -1225,6 +1232,7 @@ public:
       {build(vm, "printVS"), build(vm, instancePrintVS)},
       {build(vm, "gcDo"), build(vm, instanceGCDo)},
       {build(vm, "eq"), build(vm, instanceEq)},
+      {build(vm, "nbSusps"), build(vm, instanceNbSusps)},
       {build(vm, "onToplevel"), build(vm, instanceOnTopLevel)},
       {build(vm, "exit"), build(vm, instanceExit)},
     };
@@ -1240,6 +1248,7 @@ private:
   mozart::builtins::ModSystem::PrintVS instancePrintVS;
   mozart::builtins::ModSystem::GCDo instanceGCDo;
   mozart::builtins::ModSystem::Eq instanceEq;
+  mozart::builtins::ModSystem::NbSusps instanceNbSusps;
   mozart::builtins::ModSystem::OnTopLevel instanceOnTopLevel;
   mozart::builtins::ModSystem::Exit instanceExit;
 };

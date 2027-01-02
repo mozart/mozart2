@@ -151,6 +151,16 @@ public:
     }
   };
 
+  class NbSusps: public Builtin<NbSusps> {
+  public:
+    NbSusps(): Builtin("nbSusps") {}
+
+    static void call(VM vm, In value, Out result) {
+      size_t count = DataflowVariable(value).getSuspensionCount(vm);
+      result = build(vm, (nativeint) count);
+    }
+  };
+
   class OnTopLevel: public Builtin<OnTopLevel> {
   public:
     OnTopLevel(): Builtin("onToplevel") {}

@@ -71,3 +71,8 @@ inline
 void  TypedRichNode<ReifiedSpace>::killSpace(VM vm) {
   _self.access<ReifiedSpace>().killSpace(_self, vm);
 }
+
+inline
+void  TypedRichNode<ReifiedSpace>::injectSpace(VM vm, RichNode callable) {
+  _self.access<ReifiedSpace>().injectSpace(_self, vm, callable);
+}

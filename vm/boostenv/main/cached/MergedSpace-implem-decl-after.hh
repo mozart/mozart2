@@ -57,4 +57,7 @@ public:
 
   inline
   void killSpace(VM vm);
+
+  inline
+  void injectSpace(VM vm, RichNode callable);
 };

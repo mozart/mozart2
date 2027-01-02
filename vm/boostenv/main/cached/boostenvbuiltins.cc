@@ -43,6 +43,7 @@ public:
     instancePipeConnectionClose.setModuleName("OS");
     instanceGetPID.setModuleName("OS");
     instanceGetHostByName.setModuleName("OS");
+    instanceGetServByName.setModuleName("OS");
     instanceUName.setModuleName("OS");
 
     UnstableField fields[] = {
@@ -84,6 +85,7 @@ public:
       {build(vm, "pipeConnectionClose"), build(vm, instancePipeConnectionClose)},
       {build(vm, "getPID"), build(vm, instanceGetPID)},
       {build(vm, "getHostByName"), build(vm, instanceGetHostByName)},
+      {build(vm, "getServByName"), build(vm, instanceGetServByName)},
       {build(vm, "uName"), build(vm, instanceUName)},
     };
     UnstableNode label = build(vm, "export");
@@ -130,6 +132,7 @@ private:
   mozart::boostenv::builtins::ModOS::PipeConnectionClose instancePipeConnectionClose;
   mozart::boostenv::builtins::ModOS::GetPID instanceGetPID;
   mozart::boostenv::builtins::ModOS::GetHostByName instanceGetHostByName;
+  mozart::boostenv::builtins::ModOS::GetServByName instanceGetServByName;
   mozart::boostenv::builtins::ModOS::UName instanceUName;
 };
 void registerBuiltinModOS(VM vm) {

@@ -1424,8 +1424,7 @@ define
       'OS.getServByName'(proc {$}
             {CheckProc Base 'OS' [getServByName] [3]}  %% system/os.sgml:204
          end
-         keys:[api 'OS']
-         xfail:"missing")
+         keys:[api 'OS'])
       'OS.getSockName'(proc {$}
             {CheckProc Base 'OS' [getSockName] [2]}  %% system/os.sgml:568
          end

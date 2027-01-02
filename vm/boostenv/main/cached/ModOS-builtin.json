@@ -635,6 +635,26 @@
       ]
     },
     {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::GetServByName",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::GetServByName::get",
+      "name": "getServByName",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "name",
+          "kind": "In"
+        },
+        {
+          "name": "proto",
+          "kind": "In"
+        },
+        {
+          "name": "res",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::boostenv::builtins::ModOS::UName",
       "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::UName::get",
       "name": "uName",

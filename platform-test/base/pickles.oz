@@ -191,12 +191,12 @@ define
             %% [1 4 6]}), commented out above.  What Mozart2 does today:
             %% FS and FD cannot be linked.
             fsAndFd(proc {$}
-                       for M in ['x-oz://system/FS.ozf' 'x-oz://system/FD.ozf'] do
+                       for M in ['FS' 'FD'] do
                           try Ms in
-                             Ms={Module.link [M] $}
+                             Ms={Module.link ['x-oz://system/'#M#'.ozf'] $}
                              {Wait Ms.1}
                              raise unexpected(noError(M)) end
-                          catch system(module(notFound load U)) then
+                          catch error(notSupported(module:U ...) ...) then
                              if U \= M then raise unexpected(U) end end
                           end
                        end

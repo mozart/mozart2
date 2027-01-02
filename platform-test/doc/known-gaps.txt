@@ -28,16 +28,16 @@
 # ---------------------------------------------------------------------------
 # Modules that Mozart2 does not implement
 
-FD                     unsupported-pending : finite domain constraints are not implemented
-FS                     unsupported-pending : finite set constraints are not implemented
-Schedule               unsupported-pending : scheduling constraints are not implemented
-Search                 unsupported-pending : search engines are not implemented
-DP                     unsupported-pending : distribution is not implemented
-Connection             unsupported-pending : distribution is not implemented
-Remote                 unsupported-pending : distribution is not implemented
-Fault                  unsupported-pending : distribution is not implemented
-DPStatistics           unsupported-pending : distribution is not implemented
-Discovery              unsupported-pending : distribution is not implemented
+FD                     unsupported         : finite domain constraints are not implemented
+FS                     unsupported         : finite set constraints are not implemented
+Schedule               unsupported         : scheduling constraints are not implemented
+Search                 unsupported         : search engines are not implemented
+DP                     unsupported         : distribution is not implemented
+Connection             unsupported         : distribution is not implemented
+Remote                 unsupported         : distribution is not implemented
+Fault                  unsupported         : distribution is not implemented
+DPStatistics           unsupported         : distribution is not implemented
+Discovery              unsupported         : distribution is not implemented
 
 # Not built yet, but could work on top of WeakDictionary
 Finalize.*             missing : lib/main/sp/Finalize.oz is not built

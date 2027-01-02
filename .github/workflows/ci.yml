@@ -19,14 +19,20 @@ name: CI
 #   against known hashes, so that a compromised tag or mirror cannot inject
 #   code.
 
-# Branches are tested through their pull request, master after each merge,
-# and tags for releases.  Other branches can be run by hand
-# (workflow_dispatch).
+# Branches are tested through their pull request, then once more by the merge
+# queue (merge_group), on top of master and of the pull requests ahead of them.
+# Master is tested after each merge, and tags for releases.  Other branches can
+# be run by hand (workflow_dispatch).
+#
+# The rules of the master branch require the jobs below by name: after renaming,
+# adding or removing one, update them, or the merge queue waits for a job that
+# never comes.
 on:
   push:
     branches: [master]
     tags: ['v*']
   pull_request:
+  merge_group:
   workflow_dispatch:
 
 permissions:

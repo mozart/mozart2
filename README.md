@@ -15,7 +15,7 @@ Binary packages of Mozart 2 are published on the
 [GitHub releases page](https://github.com/mozart/mozart2/releases):
 
 *   Linux (x86_64 and arm64): `.deb` packages and `.tar.gz` archives;
-*   macOS (Apple Silicon and Intel): a `.dmg` with the Mozart2 application, see
+*   macOS (Apple Silicon): a `.dmg` with the Mozart2 application, see
     [README.MacOS.md](README.MacOS.md), and `.tar.gz` archives;
 *   Windows (x86_64): an installer, see [README.Windows.md](README.Windows.md).
 

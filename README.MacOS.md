@@ -1,6 +1,7 @@
 # Mozart 2 on macOS
 
-Mozart 2 runs natively on Apple Silicon (arm64) and Intel (x86_64) Macs.
+Mozart 2 runs natively on Apple Silicon (arm64) Macs. Intel Macs are no longer
+supported: 2.1.1 is the last version with packages for them.
 
 ## Installing
 
@@ -8,10 +9,8 @@ Mozart 2 runs natively on Apple Silicon (arm64) and Intel (x86_64) Macs.
     [Emacs for Mac OS X](https://emacsformacosx.com/). Put it in the
     *Applications* folder (or in *Applications* in your home folder): Mozart
     looks for `Aquamacs.app` or `Emacs.app` there.
-2.  Download the `.dmg` file for your Mac from the
-    [releases](https://github.com/mozart/mozart2/releases):
-    `mozart2-<version>-aarch64-darwin.dmg` for Apple Silicon (M1 and later),
-    `mozart2-<version>-x86_64-darwin.dmg` for Intel.
+2.  Download `mozart2-<version>-aarch64-darwin.dmg` from the
+    [releases](https://github.com/mozart/mozart2/releases).
 3.  Open it and drag *Mozart2* onto the *Applications* folder.
 4.  Open *Mozart2*. It starts Emacs with the Oz Programming Interface.
 
@@ -74,5 +73,5 @@ Homebrew:
     cmake --build build
     cd build && cpack -G Bundle
 
-CI builds the `.dmg` of both architectures this way, and checks that it works
+CI builds the `.dmg` this way, and checks that it works
 with Homebrew's libraries hidden, see [README.CI.md](README.CI.md).

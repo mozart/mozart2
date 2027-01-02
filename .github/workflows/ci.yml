@@ -193,22 +193,11 @@ jobs:
           - name: Linux arm64
             os: ubuntu-24.04-arm
             cpack: DEB;TGZ
-            timeout: 30
           - name: macOS arm64
             os: macos-15
             cpack: TGZ;Bundle
-            timeout: 30
-          # Includes building Boost, when it is not cached.
-          - name: macOS x86_64
-            os: macos-15-intel
-            cpack: TGZ;Bundle
-            timeout: 60
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.timeout }}
-    env:
-      # Only for macOS x86_64
-      BOOST_VERSION: 1.92.0
-      BOOST_SHA256: 5c1d40cb8e19adbf740a4ec2da35b3e58f3f5804b1dce44deb53df72193cbc6c
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -230,42 +219,17 @@ jobs:
             ninja-build libboost-all-dev libgmp-dev tcl8.6-dev tk8.6-dev dpkg-dev
           echo "PLATFORM_CMAKE=" >> "$GITHUB_ENV"
 
-      # Homebrew no longer builds packages for Intel Macs: installing its boost
-      # compiles it with ICU, CMake and others, for an hour.  Build only the
-      # libraries that Mozart links instead, into their own prefix.
-      - name: Cache Boost (macOS x86_64)
-        id: boost-cache
-        if: matrix.os == 'macos-15-intel'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/boost
-          key: boost-${{ env.BOOST_VERSION }}-${{ env.BOOST_SHA256 }}-${{ matrix.os }}
-
-      - name: Build Boost (macOS x86_64)
-        if: matrix.os == 'macos-15-intel' && steps.boost-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir "$RUNNER_TEMP/boost" && cd "$RUNNER_TEMP/boost"
-          curl -fsSL --retry 3 -o boost.tar.bz2 \
-            "https://archives.boost.io/release/$BOOST_VERSION/source/boost_${BOOST_VERSION//./_}.tar.bz2"
-          echo "$BOOST_SHA256  boost.tar.bz2" | shasum -a 256 -c -
-          tar xjf boost.tar.bz2 --strip-components 1
-          libraries=program_options,random,thread,filesystem,chrono
-          ./bootstrap.sh --prefix="$HOME/boost" --with-libraries="$libraries"
-          ./b2 -d0 -j"$(sysctl -n hw.ncpu)" link=static variant=release cxxstd=17 install
-
       - name: Install dependencies (macOS)
         if: runner.os == 'macOS'
         run: |
           # Mozart still uses the Tcl 8 API (USE_INTERP_RESULT).
-          packages=(ninja gmp tcl-tk@8)
-          [ -d "$HOME/boost" ] || packages+=(boost)
-          for f in "${packages[@]}"; do
+          for f in ninja boost gmp tcl-tk@8; do
             brew list --versions "$f" > /dev/null || brew install "$f"
           done
           # Point FindTCL at Homebrew's Tcl/Tk 8, not the SDK's old framework.
           tk="$(brew --prefix tcl-tk@8)"
           flags=(
-            "-DCMAKE_PREFIX_PATH=$HOME/boost;$tk;$(brew --prefix)"
+            "-DCMAKE_PREFIX_PATH=$tk;$(brew --prefix)"
             "-DTCL_INCLUDE_PATH=$tk/include/tcl-tk"
             "-DTK_INCLUDE_PATH=$tk/include/tcl-tk"
             "-DTCL_LIBRARY=$tk/lib/libtcl8.6.dylib"
@@ -506,8 +470,7 @@ jobs:
           expected=(
             x86_64-linux.deb x86_64-linux.tar.gz
             aarch64-linux.deb aarch64-linux.tar.gz
-            x86_64-darwin.tar.gz aarch64-darwin.tar.gz
-            x86_64-darwin.dmg aarch64-darwin.dmg
+            aarch64-darwin.tar.gz aarch64-darwin.dmg
             x86_64-windows.exe
             bootcompiler.jar
           )

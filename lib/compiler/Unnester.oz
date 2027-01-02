@@ -771,6 +771,13 @@ define
                                      CND) RestFlags C)
                Unnester, UnnestStatement(NewFS $)
             end
+         [] fImpliedEq(GV X C) then GEquation in
+            %% the result of `andthen' or `orelse' when its second
+            %% operand is not evaluated
+            GEquation = {New Core.equation
+                         init({GV occ(C $)} {New Core.valueNode init(X C)} C)}
+            {GEquation setImplied()}
+            GEquation
          [] fFunctor(FE FDescriptors C) then
             FRequire FPrepare FImport FExport FDefine1 FDefine2
          in
@@ -1253,11 +1260,11 @@ define
             Unnester, UnnestStatement(FApply $)
          [] fOrElse(FE1 FE2 C) then FV FS in
             FV = fOcc(ToGV)
-            FS = fBoolCase(FE1 fEq(FV fAtom(true C) C) fEq(FV FE2 C) C)
+            FS = fBoolCase(FE1 fImpliedEq(ToGV true C) fEq(FV FE2 C) C)
             Unnester, UnnestStatement(FS $)
          [] fAndThen(FE1 FE2 C) then FV FS in
             FV = fOcc(ToGV)
-            FS = fBoolCase(FE1 fEq(FV FE2 C) fEq(FV fAtom(false C) C) C)
+            FS = fBoolCase(FE1 fEq(FV FE2 C) fImpliedEq(ToGV false C) C)
             Unnester, UnnestStatement(FS $)
          [] fOpApply(Op FEs C) then
             LeftGVO % Moved here because of a limitation of the bootcompiler

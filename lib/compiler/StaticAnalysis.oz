@@ -773,7 +773,8 @@ define
                 end]
       Items  = {FoldR Msgs Append nil}
 
-      if {Ctrl getNeeded($)} then
+      if {Not {Ctrl getReachable($)}} then skip
+      elseif {Ctrl getNeeded($)} then
          {Ctrl.rep
           error(coord:Coord kind:SATypeError msg:ErrMsg items:Items)}
       else
@@ -863,7 +864,8 @@ define
               else {Append Text1 [Offend]}
               end
 
-      if {Ctrl getNeeded($)} then
+      if {Not {Ctrl getReachable($)}} then skip
+      elseif {Ctrl getNeeded($)} then
          {Ctrl.rep error(coord: Origin
                          kind:  SAGenError
                          msg:   case ErrMsg of unit then
@@ -1049,6 +1051,8 @@ define
          needed: true        % analysing needed expression
                              % (eventual execution) yes/no?
                              % if yes: more errors
+         reachable: true     % analysing code that may run yes/no?
+                             % if no: no errors about its values
          toCopy: unit        % list of things to copy in a virtual toplevel
          savedToCopy: nil    % for managing nested virtual toplevels
          errorMsg: unit      % currently active error message
@@ -1062,6 +1066,7 @@ define
          coord         <- unit
          top           <- true
          needed        <- true
+         reachable     <- true
          toCopy        <- unit
          savedToCopy   <- nil
          errorMsg      <- unit
@@ -1104,6 +1109,13 @@ define
       end
       meth setNeeded(N)
          needed <- N
+      end
+
+      meth getReachable($)
+         @reachable
+      end
+      meth setReachable(R)
+         reachable <- R
       end
 
       meth getTopNeeded(T N)
@@ -1292,7 +1304,23 @@ define
    end
 
    class SAEquation from SAStatement
+      attr
+         implied: false   % made by the compiler: the user did not write it
+      meth setImplied()
+         implied <- true
+      end
       meth sa(Ctrl)
+         if @implied andthen {Not {Ctrl getNeeded($)}} then R in
+            %% it may not run, so its failure is not worth a warning
+            {Ctrl getReachable(R)}
+            {Ctrl setReachable(false)}
+            SAEquation, SaEquation(Ctrl)
+            {Ctrl setReachable(R)}
+         else
+            SAEquation, SaEquation(Ctrl)
+         end
+      end
+      meth SaEquation(Ctrl)
 \ifdef DEBUGSA
          {System.show saEQ(@left @right)}
 \endif
@@ -2637,10 +2665,13 @@ define
                              else ' ' # pn(PN)
                              end # ' is always true'))}
 
-               local T N in
+               local T N R in
                   {Ctrl getTopNeeded(T N)}
+                  {Ctrl getReachable(R)}
                   {Ctrl notTopNotNeeded}
+                  {Ctrl setReachable(false)}
                   {@alternative saDescend(Ctrl)}
+                  {Ctrl setReachable(R)}
                   {Ctrl setTopNeeded(T N)}
                end
 
@@ -2655,10 +2686,13 @@ define
                              else ' ' # pn(PN)
                              end # ' is always false'))}
 
-               local T N in
+               local T N R in
                   {Ctrl getTopNeeded(T N)}
+                  {Ctrl getReachable(R)}
                   {Ctrl notTopNotNeeded}
+                  {Ctrl setReachable(false)}
                   {@consequent saDescend(Ctrl)}
+                  {Ctrl setReachable(R)}
                   {Ctrl setTopNeeded(T N)}
                end
 

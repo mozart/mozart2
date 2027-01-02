@@ -607,6 +607,42 @@
       ]
     },
     {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::Time",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::Time::get",
+      "name": "time",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "res",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::GmTime",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::GmTime::get",
+      "name": "gmTime",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "res",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::LocalTime",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::LocalTime::get",
+      "name": "localTime",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "res",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::boostenv::builtins::ModOS::GetPID",
       "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::GetPID::get",
       "name": "getPID",

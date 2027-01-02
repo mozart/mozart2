@@ -72,7 +72,7 @@ define
       {Exception.raiseError kernel(notImplemented 'RecordC.tell')}
    end
 
-   proc {TellSize L ?R}
+   proc {TellSize L I ?R}
       {Exception.raiseError kernel(notImplemented 'RecordC.tellSize')}
    end
 

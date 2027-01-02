@@ -2001,6 +2001,10 @@ define
             {CheckProc Base 'RecordC' [reflectArity] [2]}  %% system/recordc.sgml:55
          end
          keys:[api 'RecordC'])
+      'RecordC.tellSize'(proc {$}
+            {CheckProc Base 'RecordC' [tellSize] [3]}  %% system/recordc.sgml:23
+         end
+         keys:[api 'RecordC'])
       'RecordC.width'(proc {$}
             {CheckProc Base 'RecordC' [width] [2]}  %% system/recordc.sgml:46
          end

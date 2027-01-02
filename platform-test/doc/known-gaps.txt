@@ -60,7 +60,6 @@ alias:SendRecv          missing : defined in lib/main/base/Base.oz but not expor
 Tk.string.toAtom       missing : not in the TkString record of lib/main/wp/Tk.oz
 
 RecordC.tell           skip : exists, raises notImplemented (record constraints)
-RecordC.tellSize       skip : exists with arity 2, raises notImplemented (record constraints)
 
 # ---------------------------------------------------------------------------
 # Errors in the documentation

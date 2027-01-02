@@ -228,5 +228,27 @@ define
          keys:[application]
          timeout:5000
          xfail:'Application.getGuiArgs does not raise notSupported')
+
+      %% Mozart 1 accepted the dictionary syntax on weak dictionaries.  Here
+      %% a weak dictionary is a chunk, so . and := raise a type error.
+      weakDictDotAssign(
+         proc {$}
+            WD = {NewWeakDictionary _}
+         in
+            WD.a := 1
+            if {WeakDictionary.get WD a} \= 1 then raise wrongValue end end
+         end
+         keys:[weakdictionary]
+         xfail:'weak dictionaries are Oz chunks (lib/main/base/WeakDictionary.oz) and do not support the dictionary syntax: WD.a := 1 raises kernel(type ... Array or Dictionary); use WeakDictionary.put')
+
+      weakDictDotAccess(
+         proc {$}
+            WD = {NewWeakDictionary _}
+         in
+            {WeakDictionary.put WD a 1}
+            if WD.a \= 1 then raise wrongValue end end
+         end
+         keys:[weakdictionary]
+         xfail:'weak dictionaries are Oz chunks (lib/main/base/WeakDictionary.oz) and do not support the dictionary syntax: WD.a raises kernel(. Chunk a); use WeakDictionary.get')
    ])
 end

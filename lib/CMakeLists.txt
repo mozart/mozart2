@@ -32,6 +32,7 @@ set(SYS_FUNCTORS
     "${MOZART_LIB_DIR}/support/Type.oz"
     "${MOZART_LIB_DIR}/sp/Error.oz"
     "${MOZART_LIB_DIR}/sp/ErrorFormatters.oz"
+    "${MOZART_LIB_DIR}/sp/Finalize.oz"
     "${MOZART_LIB_DIR}/op/Open.oz"
     "${MOZART_LIB_DIR}/cp/Combinator.oz"
     "${MOZART_LIB_DIR}/cp/RecordC.oz"

@@ -404,6 +404,7 @@ export
    'IsPort'             : IsPort
    'NewPort'            : NewPort
    'Send'               : Send
+   'SendRecv'           : SendRecv
    %% Atom
    'Atom'               : Atom
    'IsAtom'             : IsAtom

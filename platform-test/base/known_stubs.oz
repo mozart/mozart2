@@ -226,7 +226,6 @@ define
             end
          end
          keys:[application]
-         timeout:5000
-         xfail:'Application.getGuiArgs does not raise notSupported')
+         timeout:5000)
    ])
 end

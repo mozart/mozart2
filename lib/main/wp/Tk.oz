@@ -355,7 +355,8 @@ prepare
       end
    end
 
-   TkString = string(toInt:        TkStringToInt
+   TkString = string(toAtom:       TkStringToAtom
+                     toInt:        TkStringToInt
                      toFloat:      TkStringToFloat
                      toListString: TkStringToListString
                      toListAtom:   TkStringToListAtom

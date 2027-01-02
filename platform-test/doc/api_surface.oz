@@ -1455,8 +1455,7 @@ define
       'OS.mkDir'(proc {$}
             {CheckProc Base 'OS' [mkDir] [2]}  %% system/os.sgml:188
          end
-         keys:[api 'OS']
-         xfail:"missing")
+         keys:[api 'OS'])
       'OS.open'(proc {$}
             {CheckProc Base 'OS' [open] [4]}  %% system/os.sgml:365
          end
@@ -1512,8 +1511,7 @@ define
       'OS.stat'(proc {$}
             {CheckProc Base 'OS' [stat] [2]}  %% system/os.sgml:163
          end
-         keys:[api 'OS']
-         xfail:"missing")
+         keys:[api 'OS'])
       'OS.system'(proc {$}
             {CheckProc Base 'OS' [system] [2]}  %% system/os.sgml:346
          end
@@ -1534,8 +1532,7 @@ define
       'OS.unlink'(proc {$}
             {CheckProc Base 'OS' [unlink] [1]}  %% system/os.sgml:130
          end
-         keys:[api 'OS']
-         xfail:"missing")
+         keys:[api 'OS'])
       'OS.wait'(proc {$}
             {CheckProc Base 'OS' [wait] [2]}  %% system/os.sgml:635
          end

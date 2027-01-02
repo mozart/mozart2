@@ -51,6 +51,9 @@ export
    GetCWD
    ChDir
    Tmpnam
+   Unlink
+   MkDir
+   Stat
 
    % File I/0
    Fopen
@@ -142,6 +145,22 @@ define
    GetCWD = Boot_OS.getCWD
    ChDir = Boot_OS.chDir
    Tmpnam = Boot_OS.tmpnam
+   Unlink = Boot_OS.unlink
+   Stat = Boot_OS.stat
+
+   local
+      ModeBits = ['S_IRUSR'#0400 'S_IWUSR'#0200 'S_IXUSR'#0100
+                  'S_IRGRP'#0040 'S_IWGRP'#0020 'S_IXGRP'#0010
+                  'S_IROTH'#0004 'S_IWOTH'#0002 'S_IXOTH'#0001]
+   in
+      proc {MkDir Path Modes}
+         {Boot_OS.mkDir Path
+          {FoldL ModeBits
+           fun {$ Acc Name#Bit}
+              if {Member Name Modes} then Acc + Bit else Acc end
+           end 0}}
+      end
+   end
 
    fun {Fopen FileName Mode}
       {Boot_OS.fopen FileName Mode}

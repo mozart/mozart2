@@ -43,6 +43,13 @@ define
        {Some {Record.toList X} fun {$ Y} {Mentions Y L D-1} end})
    end
 
+   %% Remove the files Names that a test created, if they exist
+   proc {RemoveFiles Names}
+      for N in Names do
+         try {OS.unlink N} catch _ then skip end
+      end
+   end
+
    %% A port that no server listens to, and a pid that no process has
    NoSuchPid = 2147483000
 
@@ -63,19 +70,22 @@ define
       openFileExclude(
          proc {$}
             Name = {OS.tmpnam}
-            F = {New Open.file init(name:Name flags:[write create truncate])}
          in
-            {F close}
-            %% exclude: create the file, fail if it exists
-            {{New Open.file init(name:Name#'x' flags:[write create exclude])}
-             close}
-            {ExpectRaise
-                    proc {$}
-                       G = {New Open.file init(name:Name
-                                               flags:[write create exclude])}
-                    in
-                       {G close}
-                    end}
+            try
+               F = {New Open.file init(name:Name flags:[write create truncate])}
+            in
+               {F close}
+               %% exclude: create the file, fail if it exists
+               {{New Open.file init(name:Name#'x' flags:[write create exclude])}
+                close}
+               {ExpectRaise
+                       proc {$}
+                          G = {New Open.file init(name:Name
+                                                  flags:[write create exclude])}
+                       in
+                          {G close}
+                       end}
+            finally {RemoveFiles [Name Name#'x']} end
          end
          keys:[open file]
          xfail:'Open.file ignores the flag exclude')
@@ -84,12 +94,15 @@ define
          proc {$}
             if {Not IsWindows} then
                Name = {OS.tmpnam}
-               F = {New Open.file init(name:Name flags:[write create]
-                                       mode:mode(owner:[read]))}
             in
-               {F close}
-               %% The file must be readable but not writable
-               0 = {OS.system 'test -r '#Name#' && test ! -w '#Name}
+               try
+                  F = {New Open.file init(name:Name flags:[write create]
+                                          mode:mode(owner:[read]))}
+               in
+                  {F close}
+                  %% The file must be readable but not writable
+                  0 = {OS.system 'test -r '#Name#' && test ! -w '#Name}
+               finally {RemoveFiles [Name]} end
             end
          end
          keys:[open file]
@@ -98,12 +111,15 @@ define
       pickleHeader(
          proc {$}
             Name = {OS.tmpnam}
-            Header Value
          in
-            {Pickle.saveWithHeader foo(bar) Name "my header" 0}
-            Header#Value = {Pickle.loadWithHeader Name}
-            Value = foo(bar)
-            "my header" = {VirtualString.toString Header}
+            try
+               Header Value
+            in
+               {Pickle.saveWithHeader foo(bar) Name "my header" 0}
+               Header#Value = {Pickle.loadWithHeader Name}
+               Value = foo(bar)
+               "my header" = {VirtualString.toString Header}
+            finally {RemoveFiles [Name]} end
          end
          keys:[pickle]
          xfail:'Pickle.saveWithHeader does not write the header')

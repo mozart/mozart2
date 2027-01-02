@@ -123,6 +123,21 @@ foreach(FUNCTOR "${RUNTIME_FUNCTOR}" "${INIT_FUNCTOR}" ${SYS_FUNCTORS} ${COMPILE
     VERBATIM)
 endforeach()
 
+# The stage-0 files that the stage-1 compilations really read: the stage-0
+# compiler (Compile.ozf and the functors it imports), RunTime and Init.
+# Listing them in DEPENDS as files makes stage 1 follow changes of the
+# compiler; depending on the target library_stage_0 alone only orders the
+# builds (in the Ninja generator it adds no file dependency).
+set(STAGE_0_COMPILER_OZFS "")
+foreach(FUNCTOR ${COMPILER_FUNCTORS})
+  get_filename_component(FUNCTOR_BASENAME ${FUNCTOR} NAME_WE)
+  set(STAGE_0_COMPILER_OZFS ${STAGE_0_COMPILER_OZFS}
+      "${STAGE_0_CACHE_SYSTEM}/${FUNCTOR_BASENAME}.ozf")
+endforeach()
+set(STAGE_0_COMPILER_DEPENDS
+    "${STAGE_0_BASE_OZF}" "${STAGE_0_INIT_OZF}"
+    "${STAGE_0_CACHE_SYSTEM}/RunTime.ozf" ${STAGE_0_COMPILER_OZFS})
+
 add_custom_target(
   library_stage_0
   DEPENDS ${STAGE_0_OUTPUTS})
@@ -151,7 +166,7 @@ add_custom_command(
     x-oz://system/Compile.ozf
     -c "${BASE_FUNCTOR}"
     -o "${STAGE_1_BASE_OZF}"
-  DEPENDS library_stage_0 "${BASE_FUNCTOR}"
+  DEPENDS library_stage_0 ${STAGE_0_COMPILER_DEPENDS} "${BASE_FUNCTOR}"
   COMMENT "(stage 1) ${STAGE_1_BASE_OZF}"
   VERBATIM)
 
@@ -165,7 +180,7 @@ add_custom_command(
     x-oz://system/Compile.ozf
     -c "${RUNTIME_FUNCTOR}"
     -o "${STAGE_1_RUNTIME_OZF}"
-  DEPENDS library_stage_0 "${STAGE_1_BASE_OZF}" "${RUNTIME_FUNCTOR}"
+  DEPENDS library_stage_0 ${STAGE_0_COMPILER_DEPENDS} "${STAGE_1_BASE_OZF}" "${RUNTIME_FUNCTOR}"
   COMMENT "(stage 1) ${STAGE_1_RUNTIME_OZF}"
   VERBATIM)
 
@@ -179,7 +194,7 @@ add_custom_command(
     x-oz://system/Compile.ozf
     -c "${INIT_FUNCTOR}"
     -o "${FINAL_INIT_OZF}"
-  DEPENDS library_stage_0 "${STAGE_1_BASE_OZF}" "${STAGE_1_RUNTIME_OZF}" "${INIT_FUNCTOR}"
+  DEPENDS library_stage_0 ${STAGE_0_COMPILER_DEPENDS} "${STAGE_1_BASE_OZF}" "${STAGE_1_RUNTIME_OZF}" "${INIT_FUNCTOR}"
   COMMENT "(stage 1) ${FINAL_INIT_OZF}"
   VERBATIM)
 
@@ -202,6 +217,13 @@ file(MAKE_DIRECTORY "${STAGE_2_CACHE_SYSTEM}")
 
 set(STAGE_2_OUTPUTS "")
 
+# Stage 2 runs the stage-0 compiler functors (they are not in the stage-1
+# cache) with the stage-1 RunTime, Base and Init: depend on these files, not
+# only on the ordering target library_stage_1.
+set(STAGE_2_COMPILER_DEPENDS
+    "${STAGE_1_BASE_OZF}" "${STAGE_1_RUNTIME_OZF}" "${FINAL_INIT_OZF}"
+    ${STAGE_0_COMPILER_OZFS})
+
 foreach(FUNCTOR ${SYS_FUNCTORS} ${COMPILER_FUNCTORS})
   get_filename_component(FUNCTOR_BASENAME ${FUNCTOR} NAME_WE)
   set(FUNCTOR_OZF "${STAGE_2_CACHE_SYSTEM}/${FUNCTOR_BASENAME}.ozf")
@@ -219,7 +241,7 @@ foreach(FUNCTOR ${SYS_FUNCTORS} ${COMPILER_FUNCTORS})
       x-oz://system/Compile.ozf
       -c "${FUNCTOR}"
       -o "${FUNCTOR_OZF}"
-    DEPENDS library_stage_1 "${FUNCTOR}"
+    DEPENDS library_stage_1 ${STAGE_2_COMPILER_DEPENDS} "${FUNCTOR}"
     COMMENT "(stage 2) ${FUNCTOR_OZF}"
     VERBATIM)
 
@@ -243,6 +265,22 @@ file(MAKE_DIRECTORY "${STAGE_3_CACHE_SYSTEM}")
 
 set(STAGE_3_OUTPUTS "")
 
+# Stage 3 runs the stage-2 compiler (the functors of COMPILER_FUNCTORS that
+# stage 2 builds, stage 0 ones for the others, e.g. CodeGen) with the
+# stage-1 RunTime, Base and Init.
+set(STAGE_3_COMPILER_DEPENDS
+    "${STAGE_1_BASE_OZF}" "${STAGE_1_RUNTIME_OZF}" "${FINAL_INIT_OZF}")
+foreach(FUNCTOR ${COMPILER_FUNCTORS})
+  get_filename_component(FUNCTOR_BASENAME ${FUNCTOR} NAME_WE)
+  if("${FUNCTOR_BASENAME}" MATCHES "CodeGen")
+    set(STAGE_3_COMPILER_DEPENDS ${STAGE_3_COMPILER_DEPENDS}
+        "${STAGE_0_CACHE_SYSTEM}/${FUNCTOR_BASENAME}.ozf")
+  else()
+    set(STAGE_3_COMPILER_DEPENDS ${STAGE_3_COMPILER_DEPENDS}
+        "${STAGE_2_CACHE_SYSTEM}/${FUNCTOR_BASENAME}.ozf")
+  endif()
+endforeach()
+
 foreach(FUNCTOR ${OTHER_LIBRARY_FUNCTORS})
   get_filename_component(FUNCTOR_BASENAME ${FUNCTOR} NAME_WE)
   set(FUNCTOR_OZF "${STAGE_3_CACHE_SYSTEM}/${FUNCTOR_BASENAME}.ozf")
@@ -257,7 +295,7 @@ foreach(FUNCTOR ${OTHER_LIBRARY_FUNCTORS})
       x-oz://system/Compile.ozf
       -c "${FUNCTOR}"
       -o "${FUNCTOR_OZF}"
-    DEPENDS library_stage_2 "${FUNCTOR}"
+    DEPENDS library_stage_2 ${STAGE_3_COMPILER_DEPENDS} "${FUNCTOR}"
     COMMENT "(stage 3) ${FUNCTOR_OZF}"
     VERBATIM)
 endforeach()

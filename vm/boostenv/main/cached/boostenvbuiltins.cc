@@ -44,85 +44,49 @@ public:
     instanceGetHostByName.setModuleName("OS");
     instanceUName.setModuleName("OS");
 
-    UnstableField fields[38];
-    fields[0].feature = build(vm, "bootURLLoad");
-    fields[0].value = build(vm, instanceBootURLLoad);
-    fields[1].feature = build(vm, "rand");
-    fields[1].value = build(vm, instanceRand);
-    fields[2].feature = build(vm, "srand");
-    fields[2].value = build(vm, instanceSrand);
-    fields[3].feature = build(vm, "randLimits");
-    fields[3].value = build(vm, instanceRandLimits);
-    fields[4].feature = build(vm, "getEnv");
-    fields[4].value = build(vm, instanceGetEnv);
-    fields[5].feature = build(vm, "putEnv");
-    fields[5].value = build(vm, instancePutEnv);
-    fields[6].feature = build(vm, "getDir");
-    fields[6].value = build(vm, instanceGetDir);
-    fields[7].feature = build(vm, "getCWD");
-    fields[7].value = build(vm, instanceGetCWD);
-    fields[8].feature = build(vm, "chDir");
-    fields[8].value = build(vm, instanceChDir);
-    fields[9].feature = build(vm, "tmpnam");
-    fields[9].value = build(vm, instanceTmpnam);
-    fields[10].feature = build(vm, "fopen");
-    fields[10].value = build(vm, instanceFopen);
-    fields[11].feature = build(vm, "fread");
-    fields[11].value = build(vm, instanceFread);
-    fields[12].feature = build(vm, "fwrite");
-    fields[12].value = build(vm, instanceFwrite);
-    fields[13].feature = build(vm, "fseek");
-    fields[13].value = build(vm, instanceFseek);
-    fields[14].feature = build(vm, "fclose");
-    fields[14].value = build(vm, instanceFclose);
-    fields[15].feature = build(vm, "stdin");
-    fields[15].value = build(vm, instanceStdin);
-    fields[16].feature = build(vm, "stdout");
-    fields[16].value = build(vm, instanceStdout);
-    fields[17].feature = build(vm, "stderr");
-    fields[17].value = build(vm, instanceStderr);
-    fields[18].feature = build(vm, "system");
-    fields[18].value = build(vm, instanceSystem);
-    fields[19].feature = build(vm, "tcpAcceptorCreate");
-    fields[19].value = build(vm, instanceTCPAcceptorCreate);
-    fields[20].feature = build(vm, "tcpAcceptorPort");
-    fields[20].value = build(vm, instanceTCPAcceptorPort);
-    fields[21].feature = build(vm, "tcpAccept");
-    fields[21].value = build(vm, instanceTCPAccept);
-    fields[22].feature = build(vm, "tcpCancelAccept");
-    fields[22].value = build(vm, instanceTCPCancelAccept);
-    fields[23].feature = build(vm, "tcpAcceptorClose");
-    fields[23].value = build(vm, instanceTCPAcceptorClose);
-    fields[24].feature = build(vm, "tcpConnect");
-    fields[24].value = build(vm, instanceTCPConnect);
-    fields[25].feature = build(vm, "tcpConnectionRead");
-    fields[25].value = build(vm, instanceTCPConnectionRead);
-    fields[26].feature = build(vm, "tcpConnectionWrite");
-    fields[26].value = build(vm, instanceTCPConnectionWrite);
-    fields[27].feature = build(vm, "tcpConnectionShutdown");
-    fields[27].value = build(vm, instanceTCPConnectionShutdown);
-    fields[28].feature = build(vm, "tcpConnectionClose");
-    fields[28].value = build(vm, instanceTCPConnectionClose);
-    fields[29].feature = build(vm, "exec");
-    fields[29].value = build(vm, instanceExec);
-    fields[30].feature = build(vm, "pipe");
-    fields[30].value = build(vm, instancePipe);
-    fields[31].feature = build(vm, "pipeConnectionRead");
-    fields[31].value = build(vm, instancePipeConnectionRead);
-    fields[32].feature = build(vm, "pipeConnectionWrite");
-    fields[32].value = build(vm, instancePipeConnectionWrite);
-    fields[33].feature = build(vm, "pipeConnectionShutdown");
-    fields[33].value = build(vm, instancePipeConnectionShutdown);
-    fields[34].feature = build(vm, "pipeConnectionClose");
-    fields[34].value = build(vm, instancePipeConnectionClose);
-    fields[35].feature = build(vm, "getPID");
-    fields[35].value = build(vm, instanceGetPID);
-    fields[36].feature = build(vm, "getHostByName");
-    fields[36].value = build(vm, instanceGetHostByName);
-    fields[37].feature = build(vm, "uName");
-    fields[37].value = build(vm, instanceUName);
+    UnstableField fields[] = {
+      {build(vm, "bootURLLoad"), build(vm, instanceBootURLLoad)},
+      {build(vm, "rand"), build(vm, instanceRand)},
+      {build(vm, "srand"), build(vm, instanceSrand)},
+      {build(vm, "randLimits"), build(vm, instanceRandLimits)},
+      {build(vm, "getEnv"), build(vm, instanceGetEnv)},
+      {build(vm, "putEnv"), build(vm, instancePutEnv)},
+      {build(vm, "getDir"), build(vm, instanceGetDir)},
+      {build(vm, "getCWD"), build(vm, instanceGetCWD)},
+      {build(vm, "chDir"), build(vm, instanceChDir)},
+      {build(vm, "tmpnam"), build(vm, instanceTmpnam)},
+      {build(vm, "fopen"), build(vm, instanceFopen)},
+      {build(vm, "fread"), build(vm, instanceFread)},
+      {build(vm, "fwrite"), build(vm, instanceFwrite)},
+      {build(vm, "fseek"), build(vm, instanceFseek)},
+      {build(vm, "fclose"), build(vm, instanceFclose)},
+      {build(vm, "stdin"), build(vm, instanceStdin)},
+      {build(vm, "stdout"), build(vm, instanceStdout)},
+      {build(vm, "stderr"), build(vm, instanceStderr)},
+      {build(vm, "system"), build(vm, instanceSystem)},
+      {build(vm, "tcpAcceptorCreate"), build(vm, instanceTCPAcceptorCreate)},
+      {build(vm, "tcpAcceptorPort"), build(vm, instanceTCPAcceptorPort)},
+      {build(vm, "tcpAccept"), build(vm, instanceTCPAccept)},
+      {build(vm, "tcpCancelAccept"), build(vm, instanceTCPCancelAccept)},
+      {build(vm, "tcpAcceptorClose"), build(vm, instanceTCPAcceptorClose)},
+      {build(vm, "tcpConnect"), build(vm, instanceTCPConnect)},
+      {build(vm, "tcpConnectionRead"), build(vm, instanceTCPConnectionRead)},
+      {build(vm, "tcpConnectionWrite"), build(vm, instanceTCPConnectionWrite)},
+      {build(vm, "tcpConnectionShutdown"), build(vm, instanceTCPConnectionShutdown)},
+      {build(vm, "tcpConnectionClose"), build(vm, instanceTCPConnectionClose)},
+      {build(vm, "exec"), build(vm, instanceExec)},
+      {build(vm, "pipe"), build(vm, instancePipe)},
+      {build(vm, "pipeConnectionRead"), build(vm, instancePipeConnectionRead)},
+      {build(vm, "pipeConnectionWrite"), build(vm, instancePipeConnectionWrite)},
+      {build(vm, "pipeConnectionShutdown"), build(vm, instancePipeConnectionShutdown)},
+      {build(vm, "pipeConnectionClose"), build(vm, instancePipeConnectionClose)},
+      {build(vm, "getPID"), build(vm, instanceGetPID)},
+      {build(vm, "getHostByName"), build(vm, instanceGetHostByName)},
+      {build(vm, "uName"), build(vm, instanceUName)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 38, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -189,29 +153,21 @@ public:
     instanceKill.setModuleName("VM");
     instanceMonitor.setModuleName("VM");
 
-    UnstableField fields[10];
-    fields[0].feature = build(vm, "ncores");
-    fields[0].value = build(vm, instanceNcores);
-    fields[1].feature = build(vm, "current");
-    fields[1].value = build(vm, instanceCurrent);
-    fields[2].feature = build(vm, "new");
-    fields[2].value = build(vm, instanceNew);
-    fields[3].feature = build(vm, "getPort");
-    fields[3].value = build(vm, instanceGetPort);
-    fields[4].feature = build(vm, "identForPort");
-    fields[4].value = build(vm, instanceIdentForPort);
-    fields[5].feature = build(vm, "getStream");
-    fields[5].value = build(vm, instanceGetStream);
-    fields[6].feature = build(vm, "closeStream");
-    fields[6].value = build(vm, instanceCloseStream);
-    fields[7].feature = build(vm, "list");
-    fields[7].value = build(vm, instanceList);
-    fields[8].feature = build(vm, "kill");
-    fields[8].value = build(vm, instanceKill);
-    fields[9].feature = build(vm, "monitor");
-    fields[9].value = build(vm, instanceMonitor);
+    UnstableField fields[] = {
+      {build(vm, "ncores"), build(vm, instanceNcores)},
+      {build(vm, "current"), build(vm, instanceCurrent)},
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "getPort"), build(vm, instanceGetPort)},
+      {build(vm, "identForPort"), build(vm, instanceIdentForPort)},
+      {build(vm, "getStream"), build(vm, instanceGetStream)},
+      {build(vm, "closeStream"), build(vm, instanceCloseStream)},
+      {build(vm, "list"), build(vm, instanceList)},
+      {build(vm, "kill"), build(vm, instanceKill)},
+      {build(vm, "monitor"), build(vm, instanceMonitor)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 10, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:

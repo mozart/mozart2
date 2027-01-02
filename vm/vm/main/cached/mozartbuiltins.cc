@@ -13,23 +13,18 @@ public:
     instancePut.setModuleName("Array");
     instanceExchangeFun.setModuleName("Array");
 
-    UnstableField fields[7];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
-    fields[2].feature = build(vm, "low");
-    fields[2].value = build(vm, instanceLow);
-    fields[3].feature = build(vm, "high");
-    fields[3].value = build(vm, instanceHigh);
-    fields[4].feature = build(vm, "get");
-    fields[4].value = build(vm, instanceGet);
-    fields[5].feature = build(vm, "put");
-    fields[5].value = build(vm, instancePut);
-    fields[6].feature = build(vm, "exchangeFun");
-    fields[6].value = build(vm, instanceExchangeFun);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "low"), build(vm, instanceLow)},
+      {build(vm, "high"), build(vm, instanceHigh)},
+      {build(vm, "get"), build(vm, instanceGet)},
+      {build(vm, "put"), build(vm, instancePut)},
+      {build(vm, "exchangeFun"), build(vm, instanceExchangeFun)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 7, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -56,11 +51,12 @@ public:
   ModAtom(VM vm): BuiltinModule(vm, "Atom") {
     instanceIs.setModuleName("Atom");
 
-    UnstableField fields[1];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 1, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -86,21 +82,17 @@ public:
     instanceLength.setModuleName("VirtualString");
     instanceToFloat.setModuleName("VirtualString");
 
-    UnstableField fields[6];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
-    fields[1].feature = build(vm, "toCompactString");
-    fields[1].value = build(vm, instanceToCompactString);
-    fields[2].feature = build(vm, "toCharList");
-    fields[2].value = build(vm, instanceToCharList);
-    fields[3].feature = build(vm, "toAtom");
-    fields[3].value = build(vm, instanceToAtom);
-    fields[4].feature = build(vm, "length");
-    fields[4].value = build(vm, instanceLength);
-    fields[5].feature = build(vm, "toFloat");
-    fields[5].value = build(vm, instanceToFloat);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "toCompactString"), build(vm, instanceToCompactString)},
+      {build(vm, "toCharList"), build(vm, instanceToCharList)},
+      {build(vm, "toAtom"), build(vm, instanceToAtom)},
+      {build(vm, "length"), build(vm, instanceLength)},
+      {build(vm, "toFloat"), build(vm, instanceToFloat)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 6, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -127,13 +119,13 @@ public:
     instanceGetInternal.setModuleName("Boot");
     instanceGetNative.setModuleName("Boot");
 
-    UnstableField fields[2];
-    fields[0].feature = build(vm, "getInternal");
-    fields[0].value = build(vm, instanceGetInternal);
-    fields[1].feature = build(vm, "getNative");
-    fields[1].value = build(vm, instanceGetNative);
+    UnstableField fields[] = {
+      {build(vm, "getInternal"), build(vm, instanceGetInternal)},
+      {build(vm, "getNative"), build(vm, instanceGetNative)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 2, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -162,25 +154,19 @@ public:
     instanceProcLoc.setModuleName("Browser");
     instanceAddr.setModuleName("Browser");
 
-    UnstableField fields[8];
-    fields[0].feature = build(vm, "isRecordCVar");
-    fields[0].value = build(vm, instanceIsRecordCVar);
-    fields[1].feature = build(vm, "chunkWidth");
-    fields[1].value = build(vm, instanceChunkWidth);
-    fields[2].feature = build(vm, "chunkArity");
-    fields[2].value = build(vm, instanceChunkArity);
-    fields[3].feature = build(vm, "shortName");
-    fields[3].value = build(vm, instanceShortName);
-    fields[4].feature = build(vm, "getsBoundB");
-    fields[4].value = build(vm, instanceGetsBoundB);
-    fields[5].feature = build(vm, "varSpace");
-    fields[5].value = build(vm, instanceVarSpace);
-    fields[6].feature = build(vm, "procLoc");
-    fields[6].value = build(vm, instanceProcLoc);
-    fields[7].feature = build(vm, "addr");
-    fields[7].value = build(vm, instanceAddr);
+    UnstableField fields[] = {
+      {build(vm, "isRecordCVar"), build(vm, instanceIsRecordCVar)},
+      {build(vm, "chunkWidth"), build(vm, instanceChunkWidth)},
+      {build(vm, "chunkArity"), build(vm, instanceChunkArity)},
+      {build(vm, "shortName"), build(vm, instanceShortName)},
+      {build(vm, "getsBoundB"), build(vm, instanceGetsBoundB)},
+      {build(vm, "varSpace"), build(vm, instanceVarSpace)},
+      {build(vm, "procLoc"), build(vm, instanceProcLoc)},
+      {build(vm, "addr"), build(vm, instanceAddr)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 8, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -212,19 +198,16 @@ public:
     instanceAccess.setModuleName("Cell");
     instanceAssign.setModuleName("Cell");
 
-    UnstableField fields[5];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
-    fields[2].feature = build(vm, "exchangeFun");
-    fields[2].value = build(vm, instanceExchangeFun);
-    fields[3].feature = build(vm, "access");
-    fields[3].value = build(vm, instanceAccess);
-    fields[4].feature = build(vm, "assign");
-    fields[4].value = build(vm, instanceAssign);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "exchangeFun"), build(vm, instanceExchangeFun)},
+      {build(vm, "access"), build(vm, instanceAccess)},
+      {build(vm, "assign"), build(vm, instanceAssign)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 5, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -250,13 +233,13 @@ public:
     instanceNew.setModuleName("Chunk");
     instanceIs.setModuleName("Chunk");
 
-    UnstableField fields[2];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "is"), build(vm, instanceIs)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 2, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -279,13 +262,13 @@ public:
     instanceEncode.setModuleName("Coders");
     instanceDecode.setModuleName("Coders");
 
-    UnstableField fields[2];
-    fields[0].feature = build(vm, "encode");
-    fields[0].value = build(vm, instanceEncode);
-    fields[1].feature = build(vm, "decode");
-    fields[1].value = build(vm, instanceDecode);
+    UnstableField fields[] = {
+      {build(vm, "encode"), build(vm, instanceEncode)},
+      {build(vm, "decode"), build(vm, instanceDecode)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 2, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -314,25 +297,19 @@ public:
     instanceHasPrefix.setModuleName("CompactString");
     instanceHasSuffix.setModuleName("CompactString");
 
-    UnstableField fields[8];
-    fields[0].feature = build(vm, "isCompactString");
-    fields[0].value = build(vm, instanceIsCompactString);
-    fields[1].feature = build(vm, "isCompactByteString");
-    fields[1].value = build(vm, instanceIsCompactByteString);
-    fields[2].feature = build(vm, "charAt");
-    fields[2].value = build(vm, instanceCharAt);
-    fields[3].feature = build(vm, "append");
-    fields[3].value = build(vm, instanceAppend);
-    fields[4].feature = build(vm, "slice");
-    fields[4].value = build(vm, instanceSlice);
-    fields[5].feature = build(vm, "search");
-    fields[5].value = build(vm, instanceSearch);
-    fields[6].feature = build(vm, "hasPrefix");
-    fields[6].value = build(vm, instanceHasPrefix);
-    fields[7].feature = build(vm, "hasSuffix");
-    fields[7].value = build(vm, instanceHasSuffix);
+    UnstableField fields[] = {
+      {build(vm, "isCompactString"), build(vm, instanceIsCompactString)},
+      {build(vm, "isCompactByteString"), build(vm, instanceIsCompactByteString)},
+      {build(vm, "charAt"), build(vm, instanceCharAt)},
+      {build(vm, "append"), build(vm, instanceAppend)},
+      {build(vm, "slice"), build(vm, instanceSlice)},
+      {build(vm, "search"), build(vm, instanceSearch)},
+      {build(vm, "hasPrefix"), build(vm, instanceHasPrefix)},
+      {build(vm, "hasSuffix"), build(vm, instanceHasSuffix)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 8, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -373,37 +350,25 @@ public:
     instanceGetBuiltinInfo.setModuleName("CompilerSupport");
     instanceIsUniqueName.setModuleName("CompilerSupport");
 
-    UnstableField fields[14];
-    fields[0].feature = build(vm, "featureLess");
-    fields[0].value = build(vm, instanceFeatureLess);
-    fields[1].feature = build(vm, "newCodeArea");
-    fields[1].value = build(vm, instanceNewCodeArea);
-    fields[2].feature = build(vm, "newAbstraction");
-    fields[2].value = build(vm, instanceNewAbstraction);
-    fields[3].feature = build(vm, "setUUID");
-    fields[3].value = build(vm, instanceSetUUID);
-    fields[4].feature = build(vm, "isArity");
-    fields[4].value = build(vm, instanceIsArity);
-    fields[5].feature = build(vm, "makeArityDynamic");
-    fields[5].value = build(vm, instanceMakeArityDynamic);
-    fields[6].feature = build(vm, "makeRecordFromArity");
-    fields[6].value = build(vm, instanceMakeRecordFromArity);
-    fields[7].feature = build(vm, "newPatMatWildcard");
-    fields[7].value = build(vm, instanceNewPatMatWildcard);
-    fields[8].feature = build(vm, "newPatMatCapture");
-    fields[8].value = build(vm, instanceNewPatMatCapture);
-    fields[9].feature = build(vm, "newPatMatConjunction");
-    fields[9].value = build(vm, instanceNewPatMatConjunction);
-    fields[10].feature = build(vm, "newPatMatOpenRecord");
-    fields[10].value = build(vm, instanceNewPatMatOpenRecord);
-    fields[11].feature = build(vm, "isBuiltin");
-    fields[11].value = build(vm, instanceIsBuiltin);
-    fields[12].feature = build(vm, "getBuiltinInfo");
-    fields[12].value = build(vm, instanceGetBuiltinInfo);
-    fields[13].feature = build(vm, "isUniqueName");
-    fields[13].value = build(vm, instanceIsUniqueName);
+    UnstableField fields[] = {
+      {build(vm, "featureLess"), build(vm, instanceFeatureLess)},
+      {build(vm, "newCodeArea"), build(vm, instanceNewCodeArea)},
+      {build(vm, "newAbstraction"), build(vm, instanceNewAbstraction)},
+      {build(vm, "setUUID"), build(vm, instanceSetUUID)},
+      {build(vm, "isArity"), build(vm, instanceIsArity)},
+      {build(vm, "makeArityDynamic"), build(vm, instanceMakeArityDynamic)},
+      {build(vm, "makeRecordFromArity"), build(vm, instanceMakeRecordFromArity)},
+      {build(vm, "newPatMatWildcard"), build(vm, instanceNewPatMatWildcard)},
+      {build(vm, "newPatMatCapture"), build(vm, instanceNewPatMatCapture)},
+      {build(vm, "newPatMatConjunction"), build(vm, instanceNewPatMatConjunction)},
+      {build(vm, "newPatMatOpenRecord"), build(vm, instanceNewPatMatOpenRecord)},
+      {build(vm, "isBuiltin"), build(vm, instanceIsBuiltin)},
+      {build(vm, "getBuiltinInfo"), build(vm, instanceGetBuiltinInfo)},
+      {build(vm, "isUniqueName"), build(vm, instanceIsUniqueName)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 14, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -440,17 +405,15 @@ public:
     instanceSetId.setModuleName("Debug");
     instanceBreakpoint.setModuleName("Debug");
 
-    UnstableField fields[4];
-    fields[0].feature = build(vm, "getRaiseOnBlock");
-    fields[0].value = build(vm, instanceGetRaiseOnBlock);
-    fields[1].feature = build(vm, "setRaiseOnBlock");
-    fields[1].value = build(vm, instanceSetRaiseOnBlock);
-    fields[2].feature = build(vm, "setId");
-    fields[2].value = build(vm, instanceSetId);
-    fields[3].feature = build(vm, "breakpoint");
-    fields[3].value = build(vm, instanceBreakpoint);
+    UnstableField fields[] = {
+      {build(vm, "getRaiseOnBlock"), build(vm, instanceGetRaiseOnBlock)},
+      {build(vm, "setRaiseOnBlock"), build(vm, instanceSetRaiseOnBlock)},
+      {build(vm, "setId"), build(vm, instanceSetId)},
+      {build(vm, "breakpoint"), build(vm, instanceBreakpoint)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 4, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -488,39 +451,26 @@ public:
     instanceItems.setModuleName("Dictionary");
     instanceClone.setModuleName("Dictionary");
 
-    UnstableField fields[15];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
-    fields[2].feature = build(vm, "isEmpty");
-    fields[2].value = build(vm, instanceIsEmpty);
-    fields[3].feature = build(vm, "member");
-    fields[3].value = build(vm, instanceMember);
-    fields[4].feature = build(vm, "get");
-    fields[4].value = build(vm, instanceGet);
-    fields[5].feature = build(vm, "condGet");
-    fields[5].value = build(vm, instanceCondGet);
-    fields[6].feature = build(vm, "put");
-    fields[6].value = build(vm, instancePut);
-    fields[7].feature = build(vm, "exchangeFun");
-    fields[7].value = build(vm, instanceExchangeFun);
-    fields[8].feature = build(vm, "condExchangeFun");
-    fields[8].value = build(vm, instanceCondExchangeFun);
-    fields[9].feature = build(vm, "remove");
-    fields[9].value = build(vm, instanceRemove);
-    fields[10].feature = build(vm, "removeAll");
-    fields[10].value = build(vm, instanceRemoveAll);
-    fields[11].feature = build(vm, "keys");
-    fields[11].value = build(vm, instanceKeys);
-    fields[12].feature = build(vm, "entries");
-    fields[12].value = build(vm, instanceEntries);
-    fields[13].feature = build(vm, "items");
-    fields[13].value = build(vm, instanceItems);
-    fields[14].feature = build(vm, "clone");
-    fields[14].value = build(vm, instanceClone);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "isEmpty"), build(vm, instanceIsEmpty)},
+      {build(vm, "member"), build(vm, instanceMember)},
+      {build(vm, "get"), build(vm, instanceGet)},
+      {build(vm, "condGet"), build(vm, instanceCondGet)},
+      {build(vm, "put"), build(vm, instancePut)},
+      {build(vm, "exchangeFun"), build(vm, instanceExchangeFun)},
+      {build(vm, "condExchangeFun"), build(vm, instanceCondExchangeFun)},
+      {build(vm, "remove"), build(vm, instanceRemove)},
+      {build(vm, "removeAll"), build(vm, instanceRemoveAll)},
+      {build(vm, "keys"), build(vm, instanceKeys)},
+      {build(vm, "entries"), build(vm, instanceEntries)},
+      {build(vm, "items"), build(vm, instanceItems)},
+      {build(vm, "clone"), build(vm, instanceClone)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 15, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -557,15 +507,14 @@ public:
     instanceRaiseError.setModuleName("Exception");
     instanceFail.setModuleName("Exception");
 
-    UnstableField fields[3];
-    fields[0].feature = build(vm, "raise");
-    fields[0].value = build(vm, instanceRaise);
-    fields[1].feature = build(vm, "raiseError");
-    fields[1].value = build(vm, instanceRaiseError);
-    fields[2].feature = build(vm, "fail");
-    fields[2].value = build(vm, instanceFail);
+    UnstableField fields[] = {
+      {build(vm, "raise"), build(vm, instanceRaise)},
+      {build(vm, "raiseError"), build(vm, instanceRaiseError)},
+      {build(vm, "fail"), build(vm, instanceFail)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 3, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -592,19 +541,16 @@ public:
     instancePlus1.setModuleName("Int");
     instanceMinus1.setModuleName("Int");
 
-    UnstableField fields[5];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
-    fields[1].feature = build(vm, "div");
-    fields[1].value = build(vm, instanceDiv);
-    fields[2].feature = build(vm, "mod");
-    fields[2].value = build(vm, instanceMod);
-    fields[3].feature = build(vm, "+1");
-    fields[3].value = build(vm, instancePlus1);
-    fields[4].feature = build(vm, "-1");
-    fields[4].value = build(vm, instanceMinus1);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "div"), build(vm, instanceDiv)},
+      {build(vm, "mod"), build(vm, instanceMod)},
+      {build(vm, "+1"), build(vm, instancePlus1)},
+      {build(vm, "-1"), build(vm, instanceMinus1)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 5, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -652,57 +598,35 @@ public:
     instanceTan.setModuleName("Float");
     instanceTanh.setModuleName("Float");
 
-    UnstableField fields[24];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
-    fields[1].feature = build(vm, "/");
-    fields[1].value = build(vm, instanceDivide);
-    fields[2].feature = build(vm, "pow");
-    fields[2].value = build(vm, instancePow);
-    fields[3].feature = build(vm, "toInt");
-    fields[3].value = build(vm, instanceToInt);
-    fields[4].feature = build(vm, "acos");
-    fields[4].value = build(vm, instanceAcos);
-    fields[5].feature = build(vm, "acosh");
-    fields[5].value = build(vm, instanceAcosh);
-    fields[6].feature = build(vm, "asin");
-    fields[6].value = build(vm, instanceAsin);
-    fields[7].feature = build(vm, "asinh");
-    fields[7].value = build(vm, instanceAsinh);
-    fields[8].feature = build(vm, "atan");
-    fields[8].value = build(vm, instanceAtan);
-    fields[9].feature = build(vm, "atanh");
-    fields[9].value = build(vm, instanceAtanh);
-    fields[10].feature = build(vm, "atan2");
-    fields[10].value = build(vm, instanceAtan2);
-    fields[11].feature = build(vm, "ceil");
-    fields[11].value = build(vm, instanceCeil);
-    fields[12].feature = build(vm, "cos");
-    fields[12].value = build(vm, instanceCos);
-    fields[13].feature = build(vm, "cosh");
-    fields[13].value = build(vm, instanceCosh);
-    fields[14].feature = build(vm, "exp");
-    fields[14].value = build(vm, instanceExp);
-    fields[15].feature = build(vm, "floor");
-    fields[15].value = build(vm, instanceFloor);
-    fields[16].feature = build(vm, "log");
-    fields[16].value = build(vm, instanceLog);
-    fields[17].feature = build(vm, "fMod");
-    fields[17].value = build(vm, instanceFMod);
-    fields[18].feature = build(vm, "round");
-    fields[18].value = build(vm, instanceRound);
-    fields[19].feature = build(vm, "sin");
-    fields[19].value = build(vm, instanceSin);
-    fields[20].feature = build(vm, "sinh");
-    fields[20].value = build(vm, instanceSinh);
-    fields[21].feature = build(vm, "sqrt");
-    fields[21].value = build(vm, instanceSqrt);
-    fields[22].feature = build(vm, "tan");
-    fields[22].value = build(vm, instanceTan);
-    fields[23].feature = build(vm, "tanh");
-    fields[23].value = build(vm, instanceTanh);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "/"), build(vm, instanceDivide)},
+      {build(vm, "pow"), build(vm, instancePow)},
+      {build(vm, "toInt"), build(vm, instanceToInt)},
+      {build(vm, "acos"), build(vm, instanceAcos)},
+      {build(vm, "acosh"), build(vm, instanceAcosh)},
+      {build(vm, "asin"), build(vm, instanceAsin)},
+      {build(vm, "asinh"), build(vm, instanceAsinh)},
+      {build(vm, "atan"), build(vm, instanceAtan)},
+      {build(vm, "atanh"), build(vm, instanceAtanh)},
+      {build(vm, "atan2"), build(vm, instanceAtan2)},
+      {build(vm, "ceil"), build(vm, instanceCeil)},
+      {build(vm, "cos"), build(vm, instanceCos)},
+      {build(vm, "cosh"), build(vm, instanceCosh)},
+      {build(vm, "exp"), build(vm, instanceExp)},
+      {build(vm, "floor"), build(vm, instanceFloor)},
+      {build(vm, "log"), build(vm, instanceLog)},
+      {build(vm, "fMod"), build(vm, instanceFMod)},
+      {build(vm, "round"), build(vm, instanceRound)},
+      {build(vm, "sin"), build(vm, instanceSin)},
+      {build(vm, "sinh"), build(vm, instanceSinh)},
+      {build(vm, "sqrt"), build(vm, instanceSqrt)},
+      {build(vm, "tan"), build(vm, instanceTan)},
+      {build(vm, "tanh"), build(vm, instanceTanh)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 24, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -747,13 +671,13 @@ public:
     instanceIs.setModuleName("ForeignPointer");
     instanceToInt.setModuleName("ForeignPointer");
 
-    UnstableField fields[2];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
-    fields[1].feature = build(vm, "toInt");
-    fields[1].value = build(vm, instanceToInt);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "toInt"), build(vm, instanceToInt)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 2, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -779,19 +703,16 @@ public:
     instanceGetProto.setModuleName("GNode");
     instanceGetUUID.setModuleName("GNode");
 
-    UnstableField fields[5];
-    fields[0].feature = build(vm, "globalize");
-    fields[0].value = build(vm, instanceGlobalize);
-    fields[1].feature = build(vm, "load");
-    fields[1].value = build(vm, instanceLoad);
-    fields[2].feature = build(vm, "getValue");
-    fields[2].value = build(vm, instanceGetValue);
-    fields[3].feature = build(vm, "getProto");
-    fields[3].value = build(vm, instanceGetProto);
-    fields[4].feature = build(vm, "getUUID");
-    fields[4].value = build(vm, instanceGetUUID);
+    UnstableField fields[] = {
+      {build(vm, "globalize"), build(vm, instanceGlobalize)},
+      {build(vm, "load"), build(vm, instanceLoad)},
+      {build(vm, "getValue"), build(vm, instanceGetValue)},
+      {build(vm, "getProto"), build(vm, instanceGetProto)},
+      {build(vm, "getUUID"), build(vm, instanceGetUUID)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 5, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -816,11 +737,12 @@ public:
   ModLiteral(VM vm): BuiltinModule(vm, "Literal") {
     instanceIs.setModuleName("Literal");
 
-    UnstableField fields[1];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 1, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -846,21 +768,17 @@ public:
     instanceNewNamedWithUUID.setModuleName("Name");
     instanceIs.setModuleName("Name");
 
-    UnstableField fields[6];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "newWithUUID");
-    fields[1].value = build(vm, instanceNewWithUUID);
-    fields[2].feature = build(vm, "newUnique");
-    fields[2].value = build(vm, instanceNewUnique);
-    fields[3].feature = build(vm, "newNamed");
-    fields[3].value = build(vm, instanceNewNamed);
-    fields[4].feature = build(vm, "newNamedWithUUID");
-    fields[4].value = build(vm, instanceNewNamedWithUUID);
-    fields[5].feature = build(vm, "is");
-    fields[5].value = build(vm, instanceIs);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "newWithUUID"), build(vm, instanceNewWithUUID)},
+      {build(vm, "newUnique"), build(vm, instanceNewUnique)},
+      {build(vm, "newNamed"), build(vm, instanceNewNamed)},
+      {build(vm, "newNamedWithUUID"), build(vm, instanceNewNamedWithUUID)},
+      {build(vm, "is"), build(vm, instanceIs)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 6, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -891,21 +809,17 @@ public:
     instanceMultiply.setModuleName("Number");
     instanceAbs.setModuleName("Number");
 
-    UnstableField fields[6];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
-    fields[1].feature = build(vm, "~");
-    fields[1].value = build(vm, instanceOpposite);
-    fields[2].feature = build(vm, "+");
-    fields[2].value = build(vm, instanceAdd);
-    fields[3].feature = build(vm, "-");
-    fields[3].value = build(vm, instanceSubtract);
-    fields[4].feature = build(vm, "*");
-    fields[4].value = build(vm, instanceMultiply);
-    fields[5].feature = build(vm, "abs");
-    fields[5].value = build(vm, instanceAbs);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "~"), build(vm, instanceOpposite)},
+      {build(vm, "+"), build(vm, instanceAdd)},
+      {build(vm, "-"), build(vm, instanceSubtract)},
+      {build(vm, "*"), build(vm, instanceMultiply)},
+      {build(vm, "abs"), build(vm, instanceAbs)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 6, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -939,27 +853,20 @@ public:
     instanceCellOrAttrPut.setModuleName("Object");
     instanceCellOrAttrExchangeFun.setModuleName("Object");
 
-    UnstableField fields[9];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
-    fields[2].feature = build(vm, "getClass");
-    fields[2].value = build(vm, instanceGetClass);
-    fields[3].feature = build(vm, "attrGet");
-    fields[3].value = build(vm, instanceAttrGet);
-    fields[4].feature = build(vm, "attrPut");
-    fields[4].value = build(vm, instanceAttrPut);
-    fields[5].feature = build(vm, "attrExchangeFun");
-    fields[5].value = build(vm, instanceAttrExchangeFun);
-    fields[6].feature = build(vm, "cellOrAttrGet");
-    fields[6].value = build(vm, instanceCellOrAttrGet);
-    fields[7].feature = build(vm, "cellOrAttrPut");
-    fields[7].value = build(vm, instanceCellOrAttrPut);
-    fields[8].feature = build(vm, "cellOrAttrExchangeFun");
-    fields[8].value = build(vm, instanceCellOrAttrExchangeFun);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "getClass"), build(vm, instanceGetClass)},
+      {build(vm, "attrGet"), build(vm, instanceAttrGet)},
+      {build(vm, "attrPut"), build(vm, instanceAttrPut)},
+      {build(vm, "attrExchangeFun"), build(vm, instanceAttrExchangeFun)},
+      {build(vm, "cellOrAttrGet"), build(vm, instanceCellOrAttrGet)},
+      {build(vm, "cellOrAttrPut"), build(vm, instanceCellOrAttrPut)},
+      {build(vm, "cellOrAttrExchangeFun"), build(vm, instanceCellOrAttrExchangeFun)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 9, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -991,17 +898,15 @@ public:
     instanceSave.setModuleName("Pickle");
     instanceLoad.setModuleName("Pickle");
 
-    UnstableField fields[4];
-    fields[0].feature = build(vm, "pack");
-    fields[0].value = build(vm, instancePack);
-    fields[1].feature = build(vm, "unpack");
-    fields[1].value = build(vm, instanceUnpack);
-    fields[2].feature = build(vm, "save");
-    fields[2].value = build(vm, instanceSave);
-    fields[3].feature = build(vm, "load");
-    fields[3].value = build(vm, instanceLoad);
+    UnstableField fields[] = {
+      {build(vm, "pack"), build(vm, instancePack)},
+      {build(vm, "unpack"), build(vm, instanceUnpack)},
+      {build(vm, "save"), build(vm, instanceSave)},
+      {build(vm, "load"), build(vm, instanceLoad)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 4, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1028,17 +933,15 @@ public:
     instanceSend.setModuleName("Port");
     instanceSendReceive.setModuleName("Port");
 
-    UnstableField fields[4];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
-    fields[2].feature = build(vm, "send");
-    fields[2].value = build(vm, instanceSend);
-    fields[3].feature = build(vm, "sendRecv");
-    fields[3].value = build(vm, instanceSendReceive);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "send"), build(vm, instanceSend)},
+      {build(vm, "sendRecv"), build(vm, instanceSendReceive)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 4, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1064,15 +967,14 @@ public:
     instanceArity.setModuleName("Procedure");
     instanceApply.setModuleName("Procedure");
 
-    UnstableField fields[3];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
-    fields[1].feature = build(vm, "arity");
-    fields[1].value = build(vm, instanceArity);
-    fields[2].feature = build(vm, "apply");
-    fields[2].value = build(vm, instanceApply);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "arity"), build(vm, instanceArity)},
+      {build(vm, "apply"), build(vm, instanceApply)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 3, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1098,17 +1000,15 @@ public:
     instanceGet.setModuleName("Property");
     instancePut.setModuleName("Property");
 
-    UnstableField fields[4];
-    fields[0].feature = build(vm, "registerValue");
-    fields[0].value = build(vm, instanceRegisterValue);
-    fields[1].feature = build(vm, "registerConstant");
-    fields[1].value = build(vm, instanceRegisterConstant);
-    fields[2].feature = build(vm, "get");
-    fields[2].value = build(vm, instanceGet);
-    fields[3].feature = build(vm, "put");
-    fields[3].value = build(vm, instancePut);
+    UnstableField fields[] = {
+      {build(vm, "registerValue"), build(vm, instanceRegisterValue)},
+      {build(vm, "registerConstant"), build(vm, instanceRegisterConstant)},
+      {build(vm, "get"), build(vm, instanceGet)},
+      {build(vm, "put"), build(vm, instancePut)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 4, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1142,31 +1042,22 @@ public:
     instanceTestFeature.setModuleName("Record");
     instanceAdjoinAtIfHasFeature.setModuleName("Record");
 
-    UnstableField fields[11];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
-    fields[1].feature = build(vm, "label");
-    fields[1].value = build(vm, instanceLabel);
-    fields[2].feature = build(vm, "width");
-    fields[2].value = build(vm, instanceWidth);
-    fields[3].feature = build(vm, "arity");
-    fields[3].value = build(vm, instanceArity);
-    fields[4].feature = build(vm, "clone");
-    fields[4].value = build(vm, instanceClone);
-    fields[5].feature = build(vm, "waitOr");
-    fields[5].value = build(vm, instanceWaitOr);
-    fields[6].feature = build(vm, "makeDynamic");
-    fields[6].value = build(vm, instanceMakeDynamic);
-    fields[7].feature = build(vm, "test");
-    fields[7].value = build(vm, instanceTest);
-    fields[8].feature = build(vm, "testLabel");
-    fields[8].value = build(vm, instanceTestLabel);
-    fields[9].feature = build(vm, "testFeature");
-    fields[9].value = build(vm, instanceTestFeature);
-    fields[10].feature = build(vm, "adjoinAtIfHasFeature");
-    fields[10].value = build(vm, instanceAdjoinAtIfHasFeature);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "label"), build(vm, instanceLabel)},
+      {build(vm, "width"), build(vm, instanceWidth)},
+      {build(vm, "arity"), build(vm, instanceArity)},
+      {build(vm, "clone"), build(vm, instanceClone)},
+      {build(vm, "waitOr"), build(vm, instanceWaitOr)},
+      {build(vm, "makeDynamic"), build(vm, instanceMakeDynamic)},
+      {build(vm, "test"), build(vm, instanceTest)},
+      {build(vm, "testLabel"), build(vm, instanceTestLabel)},
+      {build(vm, "testFeature"), build(vm, instanceTestFeature)},
+      {build(vm, "adjoinAtIfHasFeature"), build(vm, instanceAdjoinAtIfHasFeature)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 11, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1202,21 +1093,17 @@ public:
     instanceGetStructuralBehavior.setModuleName("Reflection");
     instanceBecome.setModuleName("Reflection");
 
-    UnstableField fields[6];
-    fields[0].feature = build(vm, "newReflectiveEntity");
-    fields[0].value = build(vm, instanceNewReflectiveEntity);
-    fields[1].feature = build(vm, "newReflectiveVariable");
-    fields[1].value = build(vm, instanceNewReflectiveVariable);
-    fields[2].feature = build(vm, "isReflectiveVariable");
-    fields[2].value = build(vm, instanceIsReflectiveVariable);
-    fields[3].feature = build(vm, "bindReflectiveVariable");
-    fields[3].value = build(vm, instanceBindReflectiveVariable);
-    fields[4].feature = build(vm, "getStructuralBehavior");
-    fields[4].value = build(vm, instanceGetStructuralBehavior);
-    fields[5].feature = build(vm, "become");
-    fields[5].value = build(vm, instanceBecome);
+    UnstableField fields[] = {
+      {build(vm, "newReflectiveEntity"), build(vm, instanceNewReflectiveEntity)},
+      {build(vm, "newReflectiveVariable"), build(vm, instanceNewReflectiveVariable)},
+      {build(vm, "isReflectiveVariable"), build(vm, instanceIsReflectiveVariable)},
+      {build(vm, "bindReflectiveVariable"), build(vm, instanceBindReflectiveVariable)},
+      {build(vm, "getStructuralBehavior"), build(vm, instanceGetStructuralBehavior)},
+      {build(vm, "become"), build(vm, instanceBecome)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 6, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1244,15 +1131,14 @@ public:
     instanceSerialize.setModuleName("Serializer");
     instanceExtractByLabels.setModuleName("Serializer");
 
-    UnstableField fields[3];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "serialize");
-    fields[1].value = build(vm, instanceSerialize);
-    fields[2].feature = build(vm, "extractByLabels");
-    fields[2].value = build(vm, instanceExtractByLabels);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "serialize"), build(vm, instanceSerialize)},
+      {build(vm, "extractByLabels"), build(vm, instanceExtractByLabels)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 3, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1283,27 +1169,20 @@ public:
     instanceKill.setModuleName("Space");
     instanceChoose.setModuleName("Space");
 
-    UnstableField fields[9];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
-    fields[2].feature = build(vm, "ask");
-    fields[2].value = build(vm, instanceAsk);
-    fields[3].feature = build(vm, "askVerbose");
-    fields[3].value = build(vm, instanceAskVerbose);
-    fields[4].feature = build(vm, "merge");
-    fields[4].value = build(vm, instanceMerge);
-    fields[5].feature = build(vm, "clone");
-    fields[5].value = build(vm, instanceClone);
-    fields[6].feature = build(vm, "commit");
-    fields[6].value = build(vm, instanceCommit);
-    fields[7].feature = build(vm, "kill");
-    fields[7].value = build(vm, instanceKill);
-    fields[8].feature = build(vm, "choose");
-    fields[8].value = build(vm, instanceChoose);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "ask"), build(vm, instanceAsk)},
+      {build(vm, "askVerbose"), build(vm, instanceAskVerbose)},
+      {build(vm, "merge"), build(vm, instanceMerge)},
+      {build(vm, "clone"), build(vm, instanceClone)},
+      {build(vm, "commit"), build(vm, instanceCommit)},
+      {build(vm, "kill"), build(vm, instanceKill)},
+      {build(vm, "choose"), build(vm, instanceChoose)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 9, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1339,25 +1218,19 @@ public:
     instanceOnTopLevel.setModuleName("System");
     instanceExit.setModuleName("System");
 
-    UnstableField fields[8];
-    fields[0].feature = build(vm, "printRepr");
-    fields[0].value = build(vm, instancePrintRepr);
-    fields[1].feature = build(vm, "getRepr");
-    fields[1].value = build(vm, instanceGetRepr);
-    fields[2].feature = build(vm, "printName");
-    fields[2].value = build(vm, instancePrintName);
-    fields[3].feature = build(vm, "printVS");
-    fields[3].value = build(vm, instancePrintVS);
-    fields[4].feature = build(vm, "gcDo");
-    fields[4].value = build(vm, instanceGCDo);
-    fields[5].feature = build(vm, "eq");
-    fields[5].value = build(vm, instanceEq);
-    fields[6].feature = build(vm, "onToplevel");
-    fields[6].value = build(vm, instanceOnTopLevel);
-    fields[7].feature = build(vm, "exit");
-    fields[7].value = build(vm, instanceExit);
+    UnstableField fields[] = {
+      {build(vm, "printRepr"), build(vm, instancePrintRepr)},
+      {build(vm, "getRepr"), build(vm, instanceGetRepr)},
+      {build(vm, "printName"), build(vm, instancePrintName)},
+      {build(vm, "printVS"), build(vm, instancePrintVS)},
+      {build(vm, "gcDo"), build(vm, instanceGCDo)},
+      {build(vm, "eq"), build(vm, instanceEq)},
+      {build(vm, "onToplevel"), build(vm, instanceOnTopLevel)},
+      {build(vm, "exit"), build(vm, instanceExit)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 8, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1391,23 +1264,18 @@ public:
     instanceInjectException.setModuleName("Thread");
     instanceState.setModuleName("Thread");
 
-    UnstableField fields[7];
-    fields[0].feature = build(vm, "create");
-    fields[0].value = build(vm, instanceCreate);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
-    fields[2].feature = build(vm, "this");
-    fields[2].value = build(vm, instanceThis);
-    fields[3].feature = build(vm, "getPriority");
-    fields[3].value = build(vm, instanceGetPriority);
-    fields[4].feature = build(vm, "setPriority");
-    fields[4].value = build(vm, instanceSetPriority);
-    fields[5].feature = build(vm, "injectException");
-    fields[5].value = build(vm, instanceInjectException);
-    fields[6].feature = build(vm, "state");
-    fields[6].value = build(vm, instanceState);
+    UnstableField fields[] = {
+      {build(vm, "create"), build(vm, instanceCreate)},
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "this"), build(vm, instanceThis)},
+      {build(vm, "getPriority"), build(vm, instanceGetPriority)},
+      {build(vm, "setPriority"), build(vm, instanceSetPriority)},
+      {build(vm, "injectException"), build(vm, instanceInjectException)},
+      {build(vm, "state"), build(vm, instanceState)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 7, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1436,15 +1304,14 @@ public:
     instanceGetReferenceTime.setModuleName("Time");
     instanceGetMonotonicTime.setModuleName("Time");
 
-    UnstableField fields[3];
-    fields[0].feature = build(vm, "alarm");
-    fields[0].value = build(vm, instanceAlarm);
-    fields[1].feature = build(vm, "getReferenceTime");
-    fields[1].value = build(vm, instanceGetReferenceTime);
-    fields[2].feature = build(vm, "getMonotonicTime");
-    fields[2].value = build(vm, instanceGetMonotonicTime);
+    UnstableField fields[] = {
+      {build(vm, "alarm"), build(vm, instanceAlarm)},
+      {build(vm, "getReferenceTime"), build(vm, instanceGetReferenceTime)},
+      {build(vm, "getMonotonicTime"), build(vm, instanceGetMonotonicTime)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 3, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1468,13 +1335,13 @@ public:
     instanceMake.setModuleName("Tuple");
     instanceIs.setModuleName("Tuple");
 
-    UnstableField fields[2];
-    fields[0].feature = build(vm, "make");
-    fields[0].value = build(vm, instanceMake);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
+    UnstableField fields[] = {
+      {build(vm, "make"), build(vm, instanceMake)},
+      {build(vm, "is"), build(vm, instanceIs)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 2, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1528,75 +1395,44 @@ public:
     instanceNewReadOnly.setModuleName("Value");
     instanceBindReadOnly.setModuleName("Value");
 
-    UnstableField fields[33];
-    fields[0].feature = build(vm, ".");
-    fields[0].value = build(vm, instanceDot);
-    fields[1].feature = build(vm, "dotAssign");
-    fields[1].value = build(vm, instanceDotAssign);
-    fields[2].feature = build(vm, "dotExchange");
-    fields[2].value = build(vm, instanceDotExchange);
-    fields[3].feature = build(vm, "catAccess");
-    fields[3].value = build(vm, instanceCatAccess);
-    fields[4].feature = build(vm, "catAssign");
-    fields[4].value = build(vm, instanceCatAssign);
-    fields[5].feature = build(vm, "catExchange");
-    fields[5].value = build(vm, instanceCatExchange);
-    fields[6].feature = build(vm, "catAccessOO");
-    fields[6].value = build(vm, instanceCatAccessOO);
-    fields[7].feature = build(vm, "catAssignOO");
-    fields[7].value = build(vm, instanceCatAssignOO);
-    fields[8].feature = build(vm, "catExchangeOO");
-    fields[8].value = build(vm, instanceCatExchangeOO);
-    fields[9].feature = build(vm, "==");
-    fields[9].value = build(vm, instanceEqEq);
-    fields[10].feature = build(vm, "\\=");
-    fields[10].value = build(vm, instanceNotEqEq);
-    fields[11].feature = build(vm, "wait");
-    fields[11].value = build(vm, instanceWait);
-    fields[12].feature = build(vm, "waitQuiet");
-    fields[12].value = build(vm, instanceWaitQuiet);
-    fields[13].feature = build(vm, "waitNeeded");
-    fields[13].value = build(vm, instanceWaitNeeded);
-    fields[14].feature = build(vm, "makeNeeded");
-    fields[14].value = build(vm, instanceMakeNeeded);
-    fields[15].feature = build(vm, "isFree");
-    fields[15].value = build(vm, instanceIsFree);
-    fields[16].feature = build(vm, "isKinded");
-    fields[16].value = build(vm, instanceIsKinded);
-    fields[17].feature = build(vm, "isFuture");
-    fields[17].value = build(vm, instanceIsFuture);
-    fields[18].feature = build(vm, "isFailed");
-    fields[18].value = build(vm, instanceIsFailed);
-    fields[19].feature = build(vm, "isDet");
-    fields[19].value = build(vm, instanceIsDet);
-    fields[20].feature = build(vm, "status");
-    fields[20].value = build(vm, instanceStatus);
-    fields[21].feature = build(vm, "type");
-    fields[21].value = build(vm, instanceTypeOf);
-    fields[22].feature = build(vm, "isNeeded");
-    fields[22].value = build(vm, instanceIsNeeded);
-    fields[23].feature = build(vm, "=<");
-    fields[23].value = build(vm, instanceLowerEqual);
-    fields[24].feature = build(vm, "<");
-    fields[24].value = build(vm, instanceLowerThan);
-    fields[25].feature = build(vm, ">=");
-    fields[25].value = build(vm, instanceGreaterEqual);
-    fields[26].feature = build(vm, ">");
-    fields[26].value = build(vm, instanceGreaterThan);
-    fields[27].feature = build(vm, "hasFeature");
-    fields[27].value = build(vm, instanceHasFeature);
-    fields[28].feature = build(vm, "condSelect");
-    fields[28].value = build(vm, instanceCondSelect);
-    fields[29].feature = build(vm, "failedValue");
-    fields[29].value = build(vm, instanceMakeFailed);
-    fields[30].feature = build(vm, "readOnly");
-    fields[30].value = build(vm, instanceMakeReadOnly);
-    fields[31].feature = build(vm, "newReadOnly");
-    fields[31].value = build(vm, instanceNewReadOnly);
-    fields[32].feature = build(vm, "bindReadOnly");
-    fields[32].value = build(vm, instanceBindReadOnly);
+    UnstableField fields[] = {
+      {build(vm, "."), build(vm, instanceDot)},
+      {build(vm, "dotAssign"), build(vm, instanceDotAssign)},
+      {build(vm, "dotExchange"), build(vm, instanceDotExchange)},
+      {build(vm, "catAccess"), build(vm, instanceCatAccess)},
+      {build(vm, "catAssign"), build(vm, instanceCatAssign)},
+      {build(vm, "catExchange"), build(vm, instanceCatExchange)},
+      {build(vm, "catAccessOO"), build(vm, instanceCatAccessOO)},
+      {build(vm, "catAssignOO"), build(vm, instanceCatAssignOO)},
+      {build(vm, "catExchangeOO"), build(vm, instanceCatExchangeOO)},
+      {build(vm, "=="), build(vm, instanceEqEq)},
+      {build(vm, "\\="), build(vm, instanceNotEqEq)},
+      {build(vm, "wait"), build(vm, instanceWait)},
+      {build(vm, "waitQuiet"), build(vm, instanceWaitQuiet)},
+      {build(vm, "waitNeeded"), build(vm, instanceWaitNeeded)},
+      {build(vm, "makeNeeded"), build(vm, instanceMakeNeeded)},
+      {build(vm, "isFree"), build(vm, instanceIsFree)},
+      {build(vm, "isKinded"), build(vm, instanceIsKinded)},
+      {build(vm, "isFuture"), build(vm, instanceIsFuture)},
+      {build(vm, "isFailed"), build(vm, instanceIsFailed)},
+      {build(vm, "isDet"), build(vm, instanceIsDet)},
+      {build(vm, "status"), build(vm, instanceStatus)},
+      {build(vm, "type"), build(vm, instanceTypeOf)},
+      {build(vm, "isNeeded"), build(vm, instanceIsNeeded)},
+      {build(vm, "=<"), build(vm, instanceLowerEqual)},
+      {build(vm, "<"), build(vm, instanceLowerThan)},
+      {build(vm, ">="), build(vm, instanceGreaterEqual)},
+      {build(vm, ">"), build(vm, instanceGreaterThan)},
+      {build(vm, "hasFeature"), build(vm, instanceHasFeature)},
+      {build(vm, "condSelect"), build(vm, instanceCondSelect)},
+      {build(vm, "failedValue"), build(vm, instanceMakeFailed)},
+      {build(vm, "readOnly"), build(vm, instanceMakeReadOnly)},
+      {build(vm, "newReadOnly"), build(vm, instanceNewReadOnly)},
+      {build(vm, "bindReadOnly"), build(vm, instanceBindReadOnly)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 33, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1652,17 +1488,15 @@ public:
     instanceToByteList.setModuleName("VirtualByteString");
     instanceLength.setModuleName("VirtualByteString");
 
-    UnstableField fields[4];
-    fields[0].feature = build(vm, "is");
-    fields[0].value = build(vm, instanceIs);
-    fields[1].feature = build(vm, "toCompactByteString");
-    fields[1].value = build(vm, instanceToCompactByteString);
-    fields[2].feature = build(vm, "toByteList");
-    fields[2].value = build(vm, instanceToByteList);
-    fields[3].feature = build(vm, "length");
-    fields[3].value = build(vm, instanceLength);
+    UnstableField fields[] = {
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "toCompactByteString"), build(vm, instanceToCompactByteString)},
+      {build(vm, "toByteList"), build(vm, instanceToByteList)},
+      {build(vm, "length"), build(vm, instanceLength)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 4, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:
@@ -1688,15 +1522,14 @@ public:
     instanceIs.setModuleName("WeakReference");
     instanceGet.setModuleName("WeakReference");
 
-    UnstableField fields[3];
-    fields[0].feature = build(vm, "new");
-    fields[0].value = build(vm, instanceNew);
-    fields[1].feature = build(vm, "is");
-    fields[1].value = build(vm, instanceIs);
-    fields[2].feature = build(vm, "get");
-    fields[2].value = build(vm, instanceGet);
+    UnstableField fields[] = {
+      {build(vm, "new"), build(vm, instanceNew)},
+      {build(vm, "is"), build(vm, instanceIs)},
+      {build(vm, "get"), build(vm, instanceGet)},
+    };
     UnstableNode label = build(vm, "export");
-    UnstableNode module = buildRecordDynamic(vm, label, 3, fields);
+    UnstableNode module = buildRecordDynamic(
+      vm, label, std::extent<decltype(fields)>::value, fields);
     initModule(vm, std::move(module));
   }
 private:

@@ -1465,8 +1465,11 @@ void Thread::applyFail(VM vm, RichNode info,
   if (!vm->isOnTopLevel()) {
     vm->getCurrentSpace()->fail(vm);
   } else {
-    UnstableNode debug = buildRecord(vm,
-      buildArity(vm, "d", "info", "stack"), info, unit);
+    UnstableNode debug = build(vm, unit);
+    if (vm->getPropertyRegistry().config.errorsDebug) {
+      debug = buildRecord(vm, buildArity(vm, "d", "info", "stack"),
+                          info, unit);
+    }
     UnstableNode error = buildRecord(vm,
       buildArity(vm, vm->coreatoms.failure, vm->coreatoms.debug), debug);
 
@@ -1564,6 +1567,16 @@ UnstableNode Thread::preprocessException(VM vm, RichNode exception,
     return build(vm, exception);
 
   auto srcRecord = exception.as<Record>();
+
+  // With the property errors.debug set to false, failure and system exceptions
+  // keep debug:unit.  Like in Mozart 1 (and the tests DOT1 and OPEN of
+  // platform-test/base/except.oz), error exceptions always get their stack.
+  if (!vm->getPropertyRegistry().config.errorsDebug) {
+    UnstableNode errorLabel = build(vm, vm->coreatoms.error);
+    if (!srcRecord.testLabel(vm, errorLabel))
+      return build(vm, exception);
+  }
+
   auto arity = RichNode(*srcRecord.getArity()).as<Arity>();
 
   UnstableNode debugAtom = build(vm, vm->coreatoms.debug);

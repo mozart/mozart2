@@ -163,15 +163,61 @@ define
       end
    end
 
+   % errors.debug: the default is true, the stack is a non-empty list, and
+   % the property is restored after being switched off.
+   fun {DEBUGDEFAULT}
+      Old = {Property.get 'errors.debug'}
+      fun {HasStack S} case S of _|_ then true else false end end
+      fun {T1}
+         try _={Id a(1)}.b false
+         catch error(_ debug:d(info:_ stack:S)) then {HasStack S} end
+      end
+      fun {T2}
+         try {New Open.file init(name:"NoSuchFile") _} false
+         catch system(_ debug:d(info:_ stack:S)) then {HasStack S} end
+      end
+      proc {Fail23 X} 2=X end
+      fun {T3}
+         try {Fail23 3} false
+         catch failure(debug:d(info:_ stack:S)) then {HasStack S} end
+      end
+      R
+   in
+      try
+         {Property.put 'errors.debug' true}
+         R = (Old == true) andthen {T1} andthen {T2} andthen {T3}
+      finally
+         {Property.put 'errors.debug' Old}
+      end
+      R
+   end
+
+   % with errors.debug=false failure and system exceptions get debug:unit,
+   % error exceptions keep their stack, and the property is restored.
+   fun {DEBUGOFF}
+      Old = {Property.get 'errors.debug'}
+      R
+   in
+      try
+         {Property.put 'errors.debug' false}
+         R = try {New Open.file init(name:"NoSuchFile") _} false
+             catch system(_ debug:unit) then true end
+      finally
+         {Property.put 'errors.debug' Old}
+      end
+      R andthen {Property.get 'errors.debug'} == Old
+   end
+
    XFails = xfails(
-      tell: "the property errors.debug has no effect: exceptions always carry debug info, so failure(debug:unit) is never raised with errors.debug=false"
-      open: "the property errors.debug has no effect: system(... debug:unit) is never raised with errors.debug=false")
+      tell: "a tell failure inside a space does not raise a failure exception (the space fails instead), so the context false#false of TELL cannot succeed; the errors.debug part (failure(debug:unit) at top level) works")
 
    Return=except({Map
            [
             tell(     fun{$}{TEST TELL    `?debug ?toplevel`}end)
             dot1(     fun{$}{TEST DOT1    `?debug ?toplevel`}end)
             open(     fun{$}{TEST OPEN    `?debug ?toplevel`}end)
+            debugDefault(fun{$}{DEBUGDEFAULT}end)
+            debugOff(fun{$}{DEBUGOFF}end)
             'lock'(   fun{$}{TEST LOCK    `-debug +toplevel`}end)
             dot2(     fun{$}{TEST DOT2    `+debug ?toplevel`}end)
             'finally'(fun{$}{TEST FINALLY `-debug ?toplevel`}end)

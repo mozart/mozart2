@@ -39,6 +39,8 @@
 #  include <windows.h>
 #else
 #  include <unistd.h>
+#  include <fcntl.h>
+#  include <cerrno>
 #  include <sys/time.h>
 #  include <sys/resource.h>
 #  include <sys/utsname.h>
@@ -348,6 +350,81 @@ public:
     }
   };
 
+  class FopenMode: public Builtin<FopenMode> {
+  public:
+    FopenMode(): Builtin("fopenMode") {}
+
+    /* Like fopen, but the mode string may contain the letter 'x' (fail if the
+     * file exists, as in C11) and perm gives the permission bits of a created
+     * file (before the umask), or is negative for the default 0666. */
+    static void call(VM vm, In fileName, In mode, In perm, Out result) {
+      // TODO Unicode on Windows!!!
+      size_t fileNameBufSize = ozVSLengthForBuffer(vm, fileName);
+      size_t modeBufSize = ozVSLengthForBuffer(vm, mode);
+      auto intPerm = getArgument<nativeint>(vm, perm);
+
+      std::FILE* file;
+      {
+        std::string strFileName;
+        std::vector<char> strMode;
+        ozVSGet(vm, fileName, fileNameBufSize, strFileName);
+        ozVSGetNullTerminated(vm, mode, modeBufSize, strMode);
+
+        std::string path =
+          boost::filesystem::path(strFileName).make_preferred().string();
+
+#ifdef MOZART_WINDOWS
+        file = std::fopen(path.c_str(), strMode.data());
+#else
+        int oflags = 0;
+        bool plus = false;
+        std::string fdMode;
+        for (const char* c = strMode.data(); *c != 0; ++c) {
+          if (*c == 'x')
+            oflags |= O_EXCL;
+          else {
+            if (*c == '+')
+              plus = true;
+            fdMode.push_back(*c);
+          }
+        }
+        char kind = fdMode.empty() ? 'r' : fdMode[0];
+        if (kind == 'w')
+          oflags |= O_CREAT | O_TRUNC;
+        else if (kind == 'a')
+          oflags |= O_CREAT | O_APPEND;
+        oflags |= (kind == 'r' && !plus) ? O_RDONLY :
+                  (plus ? O_RDWR : O_WRONLY);
+
+        mode_t m = intPerm < 0 ? 0666 : (mode_t) (intPerm & 07777);
+        int fd = ::open(path.c_str(), oflags, m);
+        if (fd < 0)
+          file = nullptr;
+        else {
+          file = ::fdopen(fd, fdMode.c_str());
+          if (file == nullptr) {
+            int err = errno;
+            ::close(fd);
+            errno = err;
+          }
+        }
+#endif
+      }
+
+      if (file == nullptr)
+        raiseLastOSError(vm, "fopen");
+
+      /* No buffer, as with the read(2), write(2) and lseek(2) of Mozart 1:
+       * written data is in the file as soon as write returns, other
+       * processes see it, and reads, writes and seeks on the same file
+       * need no flush or seek in between.  Open.file and Open.text read
+       * in chunks, so this costs one system call per read or write. */
+      std::setvbuf(file, nullptr, _IONBF, 0);
+
+      result = build(vm, std::make_shared<WrappedFile>(file));
+    }
+  };
+
   class Fread: public Builtin<Fread> {
   public:
     Fread(): Builtin("fread") {}
@@ -410,7 +487,9 @@ public:
         writtenSize = std::fwrite(buffer.data(), 1, bufSize, file);
       }
 
-      if (writtenSize != bufSize)
+      // Flush buffered streams (stdout, files of fopen) at once, as the
+      // write(2) of Mozart 1 did; unbuffered files have nothing to flush
+      if ((writtenSize != bufSize) || (std::fflush(file) != 0))
         raiseLastOSError(vm, "fwrite");
 
       writtenCount = build(vm, writtenSize);
@@ -439,12 +518,15 @@ public:
           vm, "'SEEK_SET', 'SEEK_CUR' or 'SEEK_END'", whence);
       }
 
-      nativeint seekResult = std::fseek(file, (long) intOffset, intWhence);
-
-      if (seekResult < 0)
+      // Like lseek(2), return the new position from the start of the file
+      if (std::fseek(file, (long) intOffset, intWhence) != 0)
         raiseLastOSError(vm, "fseek");
 
-      where = build(vm, seekResult);
+      long position = std::ftell(file);
+      if (position < 0)
+        raiseLastOSError(vm, "ftell");
+
+      where = build(vm, (nativeint) position);
     }
   };
 

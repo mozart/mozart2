@@ -77,8 +77,7 @@ define
                        {G close}
                     end}
          end
-         keys:[open file]
-         xfail:'Open.file ignores the flag exclude')
+         keys:[open file])
 
       openFileMode(
          proc {$}
@@ -92,8 +91,7 @@ define
                0 = {OS.system 'test -r '#Name#' && test ! -w '#Name}
             end
          end
-         keys:[open file]
-         xfail:'Open.file ignores the mode of a created file')
+         keys:[open file])
 
       pickleHeader(
          proc {$}

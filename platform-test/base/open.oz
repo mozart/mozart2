@@ -81,5 +81,79 @@ define
             end
          end
          keys:[open file unicode])
+
+      %% A created file gets the default mode owner:[write] all:[read]
+      %% (before the umask), so the owner can read and write it.
+      fileDefaultMode(
+         proc {$}
+            Name = {OS.tmpnam}
+            F = {New Open.file init(name:Name flags:[write create])}
+         in
+            {F write(vs:"x")}
+            {F close}
+            if {Property.get 'platform.os'} \= win32 then
+               0 = {OS.system 'test -r '#Name#' && test -w '#Name}
+            end
+            _ = {OS.system 'rm -f '#Name}
+         end
+         keys:[open file])
+
+      %% tell gives the position of the seek pointer after writes, reads
+      %% and seeks; seek and the following reads and writes agree with it.
+      fileSeekTell(
+         proc {$}
+            Name = {OS.tmpnam}
+            F = {New Open.file init(name:Name flags:[read write create])}
+         in
+            {F tell(offset:$)} = 0
+            {F write(vs:"Hello")}
+            {F tell(offset:$)} = 5
+            {F write(vs:", world")}
+            {F tell(offset:$)} = 12
+            {F seek(whence:set offset:7)}
+            {F tell(offset:$)} = 7
+            {F read(list:$ size:3)} = "wor"
+            {F tell(offset:$)} = 10
+            {F seek(whence:current offset:~4)}
+            {F tell(offset:$)} = 6
+            {F write(vs:"W")}
+            {F tell(offset:$)} = 7
+            {F seek(whence:'end' offset:~2)}
+            {F tell(offset:$)} = 10
+            {F read(list:$ size:all)} = "ld"
+            {F seek}
+            {F tell(offset:$)} = 0
+            {F read(list:$ size:all)} = "Hello,Wworld"
+            {F tell(offset:$)} = 12
+            {F close}
+            _ = {OS.system 'rm -f '#Name}
+         end
+         keys:[open file seek tell])
+
+      %% Data written with write is in the file as soon as write returns,
+      %% before close: another file object and another process read it.
+      fileWriteNotBuffered(
+         proc {$}
+            Name = {OS.tmpnam}
+            Out = {New Open.file init(name:Name flags:[write create truncate])}
+            fun {ReadBack}
+               In = {New Open.file init(name:Name flags:[read])}
+               Data = {In read(list:$ size:all)}
+            in
+               {In close}
+               Data
+            end
+         in
+            {Out write(vs:"Hello")}
+            {ReadBack} = "Hello"
+            {Out write(vs:", world")}
+            {ReadBack} = "Hello, world"
+            if {Property.get 'platform.os'} \= win32 then
+               0 = {OS.system 'test "$(cat '#Name#')" = "Hello, world"'}
+            end
+            {Out close}
+            _ = {OS.system 'rm -f '#Name}
+         end
+         keys:[open file write])
    ])
 end

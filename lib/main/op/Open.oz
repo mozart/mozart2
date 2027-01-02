@@ -384,7 +384,7 @@ in
          meth tell(offset:?O)
             lock self.ReadLock then
                lock self.WriteLock then D=@WriteDesc in
-                  if {IsInt D} then O={OS.lSeek D 0 'SEEK_CUR'}
+                  if {IsInt D} then O={OS.lSeek D 'SEEK_CUR' 0}
                   else {RaiseClosed self tell(offset:O)}
                   end
                end

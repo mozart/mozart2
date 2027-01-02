@@ -119,6 +119,14 @@ public:
                             StaticArray<StableNode>& gregs,
                             StaticArray<StableNode>& kregs);
 
+  /** Whether the stack holds an exception handler (a try frame) */
+  bool hasExceptionHandler() {
+    for (auto iter = begin(); iter != end(); ++iter)
+      if ((*iter).isExceptionHandler())
+        return true;
+    return false;
+  }
+
   inline
   UnstableNode buildStackTrace(VM vm, StableNode* abstraction,
                                ProgramCounter PC,
@@ -338,6 +346,8 @@ private:
                   StaticArray<StableNode>& gregs,
                   StaticArray<StableNode>& kregs,
                   DebugEntry&& debugEntry);
+
+  static bool isFailureException(VM vm, RichNode exception);
 
   UnstableNode preprocessException(VM vm, RichNode exception,
                                    StableNode* abstraction,

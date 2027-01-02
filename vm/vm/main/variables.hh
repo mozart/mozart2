@@ -64,6 +64,12 @@ void VariableBase<This>::markNeeded(VM vm) {
    * appealing.
    * But it is semantically wrong, somehow, as this allows a subspace to
    * act on a parent space!
+   *
+   * This is nevertheless what happens here: the flag is set on the variable
+   * itself, so the need goes up to its home space, as in Mozart 1.4.0.  A
+   * subspace can only trigger a computation that the parent space was
+   * ready to perform.  A speculative binding marks the variable needed too
+   * (see bindSubSpace), as in Mozart 1.4.0.
    */
   if (!_needed) {
     _needed = true;
@@ -111,6 +117,13 @@ void VariableBase<This>::bindSubSpace(RichNode self, VM vm, RichNode src) {
 
   // Is it a speculative binding?
   if (home() != currentSpace) {
+    /* Binding a variable makes it needed, also when the binding is
+     * speculative: the variable becomes needed in its home space, which
+     * triggers a by-need computation there.  The space then checks its
+     * binding against the value computed, and fails if they differ (the
+     * test 'space' of the Mozart 1 platform-test/base/byneed.oz). */
+    markNeeded(vm);
+
     currentSpace->makeBackupForSpeculativeBinding(self.getStableRef(vm));
   }
 
@@ -144,10 +157,15 @@ void VariableBase<This>::wakeUpPendingsSubSpace(VM vm, Space* currentSpace) {
   VMAllocatedList<StableNode*> pendings;
   std::swap(pendings, this->pendings);
 
+  /* The others stay suspended on the variable: the speculative binding is
+   * undone when the space is left, and the variable must still wake them up
+   * when it is bound in their own space. */
   for (auto iter = pendings.begin(); iter != pendings.end(); iter++) {
     Wakeable pending = **iter;
     if (pending.shouldWakeUpUnderSpace(vm, currentSpace))
       pending.wakeUp(vm);
+    else
+      this->pendings.push_back(vm, *iter);
   }
 
   pendings.clear(vm);

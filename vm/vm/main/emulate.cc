@@ -313,6 +313,8 @@ void Thread::run() {
   XRegArray* const xregs = &this->xregs;
 
   // Where were we left?
+  // (These are read after a longjmp: see the comment of call() in
+  // emulate.hh before changing how they are passed around.)
 
   StableNode* abstraction;
   ProgramCounter PC;
@@ -343,8 +345,8 @@ void Thread::run() {
 
   // Backup of the PC for some complex opcodes
 
-  bool hasBackupPC = false;
-  ProgramCounter backupPC = NullPC;
+  bool volatile hasBackupPC = false;
+  ProgramCounter volatile backupPC = NullPC;
 
   // The big try-catch that catches all bad things in the world
   MOZART_TRY(vm) {

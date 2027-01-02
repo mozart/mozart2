@@ -49,21 +49,17 @@ define
                   end
                   keys:[future status need])
 
-           %% Commented out: == on a record that contains a by-need future
-           %% (f(F)==f(a)) may block instead of making F needed, and then
-           %% {AdjoinAt a b F}==a(b:a) never returns.  Whether it does depends
-           %% on the C++ compiler (it blocks with Clang, not with GCC), so it
-           %% cannot be an xfail either.
-%          adjoinAt(proc {$}
-%                      Ts=[a(a:b)#{ByNeedFuture RetA}#a#b
-%                          a(a:b)#a#{ByNeedFuture RetA}#b
-%                          a(b:a)#a#b#{ByNeedFuture RetA}]
-%                   in
-%                      {ForAll Ts proc {$ R#A1#A2#A3}
-%                                    true = {AdjoinAt A1 A2 A3} == R
-%                                 end}
-%                   end
-%                   keys:[future byNeedFuture adjoin adjoinAt])
+           adjoinAt(proc {$}
+                       Ts=[a(a:b)#{ByNeedFuture RetA}#a#b
+                           a(a:b)#a#{ByNeedFuture RetA}#b
+                           a(b:a)#a#b#{ByNeedFuture RetA}]
+                    in
+                       {ForAll Ts proc {$ R#A1#A2#A3}
+                                     true = {AdjoinAt A1 A2 A3} == R
+                                  end}
+                    end
+                    keys:[future byNeedFuture adjoin adjoinAt]
+                    timeout:5000)
 
            adjoinList(proc {$}
                          Ts=[

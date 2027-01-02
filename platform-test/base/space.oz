@@ -413,5 +413,70 @@ define
                           {Space.merge S} = done
                        end
                        keys:[space stability])
+
+          %% Merging a failed space fails, also once its threads are gone
+          mergeFailed(proc {$}
+                         S={Space.new proc {$ X} fail end}
+                      in
+                         {Space.ask S} = failed
+                         {Delay 20}
+                         {RaisedKernel proc {$} {Space.merge S _} end} = failure
+                      end
+                      keys:[space merge])
+
+          mergeFailedNested(proc {$}
+                               S={Space.new
+                                  proc {$ X}
+                                     T={Space.new proc {$ Y} fail end}
+                                  in
+                                     {Space.ask T} = failed
+                                     {Delay 20}
+                                     X={Space.merge T}
+                                  end}
+                            in
+                               {Space.ask S} = failed
+                            end
+                            keys:[space merge])
+
+          mergeKilled(proc {$}
+                         S={Space.new proc {$ X} {Wait X} end}
+                      in
+                         {Space.kill S}
+                         {RaisedKernel proc {$} {Space.merge S _} end} = failure
+                      end
+                      keys:[space merge kill])
+
+          %% Killing a space that does not run (it is failed or blocked)
+          %% does not change the stability of its parent
+          killFailedNested(proc {$}
+                              S={Space.new
+                                 proc {$ X}
+                                    T={Space.new proc {$ Y} fail end}
+                                 in
+                                    {Space.ask T} = failed
+                                    {Space.kill T}
+                                    {Space.kill T}
+                                    X=done
+                                 end}
+                           in
+                              {Space.askVerbose S} = succeeded(entailed)
+                              {Space.merge S} = done
+                           end
+                           keys:[space kill stability])
+
+          killBlockedNested(proc {$}
+                               S={Space.new
+                                  proc {$ X}
+                                     T={Space.new proc {$ Y} {Wait Y} end}
+                                  in
+                                     {Space.ask T} = succeeded
+                                     {Space.kill T}
+                                     X=done
+                                  end}
+                            in
+                               {Space.askVerbose S} = succeeded(entailed)
+                               {Space.merge S} = done
+                            end
+                            keys:[space kill stability])
          ])
 end

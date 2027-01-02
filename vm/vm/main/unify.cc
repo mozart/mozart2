@@ -48,6 +48,9 @@ public:
                      StaticArray<UnstableNode> captures = nullptr):
     kind(kind), captures(captures) {}
 
+  /* Not inlined: the current pair must live outside the function that
+   * calls setjmp (see run()). */
+  __attribute__((noinline))
   bool run(VM vm, RichNode left, RichNode right);
 private:
   inline
@@ -69,6 +72,13 @@ private:
   bool doOpenRecord(VM vm, RichNode value, RichNode pattern);
 
   Kind kind;
+
+  /* The pair being processed.  It changes inside the MOZART_TRY of run(),
+   * i.e., after its setjmp: kept in locals of run(), it would be
+   * indeterminate after the longjmp of a waitFor() (in practice the first
+   * pair of the walk), and we would suspend on the wrong pair. */
+  RichNode currentLeft;
+  RichNode currentRight;
 
   WalkStack stack;
   RebindTrail rebindTrail;
@@ -229,13 +239,16 @@ PatternMatchResult quickPatternMatch(VM vm, RichNode value, RichNode pattern,
 ////////////////////
 
 bool StructuralDualWalk::run(VM vm, RichNode left, RichNode right) {
+  currentLeft = left;
+  currentRight = right;
+
   MOZART_TRY(vm) {
     /* We put the while inside the try-catch
      * Avoids to install and deinstall the handler on every pair
      */
     while (true) {
       // Process the pair
-      if (!processPair(vm, left, right)) {
+      if (!processPair(vm, currentLeft, currentRight)) {
         cleanupOnFailure(vm);
         MOZART_RETURN_IN_TRY(vm, false);
       }
@@ -245,8 +258,8 @@ bool StructuralDualWalk::run(VM vm, RichNode left, RichNode right) {
         break;
 
       // Pop next pair
-      left = *stack.front().left;
-      right = *stack.front().right;
+      currentLeft = *stack.front().left;
+      currentRight = *stack.front().right;
 
       // Go to next item
       stack.remove_front(vm);
@@ -256,8 +269,8 @@ bool StructuralDualWalk::run(VM vm, RichNode left, RichNode right) {
       case ExceptionKind::ekWaitBefore: {
         // TODO Do we need to actually support the *quiet* here?
         if (!RichNode(*node).is<FailedValue>()) {
-          suspendTrail.push_back_new(vm, left.getStableRef(vm),
-                                     right.getStableRef(vm));
+          suspendTrail.push_back_new(vm, currentLeft.getStableRef(vm),
+                                     currentRight.getStableRef(vm));
 
           // We must process the next pair nevertheless -> tail call
 

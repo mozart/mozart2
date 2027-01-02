@@ -301,7 +301,9 @@ void Space::kill(VM vm) {
 
   Space* parent = getParent();
   _status = ssFailed;
-  parent->decRunnableThreadCount();
+  // The parent only counts us if we have runnable threads
+  if (hasRunnableThreads())
+    parent->decRunnableThreadCount();
 
   clearStatusVar(vm);
 

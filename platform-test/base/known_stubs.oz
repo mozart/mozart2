@@ -105,8 +105,7 @@ define
             Value = foo(bar)
             "my header" = {VirtualString.toString Header}
          end
-         keys:[pickle]
-         xfail:'Pickle.saveWithHeader does not write the header')
+         keys:[pickle])
 
       osKill(
          proc {$}

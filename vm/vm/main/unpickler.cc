@@ -410,7 +410,42 @@ private:
 // Entry point //
 /////////////////
 
+/**
+ * A pickle saved with a header is laid out as Header, the magic bytes
+ * 56 b4 8c 48, then the pickle (see lib/main/sys/Pickle.oz).  A plain pickle
+ * starts with a 4-byte big-endian node count, whose first byte is 0 unless it
+ * has more than 2^24 nodes, whereas a header is text.  So, if the first byte
+ * is not 0, look for the magic in the first MiB and continue after it; if it
+ * is not there, treat the input as a plain pickle.
+ */
+static void skipPickleHeader(std::istream& input) {
+  constexpr size_t maxHeader = 1024 * 1024;
+  static const unsigned char magic[4] = { 0x56, 0xb4, 0x8c, 0x48 };
+
+  auto start = input.tellg();
+  if (start == std::istream::pos_type(-1) || input.peek() == 0 || !input)
+    return;
+
+  size_t matched = 0;
+  for (size_t n = 0; n < maxHeader + sizeof(magic); n++) {
+    int c = input.get();
+    if (c == std::istream::traits_type::eof())
+      break;
+    if ((unsigned char) c == magic[matched])
+      matched++;
+    else
+      matched = ((unsigned char) c == magic[0]) ? 1 : 0;
+    if (matched == sizeof(magic))
+      return;
+  }
+
+  // No header
+  input.clear();
+  input.seekg(start);
+}
+
 UnstableNode unpickle(VM vm, std::istream& input) {
+  skipPickleHeader(input);
   Unpickler unpickler(vm, input);
   return unpickler.unpickle();
 }

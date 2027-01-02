@@ -32,6 +32,7 @@ functor
 
 require
    BootPickle at 'x-oz://boot/Pickle'
+   BootOS at 'x-oz://boot/OS'
 
 export
    Save
@@ -49,7 +50,94 @@ export
 
 define
 
-   % HeaderMagic = [0x56 0xb4 0x8c 0x48]
+   %% A file saved with a header is laid out as
+   %%   Header (UTF-8 text)  HeaderMagic (4 bytes)  Pickle
+   %% A file without header is a plain pickle, as written by Save.
+   %%
+   %% A plain pickle starts with its node count as a 4-byte big-endian
+   %% integer, so its first byte is 0 unless it has more than 2^24 nodes,
+   %% whereas a header is text and never starts with a 0 byte.  Loading a
+   %% plain pickle therefore only costs the reading of one byte more.
+   HeaderMagic = [0x56 0xb4 0x8c 0x48]
+
+   %% Headers longer than this are not searched for.
+   MaxHeader = 1024 * 1024
+   ChunkSize = 4096
+
+   %% Only plain file names are inspected, not URLs with a scheme.  A single
+   %% letter before the colon is a Windows drive: C:\dir\file or C:/dir/file.
+   fun {IsLocalFile URL}
+      S = {VirtualString.toString URL}
+   in
+      {List.member &: S} == false orelse
+      (case S of _|&:|_ then true else false end)
+   end
+
+   %% Returns the open file F, or none.
+   fun {TryOpen URL}
+      if {IsLocalFile URL} then
+         try {BootOS.fopen URL "rb"} catch _ then none end
+      else none
+      end
+   end
+
+   %% Reads at most N bytes of F, as a list.
+   fun {ReadBytes F N}
+      Tail Bytes
+   in
+      {BootOS.fread F N Tail _ Bytes}
+      Tail = nil
+      Bytes
+   end
+
+   %% Returns Head followed by the rest of F, as a list of bytes.
+   fun {ReadRest F Head}
+      fun {Loop Acc}
+         case {ReadBytes F 65536} of nil then Acc
+         [] Bs then {Loop {Append {List.reverse Bs} Acc}}
+         end
+      end
+   in
+      {Append Head {List.reverse {Loop nil}}}
+   end
+
+   %% Opens URL if it is a local file with a header, otherwise returns none.
+   %% Returns HeaderBytes#PickleBytes (lists of bytes) and closes the file.
+   %% Files without header are detected from their first byte (see above).
+   fun {ReadHeader URL}
+      case {TryOpen URL} of none then none
+      [] F then
+         fun {Scan Bytes K Acc N}
+            case Bytes
+            of nil then
+               case {ReadBytes F ChunkSize}
+               of nil then none
+               [] More then
+                  if N > MaxHeader then none else {Scan More K Acc N} end
+               end
+            [] B|Rest then
+               K1 = if B == {List.nth HeaderMagic K+1} then K+1
+                    elseif B == 0x56 then 1
+                    else 0
+                    end
+            in
+               if K1 == 4 then
+                  {List.reverse {List.drop Acc 3}}#{ReadRest F Rest}
+               else
+                  {Scan Rest K1 B|Acc N+1}
+               end
+            end
+         end
+         First = {ReadBytes F ChunkSize}
+         Res = case First of 0|_ then none
+               [] nil then none
+               else {Scan First 0 nil 0}
+               end
+      in
+         {BootOS.fclose F}
+         Res
+      end
+   end
 
    %%
    %% Save and its variants
@@ -64,10 +152,21 @@ define
    end
 
    proc {SaveWithHeader Value FileName Header Level}
-      % TODO Actually write the header
-      %{Sink write(Header)}
-      %{Sink write(HeaderMagic)}
-      {Save Value FileName}
+      if {VirtualString.length Header} == 0 then
+         %% No header: write a plain pickle (the compiler saves its .ozf
+         %% files this way).
+         {Save Value FileName}
+      else
+         %% Pickle first, so that a value that cannot be pickled does not
+         %% truncate an existing file.
+         Packed = {BootPickle.pack Value nil}
+         F = {BootOS.fopen FileName "wb"}
+      in
+         {BootOS.fwrite F {Coders.encode Header [utf8]} _}
+         {BootOS.fwrite F HeaderMagic _}
+         {BootOS.fwrite F Packed _}
+         {BootOS.fclose F}
+      end
    end
 
    proc {SaveWithCells Value FileName Header Level}
@@ -78,14 +177,15 @@ define
    %% Load and its variants
    %%
 
+   %% The native loader skips the header of a file saved with a header.
    Load = BootPickle.load
 
    fun {LoadWithHeader URL}
-      % TODO Read the header
-      Header = nil
-      Value = {Load URL}
-   in
-      Header#Value
+      case {ReadHeader URL} of none then nil#{BootPickle.load URL}
+      [] HeaderBytes#PickleBytes then
+         {Coders.decode {ByteString.make HeaderBytes} [utf8]}#
+         {BootPickle.unpack {ByteString.make PickleBytes}}
+      end
    end
 
    %%

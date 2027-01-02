@@ -1390,6 +1390,8 @@ public:
     instanceIsFuture.setModuleName("Value");
     instanceIsFailed.setModuleName("Value");
     instanceIsDet.setModuleName("Value");
+    instanceListWalk.setModuleName("Value");
+    instanceStringWalk.setModuleName("Value");
     instanceStatus.setModuleName("Value");
     instanceTypeOf.setModuleName("Value");
     instanceIsNeeded.setModuleName("Value");
@@ -1425,6 +1427,8 @@ public:
       {build(vm, "isFuture"), build(vm, instanceIsFuture)},
       {build(vm, "isFailed"), build(vm, instanceIsFailed)},
       {build(vm, "isDet"), build(vm, instanceIsDet)},
+      {build(vm, "listWalk"), build(vm, instanceListWalk)},
+      {build(vm, "stringWalk"), build(vm, instanceStringWalk)},
       {build(vm, "status"), build(vm, instanceStatus)},
       {build(vm, "type"), build(vm, instanceTypeOf)},
       {build(vm, "isNeeded"), build(vm, instanceIsNeeded)},
@@ -1465,6 +1469,8 @@ private:
   mozart::builtins::ModValue::IsFuture instanceIsFuture;
   mozart::builtins::ModValue::IsFailed instanceIsFailed;
   mozart::builtins::ModValue::IsDet instanceIsDet;
+  mozart::builtins::ModValue::ListWalk instanceListWalk;
+  mozart::builtins::ModValue::StringWalk instanceStringWalk;
   mozart::builtins::ModValue::Status instanceStatus;
   mozart::builtins::ModValue::TypeOf instanceTypeOf;
   mozart::builtins::ModValue::IsNeeded instanceIsNeeded;

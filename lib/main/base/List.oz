@@ -27,8 +27,19 @@ fun {MakeList N}
    if N>0 then _|{MakeList N-1} else nil end
 end
 
+%% Boot_Value.listWalk walks the determined part of a list without
+%% suspending: N is the number of conses, Rest the first node that is not a
+%% determined cons, and N = ~1 if the walked part is cyclic.  The loops below
+%% wait on an unbound Rest and resume from there, so that a list produced
+%% incrementally by another thread is walked once, not once per element.
 fun {IsList Xs}
-   case Xs of _|Xr then {IsList Xr} [] nil then true else false end
+   N Rest
+in
+   {Boot_Value.listWalk Xs ?N ?Rest}
+   if N < 0 then false
+   elseif {IsDet Rest} then Rest == nil
+   else {Wait Rest} {IsList Rest}
+   end
 end
 
 fun {Append Xs Ys}
@@ -43,10 +54,19 @@ fun {Member X Ys}
    end
 end
 
+%% Raises a type error on an improper or cyclic list
 local
-   fun {DoLength Xs N}
-      case Xs of nil  then N
-      [] _|Xr then {DoLength Xr N+1}
+   fun {DoLength Xs Acc}
+      N Rest
+   in
+      {Boot_Value.listWalk Xs ?N ?Rest}
+      if N < 0 then
+         {Exception.raiseError kernel(type 'Length' [Xs] 'list' 1)} 0
+      elseif {IsDet Rest} then
+         if Rest == nil then Acc + N
+         else {Exception.raiseError kernel(type 'Length' [Xs] 'list' 1)} 0
+         end
+      else {Wait Rest} {DoLength Rest Acc+N}
       end
    end
 in

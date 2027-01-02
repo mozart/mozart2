@@ -280,6 +280,35 @@ public:
     }
   };
 
+  class ListWalk: public Builtin<ListWalk> {
+  public:
+    ListWalk(): Builtin("listWalk") {}
+
+    /**
+     * Walk the determined part of a list without ever suspending.
+     * N is the number of conses walked and Rest the first node that is not a
+     * determined cons (nil, an unbound variable, any other value).  If the
+     * walked part is cyclic, N is ~1 and Rest is the list itself.
+     * Meant to be used in a loop that waits on Rest if it is unbound.
+     */
+    static void call(VM vm, In list, Out count, Out rest) {
+      walk(vm, list, false, count, rest);
+    }
+  };
+
+  class StringWalk: public Builtin<StringWalk> {
+  public:
+    StringWalk(): Builtin("stringWalk") {}
+
+    /**
+     * Like listWalk, but also stops at the first cons whose head is not a
+     * determined character: Rest is then that cons.
+     */
+    static void call(VM vm, In list, Out count, Out rest) {
+      walk(vm, list, true, count, rest);
+    }
+  };
+
   class Status: public Builtin<Status> {
   public:
     Status(): Builtin("status") {}
@@ -410,6 +439,35 @@ public:
   };
 
 private:
+  static bool isCharValue(RichNode head) {
+    if (head.type() != SmallInt::type())
+      return false;
+    nativeint c = head.as<SmallInt>().value();
+    return (c >= 0 && c < 0xd800) || (c >= 0xe000 && c < 0x110000);
+  }
+
+  static void walk(VM vm, RichNode list, bool charsOnly,
+                   UnstableNode& count, UnstableNode& rest) {
+    ::mozart::internal::ListCycleDetector cycle(list);
+    nativeint n = 0;
+
+    while (list.type() == Cons::type()) {
+      auto cons = list.as<Cons>();
+      if (charsOnly && !isCharValue(RichNode(*cons.getHead())))
+        break;
+      list = RichNode(*cons.getTail());
+      n++;
+      if (cycle.step(list)) {
+        count = build(vm, (nativeint) -1);
+        rest.copy(vm, list);
+        return;
+      }
+    }
+
+    count = build(vm, n);
+    rest.copy(vm, list);
+  }
+
   template <class FDotAssignable, class FCellLike, class FOther>
   static void catHelperBase(VM vm, RichNode value,
                             const FDotAssignable& fDotAssignable,

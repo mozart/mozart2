@@ -351,6 +351,46 @@
       ]
     },
     {
+      "fullCppName": "mozart::builtins::ModValue::ListWalk",
+      "fullCppGetter": "mozart::builtins::biref::ModValue::ListWalk::get",
+      "name": "listWalk",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "list",
+          "kind": "In"
+        },
+        {
+          "name": "count",
+          "kind": "Out"
+        },
+        {
+          "name": "rest",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::builtins::ModValue::StringWalk",
+      "fullCppGetter": "mozart::builtins::biref::ModValue::StringWalk::get",
+      "name": "stringWalk",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "list",
+          "kind": "In"
+        },
+        {
+          "name": "count",
+          "kind": "Out"
+        },
+        {
+          "name": "rest",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::builtins::ModValue::Status",
       "fullCppGetter": "mozart::builtins::biref::ModValue::Status::get",
       "name": "status",

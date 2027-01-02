@@ -180,6 +180,38 @@ UnstableNode OzListBuilder::get(VM vm, T&& tail) {
 
 namespace internal {
 
+/**
+ * Brent's cycle detection for walks along a list: remember a node, and
+ * compare every visited node to it; the remembered node is moved forward at
+ * powers of two.  A cyclic list is detected after a number of steps linear in
+ * its length, with no allocation and a single pointer comparison per step.
+ */
+class ListCycleDetector {
+public:
+  explicit ListCycleDetector(RichNode start): _saved(start) {}
+
+  // Returns true if node, the next node of the walk, closes a cycle
+  bool step(RichNode node) {
+    if (node.isSameNode(_saved))
+      return true;
+    if (++_count == _limit) {
+      _saved = node;
+      _limit *= 2;
+      _count = 0;
+    }
+    return false;
+  }
+
+private:
+  RichNode _saved;
+  size_t _count = 0;
+  size_t _limit = 1;
+};
+
+}
+
+namespace internal {
+
 template <class F>
 inline
 auto ozListForEachNoRaise(VM vm, RichNode list, const F& f)
@@ -190,11 +222,15 @@ auto ozListForEachNoRaise(VM vm, RichNode list, const F& f)
   typename std::remove_reference<
     typename function_traits<F>::template arg<0>::type>::type head;
 
+  ListCycleDetector cycle(list);
+
   while (true) {
     RichNode tail;
     if (matchesCons(vm, list, capture(head), capture(tail))) {
       f(head);
       list = tail;
+      if (cycle.step(list))
+        return false;
     } else if (matches(vm, list, vm->coreatoms.nil)) {
       return true;
     } else {
@@ -213,11 +249,15 @@ auto ozListForEachNoRaise(VM vm, RichNode list, const F& f)
   typename std::remove_reference<
     typename function_traits<F>::template arg<0>::type>::type head;
 
+  ListCycleDetector cycle(list);
+
   for (size_t i = 0; ; ++i) {
     RichNode tail;
     if (matchesCons(vm, list, capture(head), capture(tail))) {
       f(head, i);
       list = tail;
+      if (cycle.step(list))
+        return false;
     } else if (matches(vm, list, vm->coreatoms.nil)) {
       return true;
     } else {
@@ -249,7 +289,7 @@ auto ozListForEach(VM vm, RichNode list, const F& f,
 size_t ozListLength(VM vm, RichNode list) {
   size_t result = 0;
 
-  UnstableNode nextList;
+  internal::ListCycleDetector cycle(list);
 
   while (true) {
     using namespace patternmatching;
@@ -259,6 +299,8 @@ size_t ozListLength(VM vm, RichNode list) {
     if (matchesCons(vm, list, wildcard(), capture(tail))) {
       result++;
       list = tail;
+      if (cycle.step(list))
+        raiseTypeError(vm, "list", list);
     } else if (matches(vm, list, vm->coreatoms.nil)) {
       return result;
     } else {

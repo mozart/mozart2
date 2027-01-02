@@ -274,30 +274,132 @@ define
                 end
                 keys:[fixedBug 'thread' exception])
 
-         %% Not run: IsString on a cyclic list (X=1|X) loops forever in the VM
-         %% (a busy loop inside the builtin: the runner cannot even time it
-         %% out), so it cannot be an xfail either.
-%%          stringIsFinite(
-%%                 proc {$}
-%%                    X=1|X
-%%                 in
-%%                    if {IsString X} then fail else skip end
-%%                 end
-%%                 keys:[fixedBug string])
+         stringIsFinite(
+                proc {$}
+                   X=1|X
+                in
+                   if {IsString X} then fail else skip end
+                end
+                keys:[fixedBug string])
 
+         adjoinList(
+                    proc {$}
+                       X=a#1|X
+                    in
+                       try {Record.adjoinList f X _}
+                       catch error(kernel(type ...) ...) then skip
+                       end
+                    end
+                    keys:[fixedBug adjoin record])
 
+         cyclicListLength(
+                    proc {$}
+                       X=1|X
+                    in
+                       try {Length X _} fail
+                       catch error(kernel(type ...) ...) then skip
+                       end
+                    end
+                    keys:[fixedBug list])
 
-         %% Not run: Record.adjoinList on a cyclic list crashes the VM (same
-         %% family as stringIsFinite above); it cannot be an xfail.
-%%          adjoinList(
-%%                     proc {$}
-%%                        X=a#1|X
-%%                     in
-%%                        try {Record.adjoinList f X _}
-%%                        catch error(kernel(type ...) ...) then skip
-%%                        end
-%%                     end
-%%                     keys:[fixedBug adjoin record])
+         cyclicListIsList(
+                    proc {$}
+                       X=1|2|3|X Y=a|b|Y
+                    in
+                       if {IsList X} orelse {IsList Y} orelse {IsString X}
+                       then fail else skip end
+                       %% finite lists still work
+                       if {IsList [1 2 3]} andthen {IsString "abc"}
+                          andthen {Length [a b c d]} == 4
+                          andthen {IsList nil} andthen {Length nil} == 0
+                          andthen {Not {IsList 1|2}}
+                          andthen {Not {IsString [a]}}
+                       then skip else fail end
+                    end
+                    keys:[fixedBug list string])
+
+         partialStringFalse(
+                    proc {$}
+                       %% a determined non-character gives false at once
+                       if {IsString a|_} orelse {IsString [1 a _]}
+                          orelse {IsString 1|2|3} orelse {IsString 0x110000|nil}
+                       then fail else skip end
+                    end
+                    keys:[fixedBug string])
+
+         partialStringWaits(
+                    proc {$}
+                       X R
+                    in
+                       thread R = {IsString &a|&b|X} end
+                       {Delay 100}
+                       if {IsDet R} then fail end
+                       X = nil
+                       {Wait R}
+                       if R then skip else fail end
+                    end
+                    keys:[fixedBug string])
+
+         partialStringElementWaits(
+                    proc {$}
+                       C R
+                    in
+                       thread R = {IsString [&a C]} end
+                       {Delay 100}
+                       if {IsDet R} then fail end
+                       C = &b
+                       {Wait R}
+                       if R then skip else fail end
+                    end
+                    keys:[fixedBug string])
+
+         partialListLengthWaits(
+                    proc {$}
+                       X R S
+                    in
+                       thread R = {Length 1|2|X} end
+                       thread S = {IsList 1|2|X} end
+                       {Delay 100}
+                       if {IsDet R} orelse {IsDet S} then fail end
+                       X = [3]
+                       {Wait R} {Wait S}
+                       if R == 3 andthen S then skip else fail end
+                    end
+                    keys:[fixedBug list])
+
+         incrementalStreamLength(
+                    proc {$}
+                       N = 20000
+                       R S
+                       Xs
+                       proc {Produce I T}
+                          if I > N then T = nil
+                          else T2 in T = I|T2 {Thread.preempt {Thread.this}}
+                             {Produce I+1 T2}
+                          end
+                       end
+                    in
+                       thread {Produce 1 Xs} end
+                       thread R = {Length Xs} end
+                       thread S = {IsList Xs} end
+                       {WaitOr R {Alarm 5000}}
+                       {WaitOr S {Alarm 5000}}
+                       if {IsDet R} andthen {IsDet S} andthen R == N
+                          andthen S
+                       then skip else fail end
+                    end
+                    keys:[fixedBug list])
+
+         cyclicListVS(
+                    proc {$}
+                       X=&a|X
+                    in
+                       try {VirtualString.toAtom X _} fail
+                       catch error(...) then skip
+                       end
+                    end
+                    keys:[fixedBug virtualString])
+
 \ifdef COMPILER_SHOULD_RAISE_ERROR
          arityCheck(
                     proc {$}

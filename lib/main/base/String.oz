@@ -26,14 +26,26 @@
 %% Module
 %%
 
+%% Boot_Value.stringWalk stops at the first node that is not a cons or whose
+%% head is not a determined character, without suspending.  A determined
+%% non-character gives false at once; an unbound tail or character is waited
+%% on, and the walk resumes there.  N = ~1 means a cyclic list of characters.
 fun {IsString Is}
-   case Is
-   of I|Ir then
-      {IsChar I} andthen {IsString Ir}
-   [] nil then
-      true
-   else
-      false
+   N Rest
+in
+   {Boot_Value.stringWalk Is ?N ?Rest}
+   if N < 0 then false
+   elseif {IsDet Rest} then
+      case Rest
+      of nil then true
+      [] C|_ then
+         %% C was unbound or not a character when walked; it may have
+         %% been bound since, so wait and test it
+         {Wait C}
+         if {IsChar C} then {IsString Rest} else false end
+      else false
+      end
+   else {Wait Rest} {IsString Rest}
    end
 end
 

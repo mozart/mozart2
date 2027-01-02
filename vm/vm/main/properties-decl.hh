@@ -171,10 +171,15 @@ public:
     // Print
     nativeint printDepth;
     nativeint printWidth;
+    bool printVerbose;
+    bool printScientificFloats;
+    nativeint printFloatPrecision;
 
     // Errors
     StableNode* defaultExceptionHandler;
     StableNode* errorPrefix;
+    StableNode* errorsToplevel;
+    StableNode* errorsSubordinate;
     bool errorsDebug;
     nativeint errorsDepth;
     nativeint errorsWidth;

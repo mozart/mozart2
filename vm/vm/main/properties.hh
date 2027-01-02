@@ -235,6 +235,10 @@ void PropertyRegistry::gCollect(GC gc) {
                     config.defaultExceptionHandler);
   gc->copyStableRef(config.errorPrefix,
                     config.errorPrefix);
+  gc->copyStableRef(config.errorsToplevel,
+                    config.errorsToplevel);
+  gc->copyStableRef(config.errorsSubordinate,
+                    config.errorsSubordinate);
 }
 
 }

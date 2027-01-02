@@ -8,7 +8,6 @@
 #   Module.feature.path    a procedure or value, e.g. OS.unlink, Search.base.one
 #   Module.class::method   a class method, e.g. Open.file::read
 #   alias:Variable         a base environment variable, e.g. alias:Adjoin
-#   property:key           a property, e.g. property:int.max
 # and may contain the wildcards * and ?, e.g. property:dp.*.
 #
 # STATUS is one of
@@ -75,12 +74,4 @@ OS.sendTo                    erratum arity=6 : the result ?{LenI} is outside the
 
 property:dp.*                    unsupported : distribution is not implemented
 property:dpLog.*                 unsupported : distribution is not implemented
-property:int.min                 missing
-property:int.max                 missing
-property:print.verbose           missing
-property:print.scientificFloats  missing
-property:print.floatPrecision    missing
-property:errors.toplevel         missing
-property:errors.subordinate      missing
-property:bytecode.xregisters     missing
-property:marshaler.version       missing
+property:marshaler.version       unsupported : the Mozart 2 pickle format has no version number

@@ -101,6 +101,8 @@ prepare
          end
       end
 
+      {Property.put 'errors.toplevel' ExitError}
+      {Property.put 'errors.subordinate' ExitError}
       {Property.put 'errors.handler' ErrorHandler}
    end
 

@@ -175,6 +175,10 @@ UnstableNode ReifiedSpace::mergeSpace(RichNode self, VM vm) {
   if (!space->isAdmissible(currentSpace))
     raise(vm, vm->coreatoms.spaceAdmissible);
 
+  // Merging a failed space fails the current space
+  if (space->isFailed())
+    fail(vm);
+
   if (space->getParent() != currentSpace) {
     // TODO This is not an error, but I don't know what to do with it yet
     raise(vm, "spaceMergeNotImplemented");
@@ -243,6 +247,10 @@ void ReifiedSpace::killSpace(RichNode self, VM vm) {
 
   if (!space->isAdmissible(vm))
     return raise(vm, vm->coreatoms.spaceAdmissible);
+
+  // Killing a failed space does nothing
+  if (space->isFailed())
+    return;
 
   space->kill(vm);
 }

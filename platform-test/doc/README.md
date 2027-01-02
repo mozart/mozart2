@@ -11,12 +11,13 @@ tests of this directory:
 | `properties.oz`  | every documented property exists                           |
 | `examples.oz`    | the documented examples give the documented results       |
 | `api_tk.oz`      | the same as `api_surface.oz` for Tk and TkTools            |
+| `tutorials.oz`   | the code of the Open Programming and Application Programming tutorials runs and gives the documented results |
 
 `api_tk.oz` needs a display and `<home>/bin/ozwish`, so ctest does not run
 it.  Run it by hand (see "Running the tests").
 
-The generated files are committed.  Do not edit them: edit `known-gaps.txt`
-or `examples.txt` and run
+The generated files are committed.  Do not edit them: edit `known-gaps.txt`,
+`examples.txt` or `tutorials.txt` and run
 
     python3 platform-test/doc/generate.py
 
@@ -41,6 +42,22 @@ Every difference between Mozart2 and the documentation is listed in
 `platform-test/base/known_stubs.oz` holds the same kind of xfail tests, written
 by hand, for behaviours that the generator cannot check: procedures that
 exist but do not do what the documentation says.
+
+## Tutorials: `tutorials.txt`
+
+`generate.py` extracts the code of the tutorials of `doc/mozart-1.4/op` and
+`doc/mozart-1.4/apptut`: the chunks of their literate programs (named
+pieces of code, assembled into whole programs by `<chunk.ref/Name/`), the
+`<<<...>>>` and `<code display>` blocks, and the files shown with
+`<code.extern>`.  `tutorials.txt` turns them into tests: a test is Oz code
+that may refer to snippets with `<chunk.ref/Name/`, runs in a temporary
+directory, and must browse values matching an Oz pattern.  A snippet that
+cannot run here (Tk, network, distribution, Search, native functors) is
+skipped with a reason; one that should run but fails is an `xfail` with the
+reason.  Every snippet must be tested, used by a test, or skipped: the
+header of `tutorials.txt` explains the format.  Shell commands, program
+outputs, other languages and schemas with placeholders are skipped
+automatically.
 
 ## Expected failures
 

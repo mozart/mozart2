@@ -35,3 +35,6 @@ so that the files can still be compared with the upstream ones.
 
 - `base/records.sgml`, `Record.waitOr`: the three examples opened with
   `<<<` but closed with `>>`.
+- `apptut/conc-patterns.sgml`, the implementation of `ForAll`: the body
+  applied `P` to `X`, a variable that is not declared, instead of to the
+  head `H` of the list (`{P X}` is now `{P H}`).

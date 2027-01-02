@@ -1,0 +1,661 @@
+# Annotations of the code of the tutorials, read by generate.py.
+# See README.md.
+#
+# generate.py extracts the code of the Open Programming (doc/mozart-1.4/op)
+# and Application Programming (doc/mozart-1.4/apptut) tutorials: the named
+# chunks of their literate programs (<chunk><title/Name/...</chunk>; the
+# parts of a chunk defined several times are concatenated), the <<<...>>>
+# blocks, the <code display> blocks and the files shown with <code.extern>.
+# A snippet is named by its tutorial and its chunk title, line or file:
+#
+#   [op/files.sgml:file init]        the chunk "file init" of op/files.sgml
+#   [apptut/pickle.sgml:69]          the block at line 69
+#   [apptut/death.oz]                a file shown with <code.extern>
+#   [apptut/native-*]                a glob pattern: every snippet it matches
+#
+# An annotated snippet is a test, unless it says skip:
+#
+#   code: Oz statements          the test (default: the snippet itself)
+#   expect: Oz pattern           the values given to Browse (or Show), in
+#                                order, must match it (default: _)
+#   xfail: reason                known failure
+#   skip: reason                 no test
+#   covers: key, key             other snippets the test covers (when they
+#                                cannot be referenced, e.g. placeholders)
+#   timeout: milliseconds        instead of the 120 s of the runner
+#   posix: reason                the test does nothing on Windows
+#
+# code: and expect: continue on indented lines.  In code:, <chunk.ref/Name/
+# stands for the code of the snippet Name of the same tutorial (a chunk
+# title, file.sgml:LINE or a file), as in the literate programs; a declare
+# at its start is dropped.  The code runs as the declarations of a local
+# ... in ... end (so that X=... declares X), in a new temporary directory
+# that is the current directory, with the compiler.  It sees the base
+# environment, the system modules Compiler OS Open Pickle Property Module
+# System Application Error Resolve URL, and
+#
+#   {Browse X} {Show X}          record X
+#   {WaitBrowsed N}              wait until N values are recorded
+#   {Browsed}                    the values recorded so far
+#   {ApplyWith F [Url#Mod ...]}  apply functor F with a new module manager
+#                                in which Mod stands for the module at Url
+#   {FakeApplication Args ?S}    an Application module: getArgs,
+#                                getCmdArgs and getCgiArgs return Args, exit
+#                                binds S
+#
+# Shell commands, program outputs, code in other languages and schemas with
+# placeholders (?{X}, ...) are skipped without annotation.  Every other
+# snippet must be tested, used by a test (through <chunk.ref/.../ or
+# covers:) or skipped.
+
+
+# ---------------------------------------------------------------- op/data
+
+[op/data.sgml:{Filter S}]
+code: S="C@l!3E4aN#61!"
+  <chunk.ref/{Filter S}/
+expect: ['ClEaN']
+
+[op/data.sgml:{Browse S}]
+code: S="C@l!3E4aN#61!"
+  <chunk.ref/{Browse S}/
+expect: ["ClEaN"]
+
+[op/data.sgml:96]
+code: {Browse <chunk.ref/data.sgml:94/ == <chunk.ref/data.sgml:96/}
+expect: [true]
+
+[op/data.sgml:110]
+code: {Browse {IsVirtualString <chunk.ref/data.sgml:110/}}
+expect: [true]
+
+# The Browser shows the usual minus sign in the virtual string.
+[op/data.sgml:-]
+code: <chunk.ref/-/
+  {Browse {VirtualString.toString {Browsed}.1}}
+expect: [_ "122fast4U-3.1415"]
+
+[op/data.sgml:-~]
+code: {Browse {VirtualString.toString <chunk.ref/-~/}}
+expect: ["122fast4U~3.1415"]
+
+
+# ---------------------------------------------------------------- op/files
+
+# The file a.txt is created by the demo file of the tutorial.
+[op/files.sgml:file init]
+code: local
+     F={New Open.file init(name:'a.txt' flags:[write create truncate])}
+  in
+     {F write(vs:"HelloHelloOz is beautiful")}
+     {F close}
+  end
+  <chunk.ref/file init/
+  <chunk.ref/file read1/
+  <chunk.ref/file read2/
+  <chunk.ref/file seek/
+  <chunk.ref/file close/
+expect: ["Hello" "HelloOz is beautiful" "lloOz"]
+
+[op/files.sgml:file tell]
+code: local
+     F={New Open.file init(name:'a.txt' flags:[write create truncate])}
+  in
+     {F write(vs:"HelloHelloOz is beautiful")}
+     {F close}
+  end
+  <chunk.ref/file init/
+  <chunk.ref/file seek/
+  <chunk.ref/file tell/
+  <chunk.ref/file close/
+expect: ["lloOz" 12]
+xfail: Open.file::tell calls OS.lSeek with the offset and the whence swapped (lib/main/op/Open.oz)
+
+[op/files.sgml:file initwrite]
+code: <chunk.ref/file initwrite/
+  <chunk.ref/file write1/
+  <chunk.ref/file write2/
+  <chunk.ref/file write3/
+  <chunk.ref/file close/
+  G={New Open.file init(name:'ours.txt')}
+  {Browse {G read(list:$ size:all)}}
+  {G close}
+expect: ["Go ahead!Go ahead!This is 1 And now a float: 2.0\n"]
+
+# Mozart2 gives the system call and the description as atoms, not strings.
+[op/files.sgml:file catch]
+expect: [os(category:os what:_ number:_ description:_)]
+
+[op/files.sgml:216]
+code: F={New Open.file init(name:'a.txt' flags:[write create])}
+  {Browse try {F init(name:'b.txt')} no
+          catch system(open(alreadyInitialized O M) ...) then (O==F)#M
+          end}
+expect: [true#init(name:'b.txt')]
+
+[op/files.sgml:227]
+code: F={New Open.file init(name:'a.txt' flags:[write create])}
+  {F close}
+  {Browse try {F write(vs:"x")} no
+          catch system(open(alreadyClosed O M) ...) then (O==F)#{Label M}#M.vs
+          end}
+expect: [true#write#"x"]
+
+[op/files.sgml:Expand1]
+code: Expand
+  <chunk.ref/Expand1/
+  local F={New Open.file init(name:'in.txt' flags:[write create])} in
+     {F write(vs:"a\tb\n\tc\nabcdefgh\ti\n")} {F close}
+  end
+  {Expand 8 'in.txt' 'out.txt'}
+  local F={New Open.file init(name:'out.txt')} in
+     {Browse {F read(list:$ size:all)}} {F close}
+  end
+expect: ["a       b\n        c\nabcdefgh        i\n"]
+
+
+# ---------------------------------------------------------------- op/text
+
+[op/text.sgml:Expand2]
+code: Expand
+  <chunk.ref/Expand2/
+  local F={New Open.file init(name:'in.txt' flags:[write create])} in
+     {F write(vs:"a\tb\n\tc\nabcdefgh\ti\n")} {F close}
+  end
+  {Expand 8 'in.txt' 'out.txt'}
+  local F={New Open.file init(name:'out.txt')} in
+     {Browse {F read(list:$ size:all)}} {F close}
+  end
+expect: ["a       b\n        c\nabcdefgh        i\n"]
+
+
+# ---------------------------------------------------------------- op/pipe
+
+[op/pipe.sgml:Shell]
+posix: runs sh
+code: <chunk.ref/Shell/
+  <chunk.ref/shell init/
+  {S cmd('echo hello')}
+  <chunk.ref/shell show/
+  <chunk.ref/shell close/
+expect: ["hello"]
+
+# cd goes to the home directory: make it the temporary directory, where
+# a.txt is the only file.  Then the shell exits.
+[op/pipe.sgml:shell cmd]
+posix: runs sh
+code: local F={New Open.file init(name:'a.txt' flags:[write create])} in
+     {F close}
+  end
+  <chunk.ref/Shell/
+  <chunk.ref/shell init/
+  {S cmd('HOME=`pwd`')}
+  <chunk.ref/shell cmd/
+  <chunk.ref/shell show/
+  {S cmd(exit)}
+  {S show}
+expect: ["a.txt" 'Shell has died.']
+
+
+# ---------------------------------------------------------------- op/sockets
+
+# The accept, and the read, run in their own thread, as when they are fed
+# to the OPI; OurPort is the port that the server browses.
+[op/sockets.sgml:server init]
+code: <chunk.ref/server init/
+  <chunk.ref/server bind/
+  <chunk.ref/server listen/
+  H P
+  thread <chunk.ref/server accept/ end
+  {WaitBrowsed 2}
+  <chunk.ref/client init/
+  OurPort = {Browsed}.1
+  <chunk.ref/client connect/
+  thread <chunk.ref/server read/ end
+  {WaitBrowsed 3}
+  <chunk.ref/client write/
+  {Wait {Nth {Browsed} 3}}
+  <chunk.ref/close/
+expect: [Port _ "Hello, good old Server!"] andthen {IsInt Port}
+
+# The accept binds the host and the port of the client.
+[op/sockets.sgml:server accept]
+code: <chunk.ref/server init/
+  <chunk.ref/server bind/
+  <chunk.ref/server listen/
+  H P
+  thread <chunk.ref/server accept/ end
+  {WaitBrowsed 2}
+  <chunk.ref/client init/
+  OurPort = {Browsed}.1
+  <chunk.ref/client connect/
+  thread <chunk.ref/server read/ end
+  {WaitBrowsed 3}
+  <chunk.ref/client write/
+  {Wait {Nth {Browsed} 3}}
+  {Browse {IsDet H} andthen {IsDet P}}
+  <chunk.ref/close/
+expect: [_ _ _ true]
+
+[op/sockets.sgml:266]
+covers: op/sockets.sgml:258
+code: Server Client H P
+  thread Server={New Open.socket server(host:H port:P)} end
+  Client={New Open.socket client(host:localhost port:P)}
+  {Wait Server}
+  {Client write(vs:"ping")}
+  {Server read(list:{Browse})}
+  {Server close} {Client close}
+expect: ["ping"]
+
+[op/sockets.sgml:346]
+covers: op/sockets.sgml:353
+code: Server Client H P
+  thread Server={New Open.socket server(host:H port:P)} end
+  Client={New Open.socket client(host:localhost port:P)}
+  {Wait Server}
+  <chunk.ref/sockets.sgml:346/
+  <chunk.ref/sockets.sgml:353/
+  {Client read(list:{Browse})}
+  {Server close} {Client close}
+expect: [nil]
+
+# On its own connection: macOS refuses to shut down a socket twice.
+[op/sockets.sgml:358]
+code: Server Client H P
+  thread Server={New Open.socket server(host:H port:P)} end
+  Client={New Open.socket client(host:localhost port:P)}
+  {Wait Server}
+  <chunk.ref/sockets.sgml:358/
+  {Client read(list:{Browse})}
+  {Server close} {Client close}
+expect: [nil]
+
+# The clients stay open: at the end of the input, report would loop,
+# browsing read(... read:nil) forever.
+[op/sockets.sgml:server multi]
+code: <chunk.ref/server multi/
+  <chunk.ref/Accept/
+  thread <chunk.ref/{Accept}/ end
+  <chunk.ref/multi client/
+  <chunk.ref/multi write/
+  {WaitBrowsed 1}
+expect: [read(host:_ port:_ read:"hello from C1")]
+
+[op/sockets.sgml:datagram init]
+code: <chunk.ref/datagram init/
+  <chunk.ref/datagram bind/
+  <chunk.ref/send/
+  Is P
+  <chunk.ref/receive/
+  {S close} {T close}
+expect: [Got#' from: '#From] andthen Got=="really great" andthen From==SPN
+xfail: datagram sockets are not implemented: OS.socket only supports SOCK_STREAM (vm/boostenv/lib/OS.oz)
+
+[op/sockets.sgml:520]
+code: <chunk.ref/datagram init/
+  <chunk.ref/datagram bind/
+  <chunk.ref/sockets.sgml:520/
+  <chunk.ref/sockets.sgml:527/
+  Is P
+  <chunk.ref/receive/
+  {S close} {T close}
+expect: [Got#' from: '#From] andthen Got=="really great" andthen From==SPN
+xfail: datagram sockets are not implemented: OS.socket only supports SOCK_STREAM (vm/boostenv/lib/OS.oz)
+
+[op/sockets.sgml:506]
+skip: sends to a host on the network
+
+[op/sockets.sgml:FingerPort]
+code: <chunk.ref/FingerPort/
+  {Browse FingerPort}
+expect: [79]
+xfail: OS.getServByName is missing (known-gaps.txt)
+
+[op/sockets.sgml:FingerClient]
+skip: connects to wallaby.ps.uni-sb.de on the network
+
+[op/sockets.sgml:schulte]
+skip: connects to wallaby.ps.uni-sb.de on the network
+
+
+# ---------------------------------------------------------------- apptut
+
+[apptut/hello.sgml:Webget.oz]
+code: local F={New Open.file init(name:'in.txt' flags:[write create])} in
+     {F write(vs:"Oz is beautiful\n")} {F close}
+  end
+  S1 S2
+  _ = {ApplyWith <chunk.ref/Webget.oz/
+       ['x-oz://system/Application.ozf'#{FakeApplication
+                                          record('in':"in.txt"
+                                                 out:"out.txt") S1}]}
+  {Browse S1}
+  _ = {ApplyWith <chunk.ref/Webget.oz/
+       ['x-oz://system/Application.ozf'#{FakeApplication
+                                          record('in':"missing.txt"
+                                                 out:"out2.txt") S2}]}
+  {Browse S2}
+expect: [0 1]
+
+# Webget.oz does not close the output file: the application relies on its
+# exit to flush it.
+[apptut/hello.sgml:Copying input file to output file]
+code: local F={New Open.file init(name:'in.txt' flags:[write create])} in
+     {F write(vs:"Oz is beautiful\n")} {F close}
+  end
+  I={New Open.file init(url:'in.txt')}
+  O={New Open.file init(name:'out.txt' flags:[write create truncate])}
+  <chunk.ref/Copying input file to output file/
+  local F={New Open.file init(name:'out.txt')} in
+     {Browse {F read(list:$ size:all)}} {F close}
+  end
+expect: ["Oz is beautiful\n"]
+xfail: Open.file::write is buffered (fwrite in vm/boostenv/main/modos.hh): the data is not in the file until it is closed, Mozart 1 wrote it at once
+
+[apptut/hello.sgml:Module import (no convenience)]
+code: local F={New Open.file init(name:'in.txt' flags:[write create])} in
+     {F write(vs:"Oz is beautiful\n")} {F close}
+  end
+  Status
+  App = {FakeApplication record('in':"in.txt" out:"out.txt") Status}
+  _ = {ApplyWith functor
+                    <chunk.ref/Module import (no convenience)/
+                    <chunk.ref/Functor body/
+                 end
+       ['x-oz://system/Application'#App
+        'x-oz://system/Application.ozf'#App]}
+  {Browse Status}
+expect: [0]
+
+[apptut/devel.sgml:DB.oz]
+code: [DB] = {Module.apply [<chunk.ref/DB.oz/]}
+  fun {ByKey A B} A.key < B.key end
+  {DB.add f(a)}
+  {DB.add f(b)}
+  {Browse {Sort {DB.getAll} ByKey}}
+  {Browse {DB.get 2}}
+  {DB.remove 1}
+  {Browse {DB.getAll}}
+expect: [[f(a key:1) f(b key:2)] f(b) [f(b key:2)]]
+
+[apptut/devel.sgml:Export specification for DB.oz (with syntactic sugar)]
+code: [DB] = {Module.apply
+             [functor
+                 <chunk.ref/Export specification for DB.oz (with syntactic sugar)/
+                 <chunk.ref/Body for DB.oz/
+              end]}
+  {Browse {Arity DB}}
+expect: [[add get getAll remove]]
+
+# Form.oz needs Tk: the Form.ozf of this test books the flight with the
+# smallest key.
+[apptut/devel.sgml:LMF.oz]
+code: {Pickle.save <chunk.ref/DB.oz/ 'DB.ozf'}
+  {Pickle.save
+   functor
+   export Book
+   define
+      fun {Book Fs}
+         F = {FoldL Fs.2 fun {$ A F} if F.key < A.key then F else A end end
+              Fs.1}
+      in
+         form(first:'Ada' last:'Lovelace' email:'ada@example.org' key:F.key)
+      end
+   end
+   'Form.ozf'}
+  Status
+  proc {ShowInfo VS} {Browse {VirtualString.toAtom VS}} end
+  _ = {ApplyWith <chunk.ref/LMF.oz/
+       ['x-oz://system/Application.ozf'#{FakeApplication nil Status}
+        'x-oz://system/System.ozf'#system(showInfo:ShowInfo)]}
+  {Browse Status}
+expect: ['Booked: 1 for: Ada Lovelace (ada@example.org)' _ _ _ _ _ _ _ _ _ _ _
+         'Booked: 13 for: Ada Lovelace (ada@example.org)'
+         'All flights sold.' 0]
+
+[apptut/devel.sgml:Form.oz]
+skip: needs Tk
+
+[apptut/app.sgml:Implementation of Book]
+skip: needs Tk
+
+# The define section is elided (...): only the prepare section is tested.
+[apptut/mof.sgml:Computed Functor]
+code: {Pickle.save <chunk.ref/DB.oz/ 'DB.ozf'}
+  {Pickle.save
+   functor
+   import DB
+   prepare
+      Flights = <chunk.ref/Sample flights/
+   define
+      {ForAll Flights DB.add}
+   end
+   'Flights.ozf'}
+  [Flights DB] = {Module.link ['Flights.ozf' 'DB.ozf']}
+  {Wait Flights}
+  {Browse {Length {DB.getAll}}}
+expect: [13]
+
+[apptut/mof.sgml:100]
+code: {Pickle.save <chunk.ref/DB.oz/ 'DB.ozf'}
+  [M] = {Module.apply [functor
+                       import <chunk.ref/mof.sgml:100/
+                       export N
+                       define
+                          {DB.add f(1)}
+                          N = {Length {DB.getAll}}
+                       end]}
+  {Browse M.n}
+expect: [1]
+
+[apptut/mof.sgml:107]
+code: fun {Compiles Access}
+     try
+        _ = {Compiler.evalExpression
+             "functor import DB(add getAll remove) define {"#Access#" f} end"
+             env _}
+        yes
+     catch error(compiler(evalExpression ...) ...) then no
+     end
+  end
+  {Browse {Compiles "DB.add"}}
+  {Browse {Compiles "<chunk.ref/mof.sgml:107/"}}
+expect: [yes no]
+
+[apptut/mof.sgml:113]
+code: {Pickle.save <chunk.ref/DB.oz/ 'DB.ozf'}
+  [M] = {Module.apply [functor
+                       import <chunk.ref/mof.sgml:113/
+                       export N
+                       define
+                          {Add f(1)}
+                          N = {Length {GetAll}}
+                       end]}
+  {Browse M.n}
+expect: [1]
+
+[apptut/modman.sgml:116]
+code: {Pickle.save <chunk.ref/DB.oz/ 'DB.ozf'}
+  {Pickle.save functor export book:B define B = 42 end 'Form.ozf'}
+  [M] = {Module.apply [functor
+                       <chunk.ref/modman.sgml:116/
+                       export R
+                       define
+                          {DB.add f}
+                          R = {Length {DB.getAll}}#MyForm.book
+                       end]}
+  {Browse M.r}
+expect: [1#42]
+
+[apptut/modman.sgml:285]
+skip: imports a functor from http://www.foo.org
+
+[apptut/modman.sgml:303]
+skip: imports a functor from http://www.foo.org (in the table of url resolution)
+
+# The modules are linked lazily: DBA is not determined until it is used.
+[apptut/modman.sgml:338]
+code: {Pickle.save <chunk.ref/DB.oz/ 'DB.ozf'}
+  <chunk.ref/modman.sgml:338/
+  {Browse {IsDet DBA}}
+  <chunk.ref/modman.sgml:347/
+  {DBA.add f(1)}
+  {Browse {Length {DBA.getAll}}#{Length {DBB.getAll}}}
+expect: [false _ 1#0]
+
+[apptut/modman.sgml:393]
+code: <chunk.ref/modman.sgml:375/
+  <chunk.ref/modman.sgml:391/
+  <chunk.ref/modman.sgml:393/
+expect: [[4 3 2]]
+
+[apptut/pickle.sgml:87]
+code: <chunk.ref/pickle.sgml:69/
+  <chunk.ref/pickle.sgml:73/
+  <chunk.ref/pickle.sgml:83/
+  {Browse <chunk.ref/pickle.sgml:87/}
+expect: [true]
+
+[apptut/pickle.sgml:100]
+skip: loads a pickle from http://www.ps.uni-sb.de
+
+[apptut/pickle.sgml:185]
+code: <chunk.ref/pickle.sgml:69/
+  {Pickle.saveCompressed X 'testz.ozp' 9}
+  Z={Pickle.load 'testz.ozp'}
+  {Browse Z.2#Z.3#Z.f.f.2#{Z.1 $}.3}
+expect: [1#2#1#2]
+
+[apptut/pickle.sgml:PDB.oz]
+code: [PDB] = {Module.apply [<chunk.ref/PDB.oz/]}
+  {PDB.add f(a)}
+  {PDB.add f(b)}
+  {PDB.save 'db.ozp'}
+  {PDB.remove 1}
+  {PDB.add f(c)}
+  {PDB.load 'db.ozp'}
+  {Browse {Sort {PDB.getAll} fun {$ A B} A.key < B.key end}}
+  {PDB.add f(d)}
+  {Browse {PDB.get 3}}
+expect: [[f(a key:1) f(b key:2)] f(d)]
+
+[apptut/death.oz]
+code: Status
+  _ = {ApplyWith <chunk.ref/death.oz/
+       ['x-oz://system/Application.ozf'#{FakeApplication
+                                          record(threads:1000 times:10)
+                                          Status}]}
+  {Browse Status}
+expect: [0]
+
+[apptut/conc-patterns.sgml:49]
+code: Messages
+  Process = Browse
+  <chunk.ref/conc-patterns.sgml:49/
+  Messages = a|b|_
+  {WaitBrowsed 2}
+expect: [a b]
+
+[apptut/conc-patterns.sgml:277]
+code: Messages = [a b]
+  Process = Browse
+  <chunk.ref/conc-patterns.sgml:277/
+expect: [a b]
+
+[apptut/conc-patterns.sgml:284]
+code: X
+  thread X = 1 end
+  <chunk.ref/conc-patterns.sgml:284/
+  {Browse X}
+expect: [1]
+
+[apptut/conc-patterns.sgml:63]
+code: <chunk.ref/conc-patterns.sgml:63/
+  L1 L2 L3
+  {Merge L1 L2 L3}
+  L1 = 1|2|3|_
+  L2 = a|b|_
+  Xs = {List.take L3 5}
+  {Browse {Filter Xs IsInt}#{Filter Xs IsAtom}}
+expect: [[1 2 3]#[a b]]
+
+[apptut/conc-patterns.sgml:77]
+code: <chunk.ref/conc-patterns.sgml:77/
+  AlsoMerge L
+  {MakeMerger AlsoMerge L}
+  {AlsoMerge 1|2|_}
+  {AlsoMerge 3|_}
+  {Browse {Sort {List.take L 3} Value.'<'}}
+expect: [[1 2 3]]
+
+[apptut/conc-patterns.sgml:111]
+code: <chunk.ref/conc-patterns.sgml:111/
+  Mailbox
+  {MakeAgent Browse Mailbox}
+  {Send Mailbox hello}
+  {Send Mailbox world}
+  {WaitBrowsed 2}
+expect: [hello world]
+
+# The Wait of the tutorial (it shadows the one of the base environment)
+[apptut/conc-patterns.sgml:293]
+code: <chunk.ref/conc-patterns.sgml:293/
+  X Done
+  thread {Wait X} Done = unit end
+  {Browse {IsDet Done}}
+  X = b
+  {Wait Done}
+  {Browse Done}
+expect: [false unit]
+
+[apptut/conc-patterns.sgml:303]
+code: <chunk.ref/conc-patterns.sgml:303/
+  {ForAll [a b c] Browse}
+expect: [a b c]
+
+[apptut/conc-patterns.sgml:Forward Inference Module]
+skip: imports Search, which is not implemented
+
+[apptut/conc-patterns.sgml:263]
+skip: what the Browser shows for the program of conc-patterns.sgml:254
+
+[apptut/chat.sgml:Chat Server]
+skip: Connection (distribution) is not implemented
+
+[apptut/chat.sgml:Chat Client]
+skip: Connection (distribution) is not implemented
+
+[apptut/chat.sgml:Chat GUI]
+skip: needs Tk
+
+[apptut/server.oz]
+skip: Connection (distribution) is not implemented
+
+[apptut/db-server.oz]
+skip: Connection (distribution) is not implemented
+
+[apptut/db-client.oz]
+skip: Connection (distribution) is not implemented
+
+[apptut/ozc-server.oz]
+skip: Connection (distribution) is not implemented
+
+[apptut/ozc-client.oz]
+skip: Connection (distribution) is not implemented
+
+[apptut/native-*]
+skip: native functors (C++ shared libraries built with oztool) are not supported by Mozart2
+
+[apptut/servlets.sgml:63]
+skip: a URL of a web server
+
+# The CGI functor writes the page to the standard output.
+[apptut/servlets.sgml:74]
+code: Status
+  _ = {ApplyWith <chunk.ref/servlets.sgml:74/
+       ['x-oz://system/Application.ozf'#{FakeApplication
+                                          record(number:10 text:"Hi")
+                                          Status}]}
+  {Browse Status}
+expect: [0]

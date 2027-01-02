@@ -63,6 +63,14 @@ To update the files:
 
     cmake --build build --target update-generated
 
+The same job makes the source archive, `mozart2-<version>-source.tar.gz`, with
+the target `dist`. Unlike the "Source code" archives that GitHub adds to
+releases, it contains the submodules, the C++ sources that the job generated,
+and the version, which a build otherwise asks git. There is no release if
+generating the files fails, or if the committed ones are out of date. `dist`
+packs every file of the source directory: use it on a clean clone, with a
+build directory outside of it.
+
 ## Windows
 
 Windows builds use [MSYS2](https://www.msys2.org/) with the UCRT64

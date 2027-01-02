@@ -117,6 +117,34 @@ public:
     }
   };
 
+  class Suspend: public Builtin<Suspend> {
+  public:
+    Suspend(): Builtin("suspend") {}
+
+    static void call(VM vm, In thread) {
+      // On the current thread, the emulator stops right after this builtin
+      getArgument<Runnable*>(vm, thread)->suspendScheduling();
+    }
+  };
+
+  class Resume: public Builtin<Resume> {
+  public:
+    Resume(): Builtin("resume") {}
+
+    static void call(VM vm, In thread) {
+      getArgument<Runnable*>(vm, thread)->resumeScheduling();
+    }
+  };
+
+  class IsSuspended: public Builtin<IsSuspended> {
+  public:
+    IsSuspended(): Builtin("isSuspended") {}
+
+    static void call(VM vm, In thread, Out result) {
+      result = build(vm, getArgument<Runnable*>(vm, thread)->isSuspended());
+    }
+  };
+
   class State: public Builtin<State> {
   public:
     State(): Builtin("state") {}

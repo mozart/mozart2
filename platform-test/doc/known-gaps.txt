@@ -45,9 +45,6 @@ Finalize.*             missing : lib/main/sp/Finalize.oz is not built
 # ---------------------------------------------------------------------------
 # Procedures
 
-Thread.suspend         missing : the scheduler cannot suspend threads
-Thread.resume          missing : the scheduler cannot suspend threads
-Thread.isSuspended     missing : the scheduler cannot suspend threads
 OS.unlink              missing
 OS.stat                missing
 OS.mkDir               missing

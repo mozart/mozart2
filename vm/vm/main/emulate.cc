@@ -343,6 +343,11 @@ void Thread::run() {
 
   bool preempted = false;
 
+  /* A builtin may suspend the current thread (Thread.suspend): stop now, so
+   * that the thread does not reduce any further until it is resumed. */
+#define checkSuspendedByBuiltin() \
+  do { if (isSuspended()) preempted = true; } while (0)
+
   // Backup of the PC for some complex opcodes
 
   bool volatile hasBackupPC = false;
@@ -512,24 +517,28 @@ void Thread::run() {
         case OpCallBuiltin0: {
           BuiltinCallable(KPC(1)).callBuiltin(vm);
           advancePC(1);
+          checkSuspendedByBuiltin();
           break;
         }
 
         case OpCallBuiltin1: {
           BuiltinCallable(KPC(1)).callBuiltin(vm, XPC(2));
           advancePC(2);
+          checkSuspendedByBuiltin();
           break;
         }
 
         case OpCallBuiltin2: {
           BuiltinCallable(KPC(1)).callBuiltin(vm, XPC(2), XPC(3));
           advancePC(3);
+          checkSuspendedByBuiltin();
           break;
         }
 
         case OpCallBuiltin3: {
           BuiltinCallable(KPC(1)).callBuiltin(vm, XPC(2), XPC(3), XPC(4));
           advancePC(4);
+          checkSuspendedByBuiltin();
           break;
         }
 
@@ -537,6 +546,7 @@ void Thread::run() {
           BuiltinCallable(KPC(1)).callBuiltin(vm, XPC(2), XPC(3), XPC(4),
                                               XPC(5));
           advancePC(5);
+          checkSuspendedByBuiltin();
           break;
         }
 
@@ -544,6 +554,7 @@ void Thread::run() {
           BuiltinCallable(KPC(1)).callBuiltin(vm, XPC(2), XPC(3), XPC(4),
                                               XPC(5), XPC(6));
           advancePC(6);
+          checkSuspendedByBuiltin();
           break;
         }
 
@@ -558,6 +569,7 @@ void Thread::run() {
           BuiltinCallable(KPC(1)).callBuiltin(vm, argc, args.data());
 
           advancePC(2 + argc);
+          checkSuspendedByBuiltin();
           break;
         }
 
@@ -1239,6 +1251,7 @@ void Thread::run() {
     }
   } MOZART_ENDTRY(vm);
 
+#undef checkSuspendedByBuiltin
 #undef IntPC
 #undef XPC
 #undef YPC

@@ -1271,6 +1271,9 @@ public:
     instanceGetPriority.setModuleName("Thread");
     instanceSetPriority.setModuleName("Thread");
     instanceInjectException.setModuleName("Thread");
+    instanceSuspend.setModuleName("Thread");
+    instanceResume.setModuleName("Thread");
+    instanceIsSuspended.setModuleName("Thread");
     instanceState.setModuleName("Thread");
 
     UnstableField fields[] = {
@@ -1280,6 +1283,9 @@ public:
       {build(vm, "getPriority"), build(vm, instanceGetPriority)},
       {build(vm, "setPriority"), build(vm, instanceSetPriority)},
       {build(vm, "injectException"), build(vm, instanceInjectException)},
+      {build(vm, "suspend"), build(vm, instanceSuspend)},
+      {build(vm, "resume"), build(vm, instanceResume)},
+      {build(vm, "isSuspended"), build(vm, instanceIsSuspended)},
       {build(vm, "state"), build(vm, instanceState)},
     };
     UnstableNode label = build(vm, "export");
@@ -1294,6 +1300,9 @@ private:
   mozart::builtins::ModThread::GetPriority instanceGetPriority;
   mozart::builtins::ModThread::SetPriority instanceSetPriority;
   mozart::builtins::ModThread::InjectException instanceInjectException;
+  mozart::builtins::ModThread::Suspend instanceSuspend;
+  mozart::builtins::ModThread::Resume instanceResume;
+  mozart::builtins::ModThread::IsSuspended instanceIsSuspended;
   mozart::builtins::ModThread::State instanceState;
 };
 void registerBuiltinModThread(VM vm) {

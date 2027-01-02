@@ -56,7 +56,8 @@ VirtualMachine::run_return_type VirtualMachine::run() {
     Runnable* currentThread;
     do {
       currentThread = threadPool.popNext();
-    } while (currentThread != nullptr && currentThread->isTerminated());
+    } while (currentThread != nullptr &&
+             (currentThread->isTerminated() || currentThread->isSuspended()));
 
     // When there is no runnable thread left, return to the external world
     if (currentThread == nullptr)
@@ -75,8 +76,8 @@ VirtualMachine::run_return_type VirtualMachine::run() {
     currentThread->run();
     _currentThread = nullptr;
 
-    // Schedule the thread anew if it is still runnable
-    if (currentThread->isRunnable())
+    // Schedule the thread anew if it is still runnable and not suspended
+    if (currentThread->isRunnable() && !currentThread->isSuspended())
       threadPool.schedule(currentThread);
   }
 

@@ -600,15 +600,11 @@ define
       Status = Desc#Desc
    end
 
-   proc {CompatKill Pid Signal ?Status}
-      % TODO
-      Status = 0
-   end
-
-   proc {CompatWait ?Pid ?Status}
-      % TODO
-      Status = 0
-   end
+   %% Like Mozart 1: kill(2)'s result (0, or ~1 on failure) and a
+   %% non-blocking waitpid (pid 0 when no child has changed state, ~1 when
+   %% there are no children).
+   CompatKill = Boot_OS.kill
+   CompatWait = Boot_OS.wait
 
    %% Set up a non-stub BURL
 

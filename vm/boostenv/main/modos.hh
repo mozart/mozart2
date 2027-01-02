@@ -42,6 +42,9 @@
 #  include <sys/time.h>
 #  include <sys/resource.h>
 #  include <sys/utsname.h>
+#  include <sys/types.h>
+#  include <sys/wait.h>
+#  include <signal.h>
 #endif
 
 #ifndef MOZART_GENERATOR
@@ -1269,6 +1272,77 @@ public:
     }
   };
 #endif // BOOST_ASIO_HAS_LOCAL_SOCKETS
+
+  class Kill: public Builtin<Kill> {
+  public:
+    Kill(): Builtin("kill") {}
+
+    static void call(VM vm, In inPid, In inSignal, Out outStatus) {
+      auto pid = getArgument<nativeint>(vm, inPid);
+      auto sigAtom = getArgument<atom_t>(vm, inSignal, "signal name");
+      std::string sigName(sigAtom.contents(), sigAtom.length());
+
+#ifdef MOZART_WINDOWS
+      // Only the signals that Mozart 1 emulated with TerminateProcess.
+      if (sigName != "SIGTERM" && sigName != "SIGINT" && sigName != "SIGKILL")
+        raiseTypeError(vm, "signal name", inSignal);
+
+      HANDLE hProcess = OpenProcess(PROCESS_TERMINATE, FALSE, (DWORD) pid);
+      if (hProcess == nullptr) {
+        outStatus = build(vm, (nativeint) -1);
+      } else {
+        BOOL ok = TerminateProcess(hProcess, 0);
+        CloseHandle(hProcess);
+        outStatus = build(vm, (nativeint) (ok ? 0 : -1));
+      }
+#else
+      static const struct { const char* name; int sig; } signals[] = {
+        {"SIGHUP", SIGHUP}, {"SIGINT", SIGINT}, {"SIGQUIT", SIGQUIT},
+        {"SIGILL", SIGILL}, {"SIGTRAP", SIGTRAP}, {"SIGABRT", SIGABRT},
+        {"SIGBUS", SIGBUS}, {"SIGFPE", SIGFPE}, {"SIGKILL", SIGKILL},
+        {"SIGUSR1", SIGUSR1}, {"SIGSEGV", SIGSEGV}, {"SIGUSR2", SIGUSR2},
+        {"SIGPIPE", SIGPIPE}, {"SIGALRM", SIGALRM}, {"SIGTERM", SIGTERM},
+        {"SIGCHLD", SIGCHLD}, {"SIGCONT", SIGCONT}, {"SIGSTOP", SIGSTOP},
+        {"SIGTSTP", SIGTSTP}, {"SIGTTIN", SIGTTIN}, {"SIGTTOU", SIGTTOU},
+        {"SIGURG", SIGURG}, {"SIGXCPU", SIGXCPU}, {"SIGXFSZ", SIGXFSZ},
+        {"SIGVTALRM", SIGVTALRM}, {"SIGPROF", SIGPROF}, {"SIGWINCH", SIGWINCH},
+        {"SIGSYS", SIGSYS}
+      };
+
+      int sig = -1;
+      for (const auto& entry : signals) {
+        if (sigName == entry.name) {
+          sig = entry.sig;
+          break;
+        }
+      }
+      if (sig < 0)
+        raiseTypeError(vm, "signal name", inSignal);
+
+      // Like Mozart 1, return the result of kill(2): 0, or -1 on failure.
+      outStatus = build(vm, (nativeint) ::kill((pid_t) pid, sig));
+#endif
+    }
+  };
+
+  class Wait: public Builtin<Wait> {
+  public:
+    Wait(): Builtin("wait") {}
+
+    // Like Mozart 1: non-blocking waitpid(-1, ..., WNOHANG | WUNTRACED).
+    // pid is 0 when no child changed state, -1 when there is no child.
+    static void call(VM vm, Out outPid, Out outStatus) {
+#ifdef MOZART_WINDOWS
+      outPid = build(vm, (nativeint) -1);
+      outStatus = build(vm, (nativeint) 0);
+#else
+      int status = 0;
+      pid_t pid = waitpid(-1, &status, WNOHANG | WUNTRACED);
+      outPid = build(vm, (nativeint) pid);
+      outStatus = build(vm, (nativeint) (pid > 0 ? status : 0));
+#endif
+    }
+  };
 
   class GetPID: public Builtin<GetPID> {
   public:

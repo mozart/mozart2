@@ -46,6 +46,24 @@ define
    %% A port that no server listens to, and a pid that no process has
    NoSuchPid = 2147483000
 
+   %% OS.wait does not block (as in Mozart 1): it returns pid 0 while no
+   %% child has changed state.  Poll until it returns Pid (ignoring other
+   %% children, which it reaps), and return the raw status.
+   fun {WaitFor Pid}
+      fun {Loop N}
+         if N == 0 then raise waitTimeout(Pid) end end
+         W S in
+         {OS.wait W S}
+         if W == Pid then S
+         else
+            if W == 0 then {Delay 10} end
+            {Loop N-1}
+         end
+      end
+   in
+      {Loop 500}
+   end
+
    %% These tests need a POSIX shell.  Leave them out on Windows: if they did
    %% nothing there, they would count as unexpected successes.
    PosixOnly = [openFileMode osWait]
@@ -110,25 +128,41 @@ define
 
       osKill(
          proc {$}
-            {ExpectRaise proc {$} {OS.kill NoSuchPid 'SIGTERM' _} end}
+            %% Like Mozart 1, OS.kill returns the result of kill(2): -1 for a
+            %% missing process (it does not raise).  On Windows OpenProcess
+            %% fails the same way.
+            {OS.kill NoSuchPid 'SIGTERM' ~1}
+            %% An unknown signal name is a type error.
+            {ExpectRaise proc {$} {OS.kill NoSuchPid 'SIGNOSUCH' _} end}
          end
-         keys:[os process]
-         xfail:'OS.kill does nothing and returns 0')
+         keys:[os process])
 
       osWait(
          proc {$}
             if {Not IsWindows} then
                Pid = {OS.exec 'true' nil false}
-               WaitedPid Status
+               Status = {WaitFor Pid}
             in
-               {OS.wait WaitedPid Status}
-               true = {IsDet WaitedPid}
-               WaitedPid = Pid
+               %% Raw waitpid status: exited with code 0
                Status = 0
             end
          end
-         keys:[os process]
-         xfail:'OS.wait does nothing and returns 0')
+         keys:[os process])
+
+      osKillWait(
+         proc {$}
+            if {Not IsWindows} then
+               Pid = {OS.exec 'sleep' ["30"] false}
+               Status
+            in
+               {OS.kill Pid 'SIGTERM' 0}
+               Status = {WaitFor Pid}
+               %% WIFSIGNALED / WTERMSIG: the low 7 bits of the raw status
+               %% are the signal number (15 = SIGTERM).
+               Status mod 128 = 15
+            end
+         end
+         keys:[os process])
 
       bindAnyPort(
          %% bind(0) must let the system choose a free port, even when the

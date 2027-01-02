@@ -87,7 +87,16 @@ TCPAcceptor::TCPAcceptor(BoostEnvironment& env, VMIdentifier vm,
 void TCPAcceptor::startAsyncAccept(const ProtectedNode& connectionNode) {
   TCPConnection::pointer connection = TCPConnection::create(env, vm);
 
-  auto handler = [=] (const boost::system::error_code& error) {
+  // When the VM terminates, it destroys this acceptor.  That cancels the
+  // operation, and the handler then runs without the acceptor: it must not use
+  // this.  It must not keep the acceptor alive either: the operation would
+  // never be cancelled, and the IO thread would wait for it forever.
+  std::weak_ptr<TCPAcceptor> weakSelf = shared_from_this();
+  BoostEnvironment& env = this->env;
+  VMIdentifier vm = this->vm;
+
+  auto handler = [&env, vm, weakSelf, connection, connectionNode] (
+      const boost::system::error_code& error) {
     if (!error) {
       env.postVMEvent(vm, [=] (BoostVM& boostVM) {
         boostVM.bindAndReleaseAsyncIOFeedbackNode(
@@ -97,9 +106,9 @@ void TCPAcceptor::startAsyncAccept(const ProtectedNode& connectionNode) {
       env.postVMEvent(vm, [=] (BoostVM& boostVM) {
         boostVM.releaseAsyncIONode(connectionNode);
       });
-    } else {
+    } else if (pointer self = weakSelf.lock()) {
       // Try again
-      startAsyncAccept(connectionNode);
+      self->startAsyncAccept(connectionNode);
     }
   };
 

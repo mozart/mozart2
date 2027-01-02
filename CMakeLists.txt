@@ -208,9 +208,11 @@ if(WIN32)
     file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/distrib/windows"
          DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/distrib")
 
-    # Compute Tcl/Tk install path
-    get_filename_component(ISS_TCL_EXEC_PARENT "${ISS_TCL_EXEC}" DIRECTORY)
-    get_filename_component(ISS_TCL_PATH "${ISS_TCL_EXEC_PARENT}" DIRECTORY)
+    # Compute Tcl/Tk install path, from the library that ozwish is linked with.
+    # The tclsh that CMake finds may be another one, such as that of Git.
+    get_filename_component(ISS_TCL_LIB_PARENT "${TCL_LIBRARY}" DIRECTORY)
+    get_filename_component(ISS_TCL_PATH "${ISS_TCL_LIB_PARENT}" DIRECTORY)
+    message(STATUS "Tcl/Tk for the installer: ${ISS_TCL_PATH}")
 
     # Compute emacs install path
     get_filename_component(ISS_EMACS_EXEC_PARENT "${ISS_EMACS_EXEC}" DIRECTORY)

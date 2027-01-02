@@ -175,8 +175,31 @@ define
             true = {IsDet Host}
             true = {IsDet ClientPort}
          end
-         keys:[os socket]
-         xfail:'OS.accept does not return the host and port of the client')
+         keys:[os socket])
+
+      acceptHostPortValues(
+         proc {$}
+            S = {OS.socket 'PF_INET' 'SOCK_STREAM' ""}
+            Port Host ClientPort Conn
+         in
+            {OS.bind S 0}
+            {OS.listen S 1}
+            Port = {OS.getSockName S}
+            true = Port > 0
+            thread
+               C = {OS.socket 'PF_INET' 'SOCK_STREAM' ""}
+            in
+               {OS.connect C '127.0.0.1' Port}
+            end
+            {OS.accept S Host ClientPort Conn}
+            {OS.close Conn}
+            {OS.close S}
+            "127.0.0.1" = {VirtualString.toString Host}
+            true = {IsInt ClientPort}
+            true = ClientPort > 0
+            true = ClientPort \= Port
+         end
+         keys:[os socket])
 
       udpSocket(
          proc {$}

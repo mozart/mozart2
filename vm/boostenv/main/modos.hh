@@ -744,6 +744,23 @@ public:
     }
   };
 
+  class TCPConnectionPeer: public Builtin<TCPConnectionPeer> {
+  public:
+    TCPConnectionPeer(): Builtin("tcpConnectionPeer") {}
+
+    static void call(VM vm, In connection, Out host, Out port) {
+      auto tcpConnection = getTCPConnectionArg(vm, connection);
+
+      boost::system::error_code error;
+      auto endpoint = tcpConnection->socket().remote_endpoint(error);
+      if (error)
+        raiseOSError(vm, "tcpConnectionPeer", error);
+      host = String::build(vm, newLString(vm,
+                           endpoint.address().to_string()));
+      port = build(vm, static_cast<nativeint>(endpoint.port()));
+    }
+  };
+
   class TCPConnectionClose: public Builtin<TCPConnectionClose> {
   public:
     TCPConnectionClose(): Builtin("tcpConnectionClose") {}

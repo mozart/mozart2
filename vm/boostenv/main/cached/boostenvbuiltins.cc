@@ -33,6 +33,7 @@ public:
     instanceTCPConnectionRead.setModuleName("OS");
     instanceTCPConnectionWrite.setModuleName("OS");
     instanceTCPConnectionShutdown.setModuleName("OS");
+    instanceTCPConnectionPeer.setModuleName("OS");
     instanceTCPConnectionClose.setModuleName("OS");
     instanceExec.setModuleName("OS");
     instancePipe.setModuleName("OS");
@@ -73,6 +74,7 @@ public:
       {build(vm, "tcpConnectionRead"), build(vm, instanceTCPConnectionRead)},
       {build(vm, "tcpConnectionWrite"), build(vm, instanceTCPConnectionWrite)},
       {build(vm, "tcpConnectionShutdown"), build(vm, instanceTCPConnectionShutdown)},
+      {build(vm, "tcpConnectionPeer"), build(vm, instanceTCPConnectionPeer)},
       {build(vm, "tcpConnectionClose"), build(vm, instanceTCPConnectionClose)},
       {build(vm, "exec"), build(vm, instanceExec)},
       {build(vm, "pipe"), build(vm, instancePipe)},
@@ -118,6 +120,7 @@ private:
   mozart::boostenv::builtins::ModOS::TCPConnectionRead instanceTCPConnectionRead;
   mozart::boostenv::builtins::ModOS::TCPConnectionWrite instanceTCPConnectionWrite;
   mozart::boostenv::builtins::ModOS::TCPConnectionShutdown instanceTCPConnectionShutdown;
+  mozart::boostenv::builtins::ModOS::TCPConnectionPeer instanceTCPConnectionPeer;
   mozart::boostenv::builtins::ModOS::TCPConnectionClose instanceTCPConnectionClose;
   mozart::boostenv::builtins::ModOS::Exec instanceExec;
   mozart::boostenv::builtins::ModOS::Pipe instancePipe;

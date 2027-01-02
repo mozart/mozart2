@@ -455,6 +455,26 @@
       ]
     },
     {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::TCPConnectionPeer",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::TCPConnectionPeer::get",
+      "name": "tcpConnectionPeer",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "connection",
+          "kind": "In"
+        },
+        {
+          "name": "host",
+          "kind": "Out"
+        },
+        {
+          "name": "port",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::boostenv::builtins::ModOS::TCPConnectionClose",
       "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::TCPConnectionClose::get",
       "name": "tcpConnectionClose",

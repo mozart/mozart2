@@ -487,6 +487,122 @@
       ]
     },
     {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::UDPSocketCreate",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::UDPSocketCreate::get",
+      "name": "udpSocketCreate",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "result",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::UDPSocketBind",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::UDPSocketBind::get",
+      "name": "udpSocketBind",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "socket",
+          "kind": "In"
+        },
+        {
+          "name": "port",
+          "kind": "In"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::UDPSocketPort",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::UDPSocketPort::get",
+      "name": "udpSocketPort",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "socket",
+          "kind": "In"
+        },
+        {
+          "name": "port",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::UDPSocketSendTo",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::UDPSocketSendTo::get",
+      "name": "udpSocketSendTo",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "socket",
+          "kind": "In"
+        },
+        {
+          "name": "data",
+          "kind": "In"
+        },
+        {
+          "name": "flags",
+          "kind": "In"
+        },
+        {
+          "name": "host",
+          "kind": "In"
+        },
+        {
+          "name": "port",
+          "kind": "In"
+        },
+        {
+          "name": "status",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::UDPSocketReceiveFrom",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::UDPSocketReceiveFrom::get",
+      "name": "udpSocketReceiveFrom",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "socket",
+          "kind": "In"
+        },
+        {
+          "name": "count",
+          "kind": "In"
+        },
+        {
+          "name": "flags",
+          "kind": "In"
+        },
+        {
+          "name": "tail",
+          "kind": "In"
+        },
+        {
+          "name": "status",
+          "kind": "Out"
+        }
+      ]
+    },
+    {
+      "fullCppName": "mozart::boostenv::builtins::ModOS::UDPSocketClose",
+      "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::UDPSocketClose::get",
+      "name": "udpSocketClose",
+      "inlineable": false,
+      "params": [
+        {
+          "name": "socket",
+          "kind": "In"
+        }
+      ]
+    },
+    {
       "fullCppName": "mozart::boostenv::builtins::ModOS::Exec",
       "fullCppGetter": "mozart::boostenv::builtins::biref::ModOS::Exec::get",
       "name": "exec",

@@ -34,6 +34,7 @@
 #include "boostvm.hh"
 #include "boostenvutils.hh"
 #include "boostenvtcp.hh"
+#include "boostenvudp.hh"
 #include "boostenvpipe.hh"
 #include "boostenvbigint.hh"
 

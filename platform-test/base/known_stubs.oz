@@ -213,8 +213,7 @@ define
             "ping" = Got
             {OS.close S}
          end
-         keys:[os socket udp]
-         xfail:'datagram sockets are not implemented')
+         keys:[os socket udp])
 
       getGuiArgs(
          %% Without a graphical option sheet, it must say so, not block

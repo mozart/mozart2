@@ -59,6 +59,162 @@ define
          end
          keys:[open socket tcp])
 
+      %% Datagram sockets, through the loopback interface only.  Both
+      %% sockets are bound to a port the system chooses.
+      udpSendReceiveFrom(
+         proc {$}
+            A = {OS.socket 'PF_INET' 'SOCK_DGRAM' ""}
+            B = {OS.socket 'PF_INET' 'SOCK_DGRAM' ""}
+            PortA PortB Msg Host Port Len
+         in
+            {OS.bind A 0}
+            {OS.bind B 0}
+            PortA = {OS.getSockName A}
+            PortB = {OS.getSockName B}
+            true = (PortA > 0)
+            true = (PortB > 0)
+            true = (PortA \= PortB)
+            5 = {OS.sendTo B "hello" nil "127.0.0.1" PortA}
+            %% The received bytes end with the tail
+            {OS.receiveFrom A 100 nil Msg "!" Host Port Len}
+            "hello!" = Msg
+            "127.0.0.1" = {VirtualString.toString Host}
+            PortB = Port
+            5 = Len
+            %% The reply goes back to the reported sender
+            2 = {OS.sendTo A "ok" nil Host Port}
+            {OS.receiveFrom B 100 nil $ nil _ _ _} = "ok"
+            {OS.close A}
+            {OS.close B}
+         end
+         keys:[os socket udp])
+
+      udpBinaryAndEmptyDatagrams(
+         proc {$}
+            S = {OS.socket 'PF_INET' 'SOCK_DGRAM' ""}
+            Bytes = {List.number 0 255 1}
+            Port
+         in
+            {OS.bind S 0}
+            Port = {OS.getSockName S}
+            256 = {OS.sendTo S Bytes nil localhost Port}
+            {OS.receiveFrom S 1000 nil $ nil _ _ 256} = Bytes
+            %% An empty datagram is a message too
+            0 = {OS.sendTo S "" nil localhost Port}
+            {OS.receiveFrom S 1000 nil $ nil _ _ 0} = nil
+            {OS.close S}
+         end
+         keys:[os socket udp])
+
+      %% As recvfrom(2), and Mozart 1: a datagram longer than the size asked
+      %% for is truncated, and the rest of it is lost.
+      udpTruncate(
+         proc {$}
+            S = {OS.socket 'PF_INET' 'SOCK_DGRAM' ""}
+            Port
+         in
+            {OS.bind S 0}
+            Port = {OS.getSockName S}
+            10 = {OS.sendTo S "0123456789" nil localhost Port}
+            4 = {OS.sendTo S "next" nil localhost Port}
+            {OS.receiveFrom S 4 nil $ nil _ _ 4} = "0123"
+            {OS.receiveFrom S 100 nil $ nil _ _ 4} = "next"
+            {OS.close S}
+         end
+         keys:[os socket udp])
+
+      udpFlags(
+         proc {$}
+            S = {OS.socket 'PF_INET' 'SOCK_DGRAM' ""}
+            Port
+         in
+            {OS.bind S 0}
+            Port = {OS.getSockName S}
+            4 = {OS.sendTo S "peek" ['MSG_DONTROUTE'] localhost Port}
+            %% MSG_PEEK leaves the datagram in the queue
+            {OS.receiveFrom S 100 ['MSG_PEEK'] $ nil _ _ 4} = "peek"
+            {OS.receiveFrom S 100 nil $ nil _ _ 4} = "peek"
+            %% Flags are checked
+            try
+               _ = {OS.sendTo S "x" ['MSG_PEEK'] localhost Port}
+               raise noTypeError end
+            catch error(kernel(type ...) ...) then skip
+            end
+            {OS.close S}
+         end
+         keys:[os socket udp])
+
+      %% A pending receive suspends its thread only, not the VM
+      udpReceiveSuspendsThread(
+         proc {$}
+            S = {OS.socket 'PF_INET' 'SOCK_DGRAM' ""}
+            Port Got
+         in
+            {OS.bind S 0}
+            Port = {OS.getSockName S}
+            thread {OS.receiveFrom S 100 nil Got nil _ _ _} end
+            {Delay 100}
+            true = {IsFree Got}
+            _ = {OS.sendTo S "late" nil localhost Port}
+            {Wait Got}
+            "late" = Got
+            {OS.close S}
+         end
+         keys:[os socket udp 'thread'])
+
+      %% Closing a socket ends the receive that waits on it with an
+      %% exception, and the descriptor cannot be used any more
+      udpClose(
+         proc {$}
+            S = {OS.socket 'PF_INET' 'SOCK_DGRAM' ""}
+            Result
+         in
+            {OS.bind S 0}
+            thread
+               Result = try
+                           {OS.receiveFrom S 100 nil _ nil _ _ _}
+                           received
+                        catch _ then raised
+                        end
+            end
+            {Delay 100}
+            {OS.close S}
+            raised = Result
+            try
+               _ = {OS.sendTo S "x" nil localhost 9}
+               raise noException end
+            catch system(os(...) ...) then skip
+            end
+         end
+         keys:[os socket udp])
+
+      udpOpenSocket(
+         proc {$}
+            A = {New Open.socket init(type:datagram)}
+            B = {New Open.socket init(type:datagram)}
+            PortA = {A bind(port:$)}
+            PortB = {B bind(port:$)}
+            Host Port Len
+         in
+            %% host defaults to localhost
+            {B send(vs:"hi there" port:PortA)}
+            {A receive(list:$ host:Host port:Port len:Len)} = "hi there"
+            "127.0.0.1" = {VirtualString.toString Host}
+            PortB = Port
+            8 = Len
+            %% Without host and port, the sender is not asked for
+            {A send(vs:"back" port:PortB host:'127.0.0.1' len:4)}
+            {B receive(list:$ tail:"!" size:2 len:2)} = "ba!"
+            {A close}
+            {B close}
+            try
+               {A send(vs:"x" port:PortB)}
+               raise noException end
+            catch system(open(alreadyClosed ...) ...) then skip
+            end
+         end
+         keys:[open socket udp])
+
       %% A file whose name is not ASCII.  The file stays in the current
       %% directory: the OS module cannot remove files.
       fileWithNonASCIIName(

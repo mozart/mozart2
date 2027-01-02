@@ -42,6 +42,27 @@ env:
     -DCMAKE_BUILD_TYPE=Release
 
 jobs:
+  # The generated files committed in the repository must be up to date.  The
+  # generator of the C++ sources needs a given version of Clang: use the one
+  # pinned in shell.nix.
+  generated:
+    name: Generated files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Check the generated files
+        run: |
+          nix-shell --run "cmake -S . -B build $CMAKE_COMMON \
+            -DMOZART_BOOST_USE_STATIC_LIBS=OFF -DBoost_USE_STATIC_LIBS=OFF &&
+            cmake --build build --target check-generated"
+
   # Full build: bootcompiler, VM, all .ozf, tests, Linux packages.
   linux:
     name: Linux x86_64 (full build)
@@ -76,9 +97,6 @@ jobs:
             ~/.ivy2/cache
             ~/.cache/coursier
           key: sbt-${{ hashFiles('bootcompiler/build.sbt', 'bootcompiler/project/*') }}
-
-      - name: Check the tests generated from the documentation
-        run: python3 platform-test/doc/generate.py --check
 
       - name: Configure
         run: cmake -S . -B build $CMAKE_COMMON

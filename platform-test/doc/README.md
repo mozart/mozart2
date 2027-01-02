@@ -20,9 +20,9 @@ or `examples.txt` and run
 
     python3 platform-test/doc/generate.py
 
-CI runs `generate.py --check`, which fails if the committed files are out of
-date.  `generate.py --list` prints everything it extracts from the
-documentation.
+CI builds the target `check-generated`, which runs `generate.py --check` and
+fails if the committed files are out of date.  `generate.py --list` prints
+everything it extracts from the documentation.
 
 ## Known gaps: `known-gaps.txt`
 

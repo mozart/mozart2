@@ -44,6 +44,10 @@ file(GLOB BOOSTENV_GENERATOR_INPUT_HEADERS CONFIGURE_DEPENDS
 add_custom_command(
   OUTPUT ${GENERATED_BOOSTSOURCES_BINARY_DIR}/boostenv.gen
 
+  # Do not keep files that are no longer generated
+  COMMAND ${CMAKE_COMMAND} -E remove_directory ${GENERATED_BOOSTSOURCES_BINARY_DIR}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${GENERATED_BOOSTSOURCES_BINARY_DIR}
+
   # First pass: generate data types and interfaces
   COMMAND ${clang_bin} -emit-ast
     -o ${GENERATED_BOOSTSOURCES_BINARY_DIR}/boostenv.ast
@@ -123,8 +127,8 @@ if(WIN32)
 endif()
 
 # Copy freshly generated sources over the `cached` directories of the source
-# tree, so that builds without LLVM/Clang (the default) pick them up:
-#   cmake -DMOZART_CACHED_BUILD=OFF ... && ninja update-cached-sources
+# tree, so that builds without LLVM/Clang (the default) pick them up, or check
+# that they are the same.
 if(NOT MOZART_CACHED_BUILD)
   get_property(GENERATED_VM_SOURCES_DIR GLOBAL PROPERTY GENERATED_SOURCES_DIR)
   set(VM_CACHED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../vm/main/cached")
@@ -138,4 +142,38 @@ if(NOT MOZART_CACHED_BUILD)
     DEPENDS gensources genboostsources
     COMMENT "Updating the cached generated sources in the source tree"
     VERBATIM)
+
+  # Fail if they differ from the freshly generated ones.
+  add_custom_target(check-cached-sources
+    COMMAND diff -ru "${VM_CACHED_DIR}" "${GENERATED_VM_SOURCES_DIR}"
+    COMMAND diff -ru
+      "${GENERATED_BOOSTSOURCES_CACHED_DIR}" "${GENERATED_BOOSTSOURCES_BINARY_DIR}"
+    DEPENDS gensources genboostsources
+    COMMENT "Checking the cached generated sources (to fix: build update-cached-sources)"
+    VERBATIM)
+else()
+  # This build uses the cached sources and does not look for LLVM: do it in a
+  # nested build, which only builds the generator and runs it.
+  set(GENERATOR_BUILD_DIR "${MOZART_BUILD_DIR}/generator-build")
+  set(GENERATOR_BUILD_OPTIONS "")
+  foreach(OPTION CMAKE_MAKE_PROGRAM CMAKE_BUILD_TYPE CMAKE_CXX_COMPILER
+          CMAKE_PREFIX_PATH LLVM_DIR Clang_DIR clang_bin BOOST_ROOT
+          Boost_USE_STATIC_LIBS MOZART_BOOST_USE_STATIC_LIBS)
+    if(DEFINED ${OPTION})
+      # Keep lists, e.g. of paths, in one argument.
+      string(REPLACE ";" "\\;" VALUE "${${OPTION}}")
+      list(APPEND GENERATOR_BUILD_OPTIONS "-D${OPTION}=${VALUE}")
+    endif()
+  endforeach()
+  foreach(TARGET update-cached-sources check-cached-sources)
+    add_custom_target(${TARGET}
+      COMMAND ${CMAKE_COMMAND} -S "${MOZART_DIR}" -B "${GENERATOR_BUILD_DIR}"
+        -G "${CMAKE_GENERATOR}" ${GENERATOR_BUILD_OPTIONS}
+        -DMOZART_CACHED_BUILD=OFF
+      COMMAND ${CMAKE_COMMAND} --build "${GENERATOR_BUILD_DIR}" --target ${TARGET}
+      COMMENT "Running ${TARGET} in ${GENERATOR_BUILD_DIR} (needs LLVM and Clang)"
+      VERBATIM)
+  endforeach()
 endif()
+add_dependencies(check-generated check-cached-sources)
+add_dependencies(update-generated update-cached-sources)

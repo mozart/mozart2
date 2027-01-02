@@ -25,6 +25,10 @@ file(GLOB GENERATOR_INPUT_HEADERS CONFIGURE_DEPENDS
 add_custom_command(
   OUTPUT ${GENERATED_SOURCES_BINARY_DIR}/mozart.gen
 
+  # Do not keep files that are no longer generated
+  COMMAND ${CMAKE_COMMAND} -E remove_directory ${GENERATED_SOURCES_BINARY_DIR}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${GENERATED_SOURCES_BINARY_DIR}
+
   # First pass: generate data types and interfaces
   COMMAND ${clang_bin} -emit-ast
     -o ${GENERATED_SOURCES_BINARY_DIR}/mozart.ast

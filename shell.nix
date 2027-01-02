@@ -8,19 +8,25 @@
 #   ninja -C build
 #
 # Dependencies are taken from the nixpkgs `mozart2` package so that both stay
-# in sync.  Pass `--arg pkgs 'import /path/to/nixpkgs {}'` to use a specific
-# nixpkgs checkout.
-{ pkgs ? import <nixpkgs> { } }:
+# in sync.  nixpkgs is pinned (to nixos-26.11), so that everyone and CI get the
+# same tools.  Pass `--arg pkgs 'import <nixpkgs> {}'` to use another one.
+{ pkgs ? import (fetchTarball {
+    url = "https://github.com/NixOS/nixpkgs/archive/32495c760d5d963a175b0048d9447612acc3574f.tar.gz";
+    sha256 = "03c502adaal1jwyas3812a7w56gg81b88wxgdc1l4wg6jjg3004x";
+  }) { } }:
 
 let
   mozart = pkgs.mozart2;
-  llvm = pkgs.llvmPackages;
+  # The source generator only compiles with this major version of Clang: port
+  # vm/generator and regenerate the `cached` directories when changing it.
+  llvm = pkgs.llvmPackages_21;
 in
 (pkgs.mkShell.override { stdenv = llvm.stdenv; }) {
   inputsFrom = [ mozart ];
 
   packages = with pkgs; [
     ninja
+    python3        # generates platform-test/doc
     sbt            # rebuilds bootcompiler/bootcompiler.jar
     (pkgs.perf or linuxPackages.perf)
     hyperfine

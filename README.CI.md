@@ -47,6 +47,22 @@ gathers them, checks that each platform produced its packages, and uploads a
 `SHA256SUMS` file. Pushing a `v*` tag then creates a draft GitHub release
 with these files, to be reviewed and published by hand.
 
+## Generated files
+
+The *Generated files* job fails if the generated files committed in the
+repository are out of date: the C++ sources in `vm/*/main/cached`, and the tests
+in `platform-test/doc`. It uses the tools pinned in [shell.nix](shell.nix), as
+the generator of the C++ sources only compiles with one major version of Clang.
+To run the same check, in `nix-shell`:
+
+    cmake -S . -B build -G Ninja \
+      -DMOZART_BOOST_USE_STATIC_LIBS=OFF -DBoost_USE_STATIC_LIBS=OFF
+    cmake --build build --target check-generated
+
+To update the files:
+
+    cmake --build build --target update-generated
+
 ## Windows
 
 Windows builds use [MSYS2](https://www.msys2.org/) with the UCRT64

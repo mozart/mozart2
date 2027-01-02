@@ -59,12 +59,36 @@ define
 	 [] 1 then proc {$} {Test} = true end
 	 end
       else
-	 equal(F Expected) = Test
-      in
-	 proc {$}
-	    {F} = Expected
+	 case Test
+	 of entailed(P) then P   % P must terminate without failing
+	 [] stuck(P) then        % P must block
+	    proc {$}
+	       Done
+	    in
+	       thread
+		  try {P} Done = true catch _ then Done = true end
+	       end
+	       {Delay 300}
+	       if {IsDet Done} then raise notStuck end end
+	    end
+	 [] equal(F Expected) then
+	    proc {$}
+	       {F} = Expected
+	    end
 	 end
       end
+   end
+
+   %% A test group is a record whose first field is a list of tests:
+   %% group([t1(...) t2(...)]).  It is replaced by its tests.
+   fun {Expand Tests}
+      {FoldR Tests
+       fun {$ T Acc}
+	  case {CondSelect T 1 unit}
+	  of Ts=_|_ then {Append {Expand Ts} Acc}
+	  else T|Acc
+	  end
+       end nil}
    end
 
    TestFiles = {Application.getArgs plain}
@@ -114,7 +138,7 @@ define
       Applied = {Module.apply [CompiledFunctor]}.1
       Return = Applied.return
       TestCase = {Label Return}
-      Tests = if {IsList Return.1} then Return.1 else [Return] end
+      Tests = {Expand if {IsList Return.1} then Return.1 else [Return] end}
    in
       {Info 'Testing '#TestCase}
 

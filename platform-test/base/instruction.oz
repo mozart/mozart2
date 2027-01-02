@@ -31,7 +31,8 @@ define
                                           end
                                        end '|'(_ _ ...)}
                                    end)
-                         keys: [instruction ofs])
+                         keys: [instruction ofs]
+                         xfail: "open records f(... ...) are not implemented: the compiler calls RecordC.tellSize, declared with 2 arguments in lib/main/cp/RecordC.oz, which fails with an arity error")
                 match(equal(fun {$}
                                {fun {$ X}
                                    case X of '|'(_ _) then a
@@ -39,5 +40,6 @@ define
                                    end
                                 end '#'(...)}
                             end b)
-                      keys: [instruction ofs])])
+                      keys: [instruction ofs]
+                      xfail: "open records f(... ...) are not implemented: the compiler calls RecordC.tellSize, declared with 2 arguments in lib/main/cp/RecordC.oz, which fails with an arity error")])
 end

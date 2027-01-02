@@ -374,6 +374,9 @@ void Space::notifyThreadCreated() {
 }
 
 void Space::notifyThreadTerminated() {
+  if (!isFailed())
+    decThreadCount();
+
   if (isTopLevel())
     return;
 

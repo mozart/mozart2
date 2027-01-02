@@ -60,6 +60,7 @@ void CoreAtoms::initialize(VM vm, AtomTable& atomTable) {
 
   succeeded = atomTable.get(vm, "succeeded");
   entailed = atomTable.get(vm, "entailed");
+  suspended = atomTable.get(vm, "suspended");
   stuck = atomTable.get(vm, "stuck");
   alternatives = atomTable.get(vm, "alternatives");
   failed = atomTable.get(vm, "failed");
